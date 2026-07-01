@@ -1,0 +1,140 @@
+/* Solution coming soon — full viewport hero, footer below fold */
+
+body.solution-coming-soon-layout {
+  --cs-nav-overlap: 18px;
+  min-height: 100vh;
+  background: #f4f5f7;
+}
+
+body.solution-coming-soon-layout #main-content {
+  flex: 0 0 auto;
+  display: block;
+  margin: 0;
+  padding: calc(var(--nav-height, 60px) - var(--cs-nav-overlap)) 0 0;
+  box-sizing: border-box;
+}
+
+body.solution-coming-soon-layout footer {
+  flex-shrink: 0;
+}
+
+.solution-coming-soon {
+  --cs-text: #3c3c3c;
+  --cs-muted: #5f6368;
+  --cs-soft: #8b9098;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: calc(100vh - var(--nav-height, 60px) + var(--cs-nav-overlap, 18px));
+  min-height: calc(100vh - var(--nav-height, 60px) + var(--cs-nav-overlap, 18px));
+  min-height: calc(100dvh - var(--nav-height, 60px) + var(--cs-nav-overlap, 18px));
+  overflow: hidden;
+}
+
+.solution-coming-soon__bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("/assets/images/solution-coming-soon-hero.png?v=5");
+  background-repeat: no-repeat;
+  background-size: cover;
+  /* Slight navbar bleed; keep logo full; crop mostly from bottom */
+  background-position: 58% 30%;
+  transform: scale(1.01);
+  transform-origin: 58% 30%;
+  animation: csBgSlowZoom 24s ease-in-out infinite alternate;
+}
+
+.solution-coming-soon__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  max-width: min(54rem, 80vw);
+  padding: 0 clamp(1.75rem, 5.5vw, 5rem);
+  text-align: left;
+}
+
+.solution-coming-soon__title {
+  margin: 0;
+  font-family: var(--font-inter, "Inter", Arial, Helvetica, sans-serif);
+  font-size: clamp(3.75rem, 10vw, 8rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--cs-text);
+  opacity: 0;
+  transform: translateY(24px);
+  animation: csTitleReveal 1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+.solution-coming-soon__lead {
+  margin: clamp(1.35rem, 3vw, 2.25rem) 0 0;
+  max-width: 36rem;
+  font-family: var(--font-inter, "Inter", Arial, Helvetica, sans-serif);
+  font-size: clamp(1.05rem, 2.1vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--cs-muted);
+  opacity: 0;
+  animation: csFadeUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+}
+
+.solution-coming-soon__note {
+  margin: 0.7rem 0 0;
+  max-width: 30rem;
+  font-family: var(--font-inter, "Inter", Arial, Helvetica, sans-serif);
+  font-size: clamp(0.95rem, 1.7vw, 1.125rem);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--cs-soft);
+  opacity: 0;
+  animation: csFadeUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+}
+
+@keyframes csBgSlowZoom {
+  from { transform: scale(1.01); }
+  to { transform: scale(1.05); }
+}
+
+@keyframes csTitleReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes csFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .solution-coming-soon__title {
+    font-size: clamp(2.85rem, 15vw, 4.5rem);
+  }
+
+  .solution-coming-soon__inner {
+    max-width: 92vw;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solution-coming-soon__bg,
+  .solution-coming-soon__title,
+  .solution-coming-soon__lead,
+  .solution-coming-soon__note {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="<%= meta.language || 'en' %>">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title><%= meta.title %></title>
+  <meta name="description" content="<%= meta.description %>" />
+  <meta name="robots" content="<%= meta.robots %>" />
+  <meta name="author" content="<%= site.legalName %>" />
+  <meta name="keywords" content="<%= Array.isArray(meta.keywords) ? meta.keywords.join(', ') : meta.keywords %>" />
+  <meta name="application-name" content="<%= site.name %>" />
+  <meta name="theme-color" content="<%= site.themeColor %>" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="<%= site.name %>" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="geo.region" content="IN-GJ" />
+  <meta name="geo.placename" content="Gandhinagar" />
+  <link rel="canonical" href="<%= meta.url %>" />
+  <link rel="alternate" hreflang="<%= meta.language || 'en' %>" href="<%= meta.url %>" />
+  <link rel="alternate" type="application/rss+xml" title="<%= site.name %>" href="<%= site.url %>/rss.xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta property="og:type" content="<%= meta.ogType %>" />
+  <meta property="og:locale" content="<%= meta.locale || site.locale %>" />
+  <meta property="og:title" content="<%= meta.title %>" />
+  <meta property="og:description" content="<%= meta.description %>" />
+  <meta property="og:url" content="<%= meta.url %>" />
+  <meta property="og:site_name" content="<%= site.name %>" />
+  <meta property="og:image" content="<%= meta.ogImage %>" />
+  <meta property="og:image:alt" content="<%= meta.ogImageAlt || meta.title %>" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="<%= meta.twitterSite || site.twitterHandle %>" />
+  <meta name="twitter:creator" content="<%= meta.twitterCreator || site.twitterHandle %>" />
+  <meta name="twitter:title" content="<%= meta.title %>" />
+  <meta name="twitter:description" content="<%= meta.description %>" />
+  <meta name="twitter:image" content="<%= meta.ogImage %>" />
+  <meta name="twitter:image:alt" content="<%= meta.ogImageAlt || meta.title %>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="/assets/brand/atomo-logo.png" as="image" type="image/png" fetchpriority="high" />
+  <link rel="preload" href="/assets/assets/mainfavicon.ico" as="image" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/overrides.css" />
+  <% if (typeof loadCareersAssets !== 'undefined' && loadCareersAssets) { %>
+  <link rel="stylesheet" href="/carrier_page/carrier.css?v=1763552575863" />
+  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <% } %>
+  <% if (typeof loadAtomicosAssets !== 'undefined' && loadAtomicosAssets) { %>
+  <link rel="stylesheet" href="/atomicos_page/atomicos.css?v=1763552575863" />
+  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <% } %>
+  <% if (typeof loadPressKitAssets !== 'undefined' && loadPressKitAssets) { %>
+  <link rel="stylesheet" href="/presskit_page/press.css?v=1763552575863" />
+  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <% } %>
+  <% if (typeof loadBlogsAssets !== 'undefined' && loadBlogsAssets) { %>
+  <link rel="stylesheet" href="/blogs/blogs.css?v=1763552575863" />
+  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css?v=1763552575863" rel="stylesheet" />
+  <% } %>
+  <% if (typeof loadBlogDetailAssets !== 'undefined' && loadBlogDetailAssets) { %>
+  <link rel="stylesheet" href="/blogs/blog-detail.css?v=1763552575863" />
+  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <% } %>
+  <% if (typeof loadCaseStudiesAssets !== 'undefined' && loadCaseStudiesAssets) { %>
+  <link rel="stylesheet" href="/case_studies_page/case-studies.css?v=1" />
+  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <% } %>
+  <% if (typeof loadSolutionComingSoonAssets !== 'undefined' && loadSolutionComingSoonAssets) { %>
+  <link rel="preload" href="/assets/images/solution-coming-soon-hero.png?v=5" as="image" type="image/png" fetchpriority="high" />
+  <link rel="stylesheet" href="/css/solution-coming-soon.css?v=12" />
+  <% } %>
+  <% if (typeof loadDeveloperHeroAssets !== 'undefined' && loadDeveloperHeroAssets) { %>
+  <link rel="preload" href="<%= developerHeroImage %>" as="image" type="image/png" fetchpriority="high" />
+  <link rel="stylesheet" href="/css/developer-hero.css?v=3" />
+  <% } %>
+  <% if (typeof productHeadExtras !== 'undefined' && productHeadExtras) { %>
+  <%- productHeadExtras %>
+  <% } %>
+  <link rel="icon" href="/assets/assets/mainfavicon.ico" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/assets/brand/atomo-logo.png" />
+  <script type="application/ld+json"><%- JSON.stringify(orgJsonLd) %></script>
+  <% if (typeof websiteJsonLd !== 'undefined' && websiteJsonLd) { %>
+  <script type="application/ld+json"><%- JSON.stringify(websiteJsonLd) %></script>
+  <% } %>
+  <% if (typeof jsonLd !== 'undefined' && jsonLd) {
+    const ldScripts = Array.isArray(jsonLd) ? jsonLd : [jsonLd];
+    ldScripts.forEach(function(ld) { %>
+  <script type="application/ld+json"><%- JSON.stringify(ld) %></script>
+  <% }); } %>
+</head>
+<body class="flex min-h-screen flex-col<%= typeof legacyProductLayout !== 'undefined' && legacyProductLayout ? ' legacy-product-layout' : '' %><%= typeof loadSolutionComingSoonAssets !== 'undefined' && loadSolutionComingSoonAssets ? ' solution-coming-soon-layout' : '' %><%= typeof loadDeveloperHeroAssets !== 'undefined' && loadDeveloperHeroAssets ? ' developer-hero-layout' : '' %>" style="--font-inter: 'Inter', Arial, Helvetica, sans-serif;">
+  <%- include('partials/header', { path, site }) %>
+  <% if (typeof legacyProductLayout !== 'undefined' && legacyProductLayout) { %>
+  <div class="legacy-product-scroll">
+    <main id="main-content" class="flex-1">
+      <%- body %>
+    </main>
+    <%- include('partials/footer', { site, year }) %>
+  </div>
+  <% } else { %>
+  <main id="main-content" class="flex-1">
+    <%- body %>
+  </main>
+  <%- include('partials/footer', { site, year }) %>
+  <% } %>
+  <script src="/js/header.js" defer></script>
+  <% if (typeof loadHomeAssets !== 'undefined' && loadHomeAssets) { %>
+  <script src="/js/home.js" defer></script>
+  <% } %>
+  <% if (typeof loadContactJs !== 'undefined' && loadContactJs) { %>
+  <script src="/js/contact.js" defer></script>
+  <% } %>
+  <% if (typeof loadCareersAssets !== 'undefined' && loadCareersAssets) { %>
+  <script src="/carrier_page/carrier.js?v=2.2" defer></script>
+  <% } %>
+  <% if (typeof loadAtomicosAssets !== 'undefined' && loadAtomicosAssets) { %>
+  <script src="/atomicos_page/atomicos.js?v=2.2" defer></script>
+  <% } %>
+  <% if (typeof loadPressKitAssets !== 'undefined' && loadPressKitAssets) { %>
+  <script src="/presskit_page/press.js?v=2.2" defer></script>
+  <% } %>
+  <% if (typeof loadBlogsAssets !== 'undefined' && loadBlogsAssets) { %>
+  <script src="/blogs/blogs.js?v=2.2" defer></script>
+  <% } %>
+  <% if (typeof loadBlogDetailAssets !== 'undefined' && loadBlogDetailAssets) { %>
+  <script src="/blogs/blog-detail.js?v=2.2" defer></script>
+  <% } %>
+  <% if (typeof loadCaseStudiesAssets !== 'undefined' && loadCaseStudiesAssets) { %>
+  <script src="/case_studies_page/case-studies.js?v=1" defer></script>
+  <% } %>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<section
+  class="developer-hero developer-hero--<%= hero.theme %>"
+  aria-labelledby="developer-hero-title"
+  style="--dev-hero-image: url('<%= hero.image %>'); --dev-hero-position: <%= hero.bgPosition %>;"
+>
+  <div class="developer-hero__bg" aria-hidden="true"></div>
+
+  <div class="developer-hero__inner">
+    <h1 class="developer-hero__title" id="developer-hero-title">
+      <% hero.titleLines.forEach(function(line) { %>
+      <span class="developer-hero__title-line"><%= line %></span>
+      <% }); %>
+    </h1>
+    <div class="developer-hero__copy">
+      <p class="developer-hero__lead"><%= hero.lead %></p>
+      <div class="developer-hero__rule" aria-hidden="true"></div>
+      <p class="developer-hero__note"><%= hero.note %></p>
+    </div>
+  </div>
+</section>
