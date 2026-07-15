@@ -1,0 +1,353 @@
+<div class="site-page edge-computing-page">
+  <section class="ec-hero">
+    <div class="ec-container">
+      <p class="page-eyebrow">Atomo Innovation · Edge Computing</p>
+      <h1 class="page-title">Edge Computing Platform for Real-Time AI</h1>
+      <p class="page-lede">
+        Atomo Innovation is an edge computing company building the full stack for intelligence at the physical world: integrated hardware, AtomicOS, ASNN SDK, and Atomic Center fleet management for factories, cities, and critical infrastructure.
+      </p>
+      <div class="ec-hero-ctas">
+        <a href="/products/electron" class="ec-btn ec-btn--primary">Explore Edge Hardware</a>
+        <a href="/platform/atomicos" class="ec-btn ec-btn--outline">Explore the Platform</a>
+        <a href="/contact" class="ec-btn ec-btn--ghost">Talk to Our Team</a>
+      </div>
+      <div class="ec-tags" aria-label="Edge computing capabilities">
+        <span class="ec-tag">LOW LATENCY</span>
+        <span class="ec-tag">ON-PREMISE AI</span>
+        <span class="ec-tag">PRIVACY BY DESIGN</span>
+        <span class="ec-tag">FULL-STACK PLATFORM</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ec-section" id="what-is-edge-computing">
+    <div class="ec-container ec-split">
+      <div>
+        <h2 class="ec-heading">What Is Edge Computing?</h2>
+        <p class="ec-body">
+          <strong>Edge computing</strong> moves computation and AI inference to the edge of the network, next to cameras, sensors, machines, and operational systems, so data is processed where decisions matter most. Instead of sending raw video and sensor streams to distant cloud data centers, edge computing analyzes information locally in milliseconds.
+        </p>
+        <p class="ec-body">
+          For industrial operators, city planners, and infrastructure teams, edge computing means faster alerts, lower bandwidth costs, stronger data privacy, and systems that keep running when connectivity drops. Atomo Innovation builds this capability as a unified platform, not a patchwork of disconnected tools.
+        </p>
+      </div>
+      <aside class="ec-callout" aria-label="Edge computing benefits">
+        <h3>Why organizations adopt edge computing</h3>
+        <ul>
+          <li>Sub-second AI inference for safety and quality</li>
+          <li>Reduced cloud egress and storage costs</li>
+          <li>Local data sovereignty and compliance</li>
+          <li>Resilience during network outages</li>
+          <li>Scalable deployment across sites and fleets</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="ec-section ec-section--muted" id="atomo-edge-platform">
+    <div class="ec-container">
+      <p class="page-eyebrow">Integrated Platform</p>
+      <h2 class="ec-heading">The Atomo Edge Computing Stack</h2>
+      <p class="page-lede">One coordinated edge computing platform from silicon to fleet management.</p>
+      <div class="ec-grid">
+        <article class="ec-card">
+          <h3>Edge Hardware</h3>
+          <p>Purpose-built Atomo Processing Units (Electron, Proton, and Neutron) for harsh industrial and distributed environments.</p>
+          <a href="/platform/edge-hardware">Edge hardware →</a>
+        </article>
+        <article class="ec-card">
+          <h3>AtomicOS</h3>
+          <p>Edge-native operating environment optimized for AI workloads, device security, and long-running deployments.</p>
+          <a href="/platform/atomicos">AtomicOS →</a>
+        </article>
+        <article class="ec-card">
+          <h3>ASNN SDK</h3>
+          <p>Inference runtime and developer tools to deploy, optimize, and manage deep learning models on embedded edge hardware.</p>
+          <a href="/platform/asnn-sdk">ASNN SDK →</a>
+        </article>
+        <article class="ec-card">
+          <h3>Atomic Center</h3>
+          <p>Centralized onboarding, monitoring, alerts, and remote management for edge gateways and IoT fleets.</p>
+          <a href="/platform/atomic-center">Atomic Center →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="ec-section" id="edge-computing-use-cases">
+    <div class="ec-container">
+      <h2 class="ec-heading">Edge Computing Use Cases</h2>
+      <p class="page-lede">Production deployments where Atomo edge computing delivers measurable outcomes.</p>
+      <div class="ec-use-cases">
+        <div class="ec-use-case">
+          <h3>Manufacturing</h3>
+          <p>Real-time quality inspection, defect detection, and production monitoring on the factory floor.</p>
+          <a href="/solutions/manufacturing">Manufacturing solutions →</a>
+        </div>
+        <div class="ec-use-case">
+          <h3>Smart Cities</h3>
+          <p>Traffic intelligence, crowd analytics, and public safety monitoring with on-device AI.</p>
+          <a href="/solutions/smart-cities">Smart city solutions →</a>
+        </div>
+        <div class="ec-use-case">
+          <h3>Construction &amp; Safety</h3>
+          <p>PPE compliance, hazard detection, and site safety analytics at the edge.</p>
+          <a href="/solutions/construction">Construction solutions →</a>
+        </div>
+        <div class="ec-use-case">
+          <h3>Critical Infrastructure</h3>
+          <p>Continuous monitoring for utilities, transportation, and essential systems.</p>
+          <a href="/solutions/critical-infrastructure">Infrastructure solutions →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ec-section ec-section--muted" id="edge-computing-faq">
+    <div class="ec-container">
+      <h2 class="ec-heading">Edge Computing FAQ</h2>
+      <p class="page-lede">Common questions about edge computing and the Atomo Innovation platform.</p>
+      <dl class="ec-faq">
+        <% faqs.forEach(function(faq) { %>
+        <div class="ec-faq-item">
+          <dt><%= faq.question %></dt>
+          <dd><%= faq.answer %></dd>
+        </div>
+        <% }); %>
+      </dl>
+    </div>
+  </section>
+
+  <section class="ec-cta-band">
+    <div class="ec-container ec-cta-inner">
+      <div>
+        <h2 class="ec-heading ec-heading--light">Ready to deploy edge computing at scale?</h2>
+        <p class="ec-body ec-body--light">Talk to Atomo Innovation about pilots, fleet rollouts, and integrated edge AI infrastructure.</p>
+      </div>
+      <a href="/contact" class="ec-btn ec-btn--primary">Get in Touch</a>
+    </div>
+  </section>
+</div>
+
+<style>
+.edge-computing-page {
+  --ec-accent: #f97316;
+  --ec-accent-deep: #ea580c;
+  --ec-ink: #111827;
+  --ec-muted: #6b7280;
+  --ec-line: #e5e7eb;
+  --ec-soft: #f9fafb;
+}
+.ec-container {
+  width: min(100% - 3rem, 80rem);
+  margin-inline: auto;
+}
+.ec-hero {
+  padding: clamp(4rem, 8vw, 6.5rem) 0 clamp(3rem, 6vw, 5rem);
+  background: linear-gradient(180deg, #fff 0%, #fff7ed 100%);
+  border-bottom: 1px solid var(--ec-line);
+}
+.edge-computing-page .page-title {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  max-width: 18ch;
+  margin-bottom: 1.25rem;
+}
+.ec-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 2rem 0 1.5rem;
+}
+.ec-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.875rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.ec-btn:hover { transform: translateY(-1px); }
+.ec-btn--primary {
+  background: var(--ec-accent);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(249, 115, 22, 0.25);
+}
+.ec-btn--primary:hover { background: var(--ec-accent-deep); }
+.ec-btn--outline {
+  border: 1px solid #d1d5db;
+  color: var(--ec-ink);
+  background: #fff;
+}
+.ec-btn--ghost {
+  color: var(--ec-ink);
+  background: transparent;
+}
+.ec-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ec-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.4rem 0.65rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--ec-line);
+  color: #374151;
+}
+.ec-section {
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
+.ec-section--muted { background: var(--ec-soft); }
+.ec-split {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .ec-split { grid-template-columns: 1.2fr 0.8fr; }
+}
+.ec-heading {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ec-ink);
+  margin-bottom: 1rem;
+}
+.ec-heading--light { color: #fff; }
+.ec-body {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: #374151;
+  margin-bottom: 1rem;
+}
+.ec-body--light { color: rgba(255, 255, 255, 0.88); }
+.ec-callout {
+  background: #fff;
+  border: 1px solid var(--ec-line);
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  box-shadow: 0 12px 30px rgba(17, 24, 39, 0.05);
+}
+.ec-callout h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  color: var(--ec-ink);
+}
+.ec-callout ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--ec-muted);
+  line-height: 1.7;
+}
+.ec-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+@media (min-width: 768px) {
+  .ec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .ec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.ec-card {
+  background: #fff;
+  border: 1px solid var(--ec-line);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  min-height: 100%;
+}
+.ec-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ec-ink);
+  margin-bottom: 0.5rem;
+}
+.ec-card p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--ec-muted);
+  margin-bottom: 0.75rem;
+}
+.ec-card a {
+  color: var(--ec-accent-deep);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.ec-use-cases {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+@media (min-width: 768px) {
+  .ec-use-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ec-use-case {
+  border: 1px solid var(--ec-line);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  background: #fff;
+}
+.ec-use-case h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--ec-ink);
+}
+.ec-use-case p {
+  color: var(--ec-muted);
+  line-height: 1.65;
+  margin-bottom: 0.75rem;
+}
+.ec-use-case a {
+  color: var(--ec-accent-deep);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ec-faq {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1rem;
+}
+.ec-faq-item {
+  background: #fff;
+  border: 1px solid var(--ec-line);
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem;
+}
+.ec-faq-item dt {
+  font-weight: 700;
+  color: var(--ec-ink);
+  margin-bottom: 0.5rem;
+}
+.ec-faq-item dd {
+  margin: 0;
+  color: var(--ec-muted);
+  line-height: 1.7;
+}
+.ec-cta-band {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  padding: clamp(3rem, 6vw, 4.5rem) 0;
+}
+.ec-cta-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+@media (min-width: 768px) {
+  .ec-cta-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+</style>

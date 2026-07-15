@@ -1,20 +1,49 @@
 <section
-  class="developer-hero developer-hero--<%= hero.theme %>"
+  class="developer-hero developer-hero--<%= hero.theme %><%= hero.contentView ? ' developer-hero--compact' : '' %>"
   aria-labelledby="developer-hero-title"
   style="--dev-hero-image: url('<%= hero.image %>'); --dev-hero-position: <%= hero.bgPosition %>;"
 >
   <div class="developer-hero__bg" aria-hidden="true"></div>
 
   <div class="developer-hero__inner">
-    <h1 class="developer-hero__title" id="developer-hero-title">
-      <% hero.titleLines.forEach(function(line) { %>
-      <span class="developer-hero__title-line"><%= line %></span>
-      <% }); %>
-    </h1>
-    <div class="developer-hero__copy">
-      <p class="developer-hero__lead"><%= hero.lead %></p>
-      <div class="developer-hero__rule" aria-hidden="true"></div>
-      <p class="developer-hero__note"><%= hero.note %></p>
+    <div class="developer-hero__content">
+      <div class="developer-hero__copy-head">
+        <% if (hero.eyebrow) { %>
+          <p class="developer-hero__eyebrow"><%= hero.eyebrow %></p>
+        <% } %>
+
+        <h1 class="developer-hero__title" id="developer-hero-title">
+          <% if (hero.titleLines) { %>
+            <% hero.titleLines.forEach(function(line, lineIndex) { %>
+              <span class="developer-hero__title-line<%= lineIndex > 0 ? ' developer-hero__title-line--accent' : '' %>"><%= line %></span>
+            <% }); %>
+          <% } else if (hero.title) { %>
+            <%= hero.title %>
+          <% } %>
+        </h1>
+      </div>
+
+      <% if (hero.lead) { %>
+        <p class="developer-hero__lead"><%= hero.lead %></p>
+      <% } %>
+
+      <% if (hero.ctas && hero.ctas.length) { %>
+        <div class="developer-hero__actions">
+          <% hero.ctas.forEach(function(cta) { %>
+            <% const isExternal = /^https?:\/\//i.test(cta.href); %>
+            <a
+              class="developer-hero__btn<%= cta.primary ? ' developer-hero__btn--primary' : '' %>"
+              href="<%= cta.href %>"
+              <% if (isExternal) { %>target="_blank" rel="noopener noreferrer"<% } %>
+            ><%= cta.label %></a>
+          <% }); %>
+        </div>
+      <% } %>
+
+      <% if (hero.note) { %>
+        <div class="developer-hero__rule" aria-hidden="true"></div>
+        <p class="developer-hero__note"><%= hero.note %></p>
+      <% } %>
     </div>
   </div>
 </section>

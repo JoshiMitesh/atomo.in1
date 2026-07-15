@@ -19,12 +19,10 @@
 
   updateHeader();
 
-  if (header.dataset.heroVideo === "true") {
-    const hero =
-      document.getElementById("hero-premium") || document.getElementById("about-hero");
+  function bindHeroNavScroll(hero, scrollTarget) {
+    if (!hero) return;
 
     function updateHeroNavState() {
-      if (!hero) return;
       const navHeight =
         parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-height")) || 60;
       const pastHero = hero.getBoundingClientRect().bottom <= navHeight + 1;
@@ -32,8 +30,27 @@
     }
 
     updateHeroNavState();
-    window.addEventListener("scroll", updateHeroNavState, { passive: true });
+    (scrollTarget || window).addEventListener("scroll", updateHeroNavState, { passive: true });
     window.addEventListener("resize", updateHeroNavState, { passive: true });
+  }
+
+  if (header.dataset.heroVideo === "true") {
+    bindHeroNavScroll(
+      document.getElementById("hero-premium") ||
+        document.getElementById("about-hero") ||
+        document.getElementById("aos-hero"),
+    );
+  }
+
+  if (header.dataset.heroProduct === "true") {
+    bindHeroNavScroll(
+      document.getElementById("first-page"),
+      document.querySelector(".legacy-product-scroll"),
+    );
+  }
+
+  if (header.dataset.heroDeveloper === "true") {
+    bindHeroNavScroll(document.querySelector(".developer-hero"));
   }
 
   let mobileMenuTimer = null;
@@ -73,9 +90,10 @@
   function setMobileToggleState(open) {
     if (!toggle) return;
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    toggle.querySelector(".menu-icon").classList.toggle("hidden", open);
-    toggle.querySelector(".close-icon").classList.toggle("hidden", !open);
+    // Mobile should always show hamburger icon (no close icon).
+    toggle.setAttribute("aria-label", "Menu");
+    const menuIcon = toggle.querySelector(".menu-icon");
+    if (menuIcon) menuIcon.classList.remove("hidden");
   }
 
   function openMobileMenu() {
@@ -404,6 +422,18 @@
 
     const link = trigger.querySelector(".nav-link");
     if (link) {
+      link.addEventListener("click", function (e) {
+        if (trigger.dataset.hasDropdown !== "true") return;
+        e.preventDefault();
+        if (!DESKTOP.matches) return;
+        keyboardMode = false;
+        if (isOpen && String(activeIndex) === String(index)) {
+          closeMega();
+        } else {
+          openMega(index);
+        }
+      });
+
       link.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           if (trigger.dataset.hasDropdown !== "true") return;

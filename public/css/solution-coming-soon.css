@@ -34,11 +34,11 @@ body.solution-coming-soon-layout footer {
 .solution-coming-soon__bg {
   position: absolute;
   inset: 0;
-  background-image: url("/assets/images/solution-coming-soon-hero.png?v=5");
+  background-image: url("/assets/images/solution-coming-soon-hero.png?v=7");
   background-repeat: no-repeat;
   background-size: cover;
   /* Slight navbar bleed; keep logo full; crop mostly from bottom */
-  background-position: 58% 30%;
+  background-position: 58% 8%;
   transform: scale(1.01);
   transform-origin: 58% 30%;
   animation: csBgSlowZoom 24s ease-in-out infinite alternate;

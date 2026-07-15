@@ -3,10 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "npm run build:css && node server.js",
+    "dev": "npm run build:css && node scripts/export-live.js",
+    "dev:server": "npm run build:css && node server.js",
+    "export:live": "node scripts/export-live.js",
+    "sync:blogs": "node scripts/sync-blogs.js",
+    "sync:news": "node scripts/sync-news.js",
     "start": "NODE_ENV=production npm run build:css && node server.js",
     "build:css": "tailwindcss -i ./public/css/input.css -o ./public/css/styles.css --minify",
     "build": "npm run build:css",
+    "deploy:aws": "bash scripts/deploy-aws.sh",
+    "deploy:live": "DEPLOY_TARGET=live bash scripts/deploy-aws.sh",
+    "deploy:staging": "DEPLOY_TARGET=staging bash scripts/deploy-aws.sh",
     "test": "vitest run"
   },
   "dependencies": {

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Read full news article from Atomo Innovation">
+    <title>News Article - Atomo Innovation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta property="og:url" content="https://atomo.in/">
+    <meta property="og:title" content="News Article - Atomo Innovation">
+    <meta property="og:description" content="Read the latest news from Atomo Innovation">
+    <meta property="og:image" content="https://atomo.in/assets/brand/social-home.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
+
+    <link rel="icon" href="https://atomo.in/favicon.ico" sizes="48x48" />
+    <link rel="shortcut icon" href="https://atomo.in/favicon.ico" />
+    <link rel="icon" type="image/png" href="https://atomo.in/favicon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="https://atomo.in/apple-touch-icon.png" sizes="180x180" />
+    <link rel="stylesheet" href="news.css?v=1763552575863">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload"
+        href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+        as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap">
+    </noscript>
+
+    <style>
+        /* News Article Styles */
+        .article-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 120px 24px 80px;
+        }
+
+        .article-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 30px;
+        }
+
+        .article-date {
+            color: #3498db;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .article-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-dark, #2c3e50);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .article-subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .article-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .article-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #444;
+            white-space: pre-line;
+        }
+
+        .article-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .back-link {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.3s;
+}
+
+.back-link:hover {
+    color: #2980b9;
+}
+
+        .nav-button {
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .nav-button:hover {
+            background: #2980b9;
+        }
+
+        .nav-button.secondary {
+            background: #6c757d;
+        }
+
+        .nav-button.secondary:hover {
+            background: #545b62;
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 100px 20px;
+            color: #666;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 100px 20px;
+            color: #dc3545;
+        }
+
+        .error-state h2 {
+            color: #dc3545;
+            margin-bottom: 20px;
+        }
+
+        .retry-button {
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .article-container {
+                padding: 100px 16px 60px;
+            }
+
+            .article-title {
+                font-size: 2rem;
+            }
+
+            .article-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .article-navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-button {
+                text-align: center;
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <section id="first-page">
+        <div id="hamburger" class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <img class="logo1" src="/assets/atomoheaderlogo.png?v=1.1?v=1.0" alt="Atomo Logo" loading="lazy">
+        <nav id="navbar">
+            <ul>
+                <a href="/index.html"><img class="navbar-logo" src="/assets/atomoheaderlogo.png?v=1.1?v=1.0"
+                        alt="Atomo Logo" loading="lazy"></a>
+                <li><a href="/electron_page/electron.html">Electron</a></li>
+                <li><a href="/proton_page/proton.html">Proton</a></li>
+                <li><a href="/neutron_page/neutron.html">Neutron</a></li>
+                <li><a href="/atomicos_page/atomicos.html">AtomicOS</a></li>
+                <li><a href="/atomo-int_page/int.html">A.I</a></li>
+                <li><a href="/airowl_page/airowl.html">Airowl</a></li>
+                <li><a href="/support_page/support.html">Support</a></li>
+                <li><a href="/blogs/blogs.html">Blogs</a></li>
+            </ul>
+        </nav>
+    </section>
+
+    <!-- ARTICLE CONTENT -->
+    <div class="article-container">
+        <div id="article-content">
+            <!-- Article content will be loaded here -->
+        </div>
+    </div>
+
+    <section id="sixth-page">
+        <footer id="footer">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <h2 class="company-name">Atomo Innovation PVT. LTD.</h2>
+                    <p class="footer-tagline">Innovating the future of smart living</p>
+                    <div class="footer-social">
+                        <a href="https://x.com/AtomoHQ" class="social-link"><img
+                                src="https://img.icons8.com/ios-filled/50/ffffff/twitterx.png?v=1.1?v=1.0" alt="Twitter"
+                                loading="lazy"></a>
+                        <a href="https://www.facebook.com/profile.php?id=61574809191751" class="social-link"><img
+                                src="https://img.icons8.com/ios-filled/50/ffffff/facebook-new.png?v=1.1?v=1.0"
+                                alt="Facebook" loading="lazy"></a>
+                        <a href="https://www.instagram.com/atomo.in/" class="social-link"><img
+                                src="https://img.icons8.com/ios-filled/50/ffffff/instagram-new.png?v=1.1?v=1.0"
+                                alt="Instagram" loading="lazy"></a>
+                        <a href="https://www.linkedin.com/company/atomo-in" class="social-link"><img
+                                src="https://img.icons8.com/ios-filled/50/ffffff/linkedin.png?v=1.1?v=1.0"
+                                alt="LinkedIn" loading="lazy"></a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <div class="link-group">
+                        <h3 class="link-title">India</h3>
+                        <ul>
+                            <li>W-406 4th Floor, Siddhraj Z Square Near Landmark Mall Kudasan Gandhinagar 382421 India
+                            </li>
+                            <li>AI Center of Excellence
+                                13th Floor, Gift Tower One, Gujarat International Finance Tec-City, Gandhinagar, Gujarat
+                                382355</li>
+                            <li>Email: &#104;&#101;&#108;&#108;&#111;&#64;&#97;&#116;&#111;&#109;&#111;&#46;&#105;&#110;
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="link-group">
+                        <h3 class="link-title">Products</h3>
+                        <ul>
+                            <li><a href="/electron_page/electron.html">Electron</a></li>
+                            <li><a href="/proton_page/proton.html">Proton</a></li>
+                            <li><a href="/neutron_page/neutron.html">Neutron</a></li>
+                            <li><a href="/airowl_page/airowl.html">Airowl</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="link-group">
+                        <h3 class="link-title">Quick Links</h3>
+                        <ul>
+                            <li><a href="/about_page/about.html">About Company</a></li>
+                            <li><a href="/presskit_page/press.html">Press-kit</a></li>
+                            <li><a href="/carrier_page/carrier.html">Career</a></li>
+                            <li><a href="/blogs/blogs.html">Blogs</a></li>
+                            <li><a href="/support_page/support.html">Support</a></li>
+                            <li><a href="/index.html#news-section">News</a></li>
+                        </ul>
+                    </div>
+
+                    <a class="my-link" href="/index.html">
+                        <p>© 2026 Atomo Innovation Pvt. Ltd. All rights reserved.</p>
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </section>
+
+    <script>
+        // Hamburger Menu Functionality
+        function initializeHamburgerMenu() {
+            const hamburger = document.getElementById('hamburger');
+            const navList = document.querySelector('#navbar ul');
+
+            if (!hamburger || !navList) {
+                console.warn('Hamburger or navList not found!');
+                return;
+            }
+
+            hamburger.addEventListener('click', function () {
+                navList.classList.toggle('active');
+                this.classList.toggle('open');
+
+                const navItems = document.querySelectorAll('#navbar ul li');
+                navItems.forEach((item, index) => {
+                    if (navList.classList.contains('active')) {
+                        setTimeout(() => {
+                            item.style.opacity = '1';
+                            item.style.transform = 'translateY(0)';
+                        }, index * 100);
+                    } else {
+                        item.style.opacity = '0';
+                        item.style.transform = 'translateY(-10px)';
+                    }
+                });
+            });
+
+            const navLinks = document.querySelectorAll('#navbar a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function () {
+                    navList.classList.remove('active');
+                    hamburger.classList.remove('open');
+                    const navItems = document.querySelectorAll('#navbar ul li');
+                    navItems.forEach(item => {
+                        item.style.opacity = '0';
+                        item.style.transform = 'translateY(-10px)';
+                    });
+                });
+            });
+        }
+
+        // Get news ID from URL parameters
+        function getNewsIdFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id');
+        }
+
+        // Format date function
+        function formatDate(dateString) {
+            try {
+                if (!dateString) return 'Recent';
+
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) return 'Recent';
+
+                const options = {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                };
+                return date.toLocaleDateString('en-US', options);
+            } catch (error) {
+                console.error('Date formatting error:', error);
+                return 'Recent';
+            }
+        }
+
+        // Escape HTML function
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Load and display news article
+        async function loadNewsArticle() {
+            const newsId = getNewsIdFromUrl();
+            const container = document.getElementById('article-content');
+
+            if (!newsId) {
+                container.innerHTML = `
+                    <div class="error-state">
+                        <h2>Article Not Found</h2>
+                        <p>No article ID provided in the URL.</p>
+                        <a href="/news/index.html" class="nav-button">Back to News</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // Show loading state
+            container.innerHTML = `
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>Loading article...</p>
+                </div>
+            `;
+
+            try {
+                // Fetch news article - Update this URL based on your setup
+                const response = await fetch(`https://atomo.in:3007/api/news/${newsId}`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const newsItem = await response.js?v=2.2on();
+                console.log('News article loaded:', newsItem);
+
+                // Update page title
+                document.title = `${escapeHtml(newsItem.title)} - Atomo Innovation`;
+
+                // Render article
+                let articleHtml = `
+                    <div class="article-header">
+                        <div class="article-date">${formatDate(newsItem.date)}</div>
+                        <h1 class="article-title">${escapeHtml(newsItem.title)}</h1>
+                `;
+
+                if (newsItem.subtitle) {
+                    articleHtml += `<p class="article-subtitle">${escapeHtml(newsItem.subtitle)}</p>`;
+                }
+
+                articleHtml += `</div>`;
+
+                if (newsItem.image) {
+                    articleHtml += `<img src="${newsItem.image}" alt="${escapeHtml(newsItem.title)}" class="article-image">`;
+                }
+
+                articleHtml += `
+                    <div class="article-content">
+                        ${escapeHtml(newsItem.content)}
+                    </div>
+
+                    <div class="article-navigation">
+    <a href="/news/index.html" class="back-link">← Back to News</a>
+</div>
+                `;
+
+                container.innerHTML = articleHtml;
+
+            } catch (error) {
+                console.error('Error loading news article:', error);
+                container.innerHTML = `
+                    <div class="error-state">
+                        <h2>Unable to Load Article</h2>
+                        <p>Sorry, we couldn't load the news article. Please try again.</p>
+                        <button onclick="loadNewsArticle()" class="retry-button">Retry</button>
+                        <br><br>
+                        <a href="/news/index.html" class="nav-button">Back to News</a>
+                        <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+                            Error: ${error.message}
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('News article page loaded');
+
+            // Initialize hamburger menu
+            initializeHamburgerMenu();
+
+            loadNewsArticle();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,77 @@
+<section class="developers-overview" aria-label="Developer overview">
+  <div class="developers-overview__top">
+    <header class="developers-overview__intro">
+      <p class="developers-overview__kicker">Developer Overview</p>
+      <h2 class="developers-overview__title">
+        <%= page.introTitle %> <span class="developers-overview__title-accent"><%= page.introTitleAccent %></span>
+      </h2>
+      <p class="developers-overview__lead"><%= page.introLead %></p>
+      <p class="developers-overview__text"><%= page.introNote %></p>
+    </header>
+
+    <section class="developers-overview__build" aria-label="What you can build">
+      <div class="developers-overview__section-head">
+        <span class="developers-overview__section-icon" aria-hidden="true">
+          <img src="/assets/developers/overview/sections/cube.svg" alt="" width="20" height="20" loading="lazy" decoding="async" />
+        </span>
+        <div>
+          <p class="developers-overview__kicker developers-overview__kicker--muted">What you can build</p>
+          <h3 class="developers-overview__subtitle">Applications across industries</h3>
+        </div>
+      </div>
+
+      <div class="developers-overview__chip-grid developers-overview__chip-grid--build">
+        <% page.whatYouCanBuild.forEach(function(item) { %>
+          <div class="developers-overview__chip developers-overview__chip--industry">
+            <img class="developers-overview__chip-icon-img developers-overview__chip-icon-img--industry" src="<%= item.icon %>" alt="" width="22" height="22" loading="lazy" decoding="async" />
+            <span class="developers-overview__chip-label"><%= item.label %></span>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+  </div>
+
+  <div class="developers-overview__bottom">
+    <section class="developers-overview__stack" aria-label="Supported languages">
+      <div class="developers-overview__section-head">
+        <span class="developers-overview__section-icon" aria-hidden="true">
+          <img src="/assets/developers/overview/sections/code.svg" alt="" width="20" height="20" loading="lazy" decoding="async" />
+        </span>
+        <div>
+          <p class="developers-overview__kicker developers-overview__kicker--muted">Supported languages</p>
+          <h3 class="developers-overview__subtitle">Build with familiar tools</h3>
+        </div>
+      </div>
+
+      <div class="developers-overview__chip-grid developers-overview__chip-grid--compact">
+        <% page.languages.forEach(function(item) { %>
+          <div class="developers-overview__chip developers-overview__chip--brand">
+            <img class="developers-overview__chip-icon-img developers-overview__chip-icon-img--brand" src="<%= item.icon %>?v=2" alt="" width="26" height="26" loading="lazy" decoding="async" />
+            <span class="developers-overview__chip-label"><%= item.label %></span>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+
+    <section class="developers-overview__stack" aria-label="Supported platforms">
+      <div class="developers-overview__section-head">
+        <span class="developers-overview__section-icon" aria-hidden="true">
+          <img src="/assets/developers/overview/sections/layers.svg" alt="" width="20" height="20" loading="lazy" decoding="async" />
+        </span>
+        <div>
+          <p class="developers-overview__kicker developers-overview__kicker--muted">Supported platforms</p>
+          <h3 class="developers-overview__subtitle">Hardware and runtime stack</h3>
+        </div>
+      </div>
+
+      <div class="developers-overview__chip-grid developers-overview__chip-grid--compact">
+        <% page.platforms.forEach(function(item) { %>
+          <div class="developers-overview__chip developers-overview__chip--brand">
+            <img class="developers-overview__chip-icon-img developers-overview__chip-icon-img--brand" src="<%= item.icon %>?v=2" alt="" width="26" height="26" loading="lazy" decoding="async" />
+            <span class="developers-overview__chip-label"><%= item.label %></span>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+  </div>
+</section>

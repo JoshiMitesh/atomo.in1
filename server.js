@@ -1,3 +1,5 @@
+require("./lib/load-env");
+
 const express = require("express");
 const path = require("path");
 const ejs = require("ejs");
@@ -9,20 +11,39 @@ const pagesRouter = require("./routes/pages");
 const apiRouter = require("./routes/api");
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || "0.0.0.0";
+const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === "production";
-const staticCache = isProd ? { maxAge: "1y", immutable: true } : {};
+// Avoid long-lived immutable caching for non-fingerprinted assets (e.g. /js/header.js).
+const staticCache = isProd ? { maxAge: "1h", etag: true } : {};
+const assetVersion = process.env.ASSET_VERSION || "9";
+
+if (isProd) {
+  app.set("trust proxy", 1);
+  app.use((req, res, next) => {
+    const proto = req.headers["x-forwarded-proto"];
+    if (proto && proto !== "https") {
+      return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
+    }
+    next();
+  });
+}
 
 app.set("view engine", "ejs");
 app.set("views", [path.join(__dirname, "views"), path.join(__dirname, "case_studies_page")]);
 app.engine("html", ejs.__express);
 app.locals.primaryNav = primaryNav;
 app.locals.footerColumns = footerColumns;
+app.locals.assetVersion = assetVersion;
 app.locals.getCta = require("./lib/cta").getCta;
 
 app.use(compression());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.get("/health", (req, res) => {
+  res.status(200).type("text/plain").send("ok");
+});
 
 // Legacy URL redirects
 for (const rule of redirects) {
@@ -32,6 +53,7 @@ for (const rule of redirects) {
 }
 
 app.use(express.static(path.join(__dirname, "public"), { index: false, ...staticCache }));
+app.use("/data", express.static(path.join(__dirname, "public", "data"), staticCache));
 app.use("/content", express.static(path.join(__dirname, "content"), staticCache));
 app.use(
   "/assets/index_page_files",
@@ -44,13 +66,18 @@ app.use("/smarthome_asset", express.static(path.join(__dirname, "smarthome_asset
 app.use("/ai2", express.static(path.join(__dirname, "ai2"), staticCache));
 app.use("/ai3", express.static(path.join(__dirname, "ai3"), staticCache));
 app.use("/ai4", express.static(path.join(__dirname, "ai4"), staticCache));
+app.use("/compressed", express.static(path.join(__dirname, "compressed"), staticCache));
 app.use("/images", express.static(path.join(__dirname, "images"), staticCache));
 app.use("/section2icon", express.static(path.join(__dirname, "section2icon"), staticCache));
 app.use("/carrier_page", express.static(path.join(__dirname, "carrier_page"), staticCache));
 app.use("/about_page", express.static(path.join(__dirname, "about_page"), staticCache));
 app.use("/atomicos_page", express.static(path.join(__dirname, "atomicos_page"), staticCache));
+app.use("/atomic_center_page", express.static(path.join(__dirname, "atomic_center_page"), staticCache));
+app.use("/asnn_sdk_page", express.static(path.join(__dirname, "asnn_sdk_page"), staticCache));
+app.use("/airowl_page", express.static(path.join(__dirname, "airowl_page"), staticCache));
 app.use("/presskit_page", express.static(path.join(__dirname, "presskit_page"), staticCache));
 app.use("/blogs", express.static(path.join(__dirname, "blogs"), staticCache));
+app.use("/news", express.static(path.join(__dirname, "news"), staticCache));
 app.use("/case_studies_page", express.static(path.join(__dirname, "case_studies_page"), staticCache));
 
 app.use("/api", apiRouter);
@@ -76,18 +103,50 @@ app.use((req, res) => {
   });
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`Atomo website running at http://localhost:${PORT}`);
-});
+function startServer(options = {}) {
+  const host = options.host ?? HOST;
+  const port = options.port ?? PORT;
+  const server = app.listen(port, host, () => {
+    const addr = server.address();
+    const actualPort = typeof addr === "object" && addr ? addr.port : port;
+    if (require.main === module) {
+      console.log(`Atomo website running at http://${host}:${actualPort}`);
+    }
+  });
 
-server.on("error", (err) => {
-  if (err.code === "EADDRINUSE") {
-    console.error(`Port ${PORT} is already in use. Stop the other process or run:`);
-    console.error(`  PORT=${Number(PORT) + 1} npm run dev`);
-    console.error(`  kill $(lsof -t -i:${PORT})`);
-    process.exit(1);
+  // Avoid 502s behind AWS ALB idle timeout (default 60s).
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
+
+  server.on("error", (err) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(`Port ${port} is already in use. Stop the other process or run:`);
+      console.error(`  PORT=${Number(port) + 1} npm run dev:server`);
+      console.error(`  kill $(lsof -t -i:${port})`);
+      process.exit(1);
+    }
+    throw err;
+  });
+
+  return server;
+}
+
+function setupShutdown(server) {
+  function shutdown(signal) {
+    console.log(`${signal} received, shutting down gracefully...`);
+    server.close(() => {
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
   }
-  throw err;
-});
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+}
+
+if (require.main === module) {
+  setupShutdown(startServer());
+}
 
 module.exports = app;
+module.exports.startServer = startServer;

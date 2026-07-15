@@ -1,6 +1,23 @@
 <style>
+  .blog-detail-page {
+    --blog-accent: #f97316;
+    --blog-accent-pale: #fff7ed;
+  }
+
   .blog-detail-page #blog-detail {
-    padding-top: var(--nav-height, 60px);
+    padding-top: calc(var(--nav-height, 60px) + 2rem);
+    background: linear-gradient(180deg, var(--blog-accent-pale) 0%, #ffffff 40%);
+    min-height: 60vh;
+  }
+
+  .blog-detail-page .read-more {
+    color: #f97316;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+
+  .blog-detail-page .card-header {
+    background: #f97316 !important;
   }
 </style>
 

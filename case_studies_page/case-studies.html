@@ -1,109 +1,177 @@
 <div class="case-studies-page">
-  <section id="cs-hero">
+  <!-- HERO -->
+  <section id="cs-hero" aria-labelledby="cs-heading">
     <div class="cs-hero-inner">
-      <span class="cs-eyebrow">Resources</span>
-      <h1 class="cs-title">Real-World Edge AI Deployments</h1>
+      <span class="cs-eyebrow">Resources · Case Studies</span>
+      <h1 id="cs-heading" class="cs-title">Edge Intelligence for Industrial Environments</h1>
       <p class="cs-lead">
-        Explore how Atomo brings intelligence to industries, cities and critical infrastructure —
-        with local processing, privacy by design, and resilient operations at the edge.
+        Atomo Innovation is at the forefront of the edge intelligence revolution, delivering next-generation
+        AI-powered IoT solutions that bring real-time decision-making directly to industrial environments.
+        Through its flagship Electron edge computing device and the custom-built AtomicOS, Atomo enables
+        industries to harness the full potential of distributed intelligence while maintaining exceptional
+        levels of security, reliability, and energy efficiency. By seamlessly integrating powerful onboard
+        AI processing with multi-protocol connectivity, Atomo's solutions help organizations move beyond
+        traditional cloud-dependent systems toward smarter, faster, and more autonomous operations.
       </p>
     </div>
-    <div class="cs-featured">
-      <a href="/resources/case-studies/manufacturing-quality-inspection" class="cs-featured-card cs-featured-card--primary">
-        <p class="cs-card-tag">Manufacturing · Featured</p>
-        <h2 class="cs-card-title">Real-Time Quality Inspection on the Factory Floor</h2>
-        <p class="cs-card-text">Edge AI vision deployed on the production line for defect detection without sending every camera frame to the cloud.</p>
-        <span class="cs-link">Read case study →</span>
-      </a>
-      <a href="/resources/case-studies/smart-city-traffic-intelligence" class="cs-featured-card cs-featured-card--secondary">
-        <p class="cs-card-tag">Smart Cities</p>
-        <h2 class="cs-card-title">Local Traffic &amp; Crowd Intelligence for Urban Systems</h2>
-        <p class="cs-card-text">Camera analytics at intersections and public spaces — processed locally for real-time decisions and reduced bandwidth load.</p>
-        <span class="cs-link">Read more →</span>
-      </a>
-      <a href="/resources/case-studies/construction-site-safety" class="cs-featured-card cs-featured-card--secondary">
-        <p class="cs-card-tag">Construction</p>
-        <h2 class="cs-card-title">Edge Safety Monitoring on Active Construction Sites</h2>
-        <p class="cs-card-text">On-site vision and sensor fusion for PPE compliance and hazard awareness — intelligence where the site operates.</p>
-        <span class="cs-link">Read more →</span>
-      </a>
-    </div>
   </section>
 
-  <section id="cs-grid-section">
-    <div class="cs-grid-inner">
-      <h2 class="cs-section-title">All Case Studies</h2>
-      <div class="cs-toolbar">
-        <div class="cs-filters" role="group" aria-label="Filter by industry">
-          <button type="button" class="cs-filter-btn active" data-industry="All">All Industries</button>
-          <button type="button" class="cs-filter-btn" data-industry="Construction">Construction</button>
-          <button type="button" class="cs-filter-btn" data-industry="Critical Infrastructure">Critical Infrastructure</button>
-          <button type="button" class="cs-filter-btn" data-industry="Manufacturing">Manufacturing</button>
-          <button type="button" class="cs-filter-btn" data-industry="Smart Cities">Smart Cities</button>
-          <button type="button" class="cs-filter-btn" data-industry="Transportation">Transportation</button>
-          <button type="button" class="cs-filter-btn" data-industry="Utilities">Utilities</button>
-        </div>
-        <div class="cs-search-wrap">
-          <input type="search" class="cs-search-input" placeholder="Search case studies..." aria-label="Search case studies" />
-          <button type="button" class="cs-search-btn">Search</button>
-        </div>
-      </div>
-      <div class="cs-grid" id="cs-grid">
-        <article class="cs-card" data-industry="Smart Cities" data-search="Local Traffic &amp; Crowd Intelligence for Urban Systems Smart Cities Municipal smart-infrastructure program Camera analytics at intersections">
-          <div class="cs-card-header"><h2>Local Traffic &amp; Crowd Intelligence for Urban Systems</h2></div>
-          <div class="cs-card-body">
-            <p class="cs-card-industry">Smart Cities</p>
-            <p class="cs-card-summary">Camera analytics at intersections and public spaces — processed locally for real-time decisions and reduced bandwidth load.</p>
-            <p class="cs-card-meta">Municipal smart-infrastructure program</p>
-            <a href="/resources/case-studies/smart-city-traffic-intelligence" class="cs-card-read">Read case study →</a>
-          </div>
+  <!-- PILLARS -->
+  <section class="cs-pillars" aria-label="Core capabilities">
+    <div class="cs-pillars-inner">
+      <div class="cs-pillars-grid">
+        <article class="cs-pillar">
+          <span class="cs-pillar__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </span>
+          <h2 class="cs-pillar__title">Real-Time Edge Intelligence</h2>
+          <p class="cs-pillar__text">AI-powered IoT that brings decision-making directly to the factory floor, construction site, and field, not days later in the cloud.</p>
         </article>
-        <article class="cs-card" data-industry="Construction" data-search="Edge Safety Monitoring on Active Construction Sites Construction Infrastructure construction firm On-site vision and sensor fusion">
-          <div class="cs-card-header"><h2>Edge Safety Monitoring on Active Construction Sites</h2></div>
-          <div class="cs-card-body">
-            <p class="cs-card-industry">Construction</p>
-            <p class="cs-card-summary">On-site vision and sensor fusion for PPE compliance and hazard awareness — intelligence where the site operates.</p>
-            <p class="cs-card-meta">Infrastructure construction firm</p>
-            <a href="/resources/case-studies/construction-site-safety" class="cs-card-read">Read case study →</a>
-          </div>
+        <article class="cs-pillar">
+          <span class="cs-pillar__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </span>
+          <h2 class="cs-pillar__title">Electron &amp; AtomicOS</h2>
+          <p class="cs-pillar__text">Purpose-built edge hardware paired with a custom Linux OS tuned for AI workloads, fast boot, and reliable field operation.</p>
         </article>
-        <article class="cs-card" data-industry="Critical Infrastructure" data-search="Resilient Monitoring for Critical Infrastructure Critical Infrastructure Energy &amp; utilities operator Continuous edge analytics">
-          <div class="cs-card-header"><h2>Resilient Monitoring for Critical Infrastructure</h2></div>
-          <div class="cs-card-body">
-            <p class="cs-card-industry">Critical Infrastructure</p>
-            <p class="cs-card-summary">Continuous edge analytics for infrastructure assets with secure local execution and controlled cloud integration.</p>
-            <p class="cs-card-meta">Energy &amp; utilities operator</p>
-            <a href="/resources/case-studies/critical-infrastructure-monitoring" class="cs-card-read">Read case study →</a>
-          </div>
+        <article class="cs-pillar">
+          <span class="cs-pillar__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <h2 class="cs-pillar__title">Secure &amp; Efficient</h2>
+          <p class="cs-pillar__text">Distributed intelligence with exceptional security, reliability, and energy efficiency, built for 24/7 industrial environments.</p>
         </article>
-        <article class="cs-card" data-industry="Transportation" data-search="Vision Intelligence for Transportation Hubs Transportation Regional logistics &amp; transit operator Edge AI for loading bays">
-          <div class="cs-card-header"><h2>Vision Intelligence for Transportation Hubs</h2></div>
-          <div class="cs-card-body">
-            <p class="cs-card-industry">Transportation</p>
-            <p class="cs-card-summary">Edge AI for loading bays and transit zones — load analysis, occupancy, and operational visibility without cloud bottlenecks.</p>
-            <p class="cs-card-meta">Regional logistics &amp; transit operator</p>
-            <a href="/resources/case-studies/transportation-fleet-vision" class="cs-card-read">Read case study →</a>
-          </div>
+        <article class="cs-pillar">
+          <span class="cs-pillar__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          </span>
+          <h2 class="cs-pillar__title">Beyond Cloud Dependency</h2>
+          <p class="cs-pillar__text">Onboard AI processing and multi-protocol connectivity free operations from fragile uplinks: smarter, faster, and more autonomous.</p>
         </article>
-        <article class="cs-card" data-industry="Utilities" data-search="Edge Analytics for Utility Grid Operations Utilities Power distribution network Local AI on substations">
-          <div class="cs-card-header"><h2>Edge Analytics for Utility Grid Operations</h2></div>
-          <div class="cs-card-body">
-            <p class="cs-card-industry">Utilities</p>
-            <p class="cs-card-summary">Local AI on substations and field assets for anomaly detection, with privacy and resilience built into the deployment model.</p>
-            <p class="cs-card-meta">Power distribution network</p>
-            <a href="/resources/case-studies/utilities-grid-edge-analytics" class="cs-card-read">Read case study →</a>
-          </div>
-        </article>
-        <p id="cs-empty" class="cs-empty is-hidden">No case studies match your search. Try another industry or keyword.</p>
       </div>
     </div>
   </section>
 
-  <section id="cs-cta">
+  <!-- DEPLOYMENT SHOWCASE -->
+  <section id="cs-showcase" aria-labelledby="cs-showcase-heading">
+    <div class="cs-showcase-inner">
+      <header class="cs-showcase-head">
+        <span class="cs-section-label">In the field</span>
+        <h2 id="cs-showcase-heading" class="cs-section-title">Real deployments. Real outcomes.</h2>
+        <p class="cs-section-desc">
+          See how Atomo's edge AI platform performs across manufacturing, retail, logistics, and safety-critical environments, processing intelligence where the work happens.
+        </p>
+      </header>
+
+      <div class="cs-showcase-grid">
+        <article class="cs-showcase-card">
+          <div class="cs-showcase-card__media">
+            <video muted loop playsinline preload="metadata" poster="/assets/videos/home-cover/atomo-home-cover-poster.webp">
+              <source src="/compressed/Real-Time%20Safety%20Monitoring%20(1).mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="cs-showcase-card__body">
+            <span class="cs-showcase-card__tag">Safety</span>
+            <h3 class="cs-showcase-card__title">Real-Time Safety Monitoring</h3>
+            <p class="cs-showcase-card__text">Continuous on-site vision for hazard detection and safety compliance without waiting on cloud round-trips.</p>
+          </div>
+        </article>
+
+        <article class="cs-showcase-card">
+          <div class="cs-showcase-card__media">
+            <video muted loop playsinline preload="metadata" poster="/assets/videos/home-cover/atomo-home-cover-poster.webp">
+              <source src="/compressed/Production%20Quality%20Monitoring%20(1).mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="cs-showcase-card__body">
+            <span class="cs-showcase-card__tag">Manufacturing</span>
+            <h3 class="cs-showcase-card__title">Production Quality Monitoring</h3>
+            <p class="cs-showcase-card__text">Line-side defect detection and quality inspection powered by local AI inference on the Electron edge device.</p>
+          </div>
+        </article>
+
+        <article class="cs-showcase-card">
+          <div class="cs-showcase-card__media">
+            <video muted loop playsinline preload="metadata" poster="/assets/videos/home-cover/atomo-home-cover-poster.webp">
+              <source src="/compressed/Food%20Product%20Segmentation%20%26%20Quality%20Inspection%20(1).mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="cs-showcase-card__body">
+            <span class="cs-showcase-card__tag">Quality Inspection</span>
+            <h3 class="cs-showcase-card__title">Food Product Segmentation &amp; Quality Inspection</h3>
+            <p class="cs-showcase-card__text">Precision segmentation and quality checks at the edge for high-throughput food production environments.</p>
+          </div>
+        </article>
+
+        <article class="cs-showcase-card">
+          <div class="cs-showcase-card__media">
+            <video muted loop playsinline preload="metadata" poster="/assets/videos/home-cover/atomo-home-cover-poster.webp">
+              <source src="/compressed/Retail%20Inventory%20Monitoring%20(1).mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="cs-showcase-card__body">
+            <span class="cs-showcase-card__tag">Retail</span>
+            <h3 class="cs-showcase-card__title">Retail Inventory Monitoring</h3>
+            <p class="cs-showcase-card__text">Smart shelf and inventory visibility with edge analytics: real-time insights without streaming every frame to the cloud.</p>
+          </div>
+        </article>
+
+        <article class="cs-showcase-card">
+          <div class="cs-showcase-card__media">
+            <video muted loop playsinline preload="metadata" poster="/assets/videos/home-cover/atomo-home-cover-poster.webp">
+              <source src="/compressed/Load%20Distribution%20Analysis%20(1).mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="cs-showcase-card__body">
+            <span class="cs-showcase-card__tag">Logistics</span>
+            <h3 class="cs-showcase-card__title">Load Distribution Analysis</h3>
+            <p class="cs-showcase-card__text">Automated load and weight distribution analysis for safer, more efficient logistics and warehouse operations.</p>
+          </div>
+        </article>
+
+        <article class="cs-showcase-card">
+          <div class="cs-showcase-card__media">
+            <video muted loop playsinline preload="metadata" poster="/assets/videos/home-cover/atomo-home-cover-poster.webp">
+              <source src="/compressed/Personnel%20Anomaly%20Detected%20(1).mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="cs-showcase-card__body">
+            <span class="cs-showcase-card__tag">Workforce</span>
+            <h3 class="cs-showcase-card__title">Personnel Anomaly Detection</h3>
+            <p class="cs-showcase-card__text">Intelligent personnel monitoring that flags anomalies in real time, keeping teams safe and operations compliant.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cs-cta" aria-labelledby="cs-cta-heading">
     <div class="cs-cta-inner">
-      <h2 class="cs-cta-title">Planning an edge AI deployment?</h2>
-      <p class="cs-cta-text">Talk to Atomo about your environment, workloads and rollout — from hardware to fleet management.</p>
-      <a href="/contact?interest=enterprise" class="cs-cta-btn">Plan a Deployment</a>
+      <h2 id="cs-cta-heading" class="cs-cta-title">Ready to deploy edge intelligence?</h2>
+      <p class="cs-cta-text">Talk to Atomo about bringing real-time AI to your industrial environment, from pilot to production.</p>
+      <a href="/contact" class="cs-cta-btn">Talk to Atomo</a>
     </div>
   </section>
 </div>
+
+<script>
+(function () {
+  var cards = document.querySelectorAll(".cs-showcase-card");
+  if (!cards.length || !("IntersectionObserver" in window)) return;
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var video = entry.target.querySelector("video");
+      if (!video) return;
+      if (entry.isIntersecting) {
+        video.play().catch(function () {});
+      } else {
+        video.pause();
+      }
+    });
+  }, { threshold: 0.35 });
+
+  cards.forEach(function (card) { observer.observe(card); });
+})();
+</script>

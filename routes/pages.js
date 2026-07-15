@@ -1,6 +1,4 @@
 const express = require("express");
-const fs = require("fs");
-const path = require("path");
 const {
   createMetadata,
   siteConfig,
@@ -9,36 +7,27 @@ const {
   buildPageJsonLd,
   productJsonLd,
   serviceJsonLd,
+  faqPageJsonLd,
+  definedTermJsonLd,
   getSitemapEntry,
 } = require("../lib/seo/metadata");
-const { getAllRoutes } = require("../lib/seo/routes");
+const { edgeComputingKeywords, edgeComputingFaqs } = require("../lib/seo/edge-computing-content");
+const { getAllRoutes, getSitemapRoutes } = require("../lib/seo/routes");
 const { getProduct, productList } = require("../content/products/index.js");
 const { getSolution, solutions } = require("../content/solutions/index.js");
+const {
+  caseStudies,
+  getCaseStudy,
+  getFeaturedCaseStudies,
+} = require("../content/case-studies/index.js");
 const { getApprovedValue, getApprovedValues } = require("../lib/content/verification");
 const { staticPages } = require("../lib/pages-data");
+const { getGoogleContactScriptUrl } = require("../lib/integrations/google-sheets-contact");
 const { developerHeroPages, developerHeroPathSet } = require("../content/developers/heroes");
+const devPages = require("../content/developers/pages");
 const { loadLegacyProductPage, isLegacyProductSlug } = require("../lib/legacy-product-pages");
 
 const router = express.Router();
-
-const CASE_STUDIES_DIR = path.join(__dirname, "..", "case_studies_page");
-
-function caseStudyHtmlPath(slug) {
-  return path.join(CASE_STUDIES_DIR, `${slug}.html`);
-}
-
-function parseCaseStudyHtmlMeta(slug) {
-  const html = fs.readFileSync(caseStudyHtmlPath(slug), "utf8");
-  const titleMatch = html.match(/class="cs-detail-title">([^<]+)</);
-  const summaryMatch = html.match(/<h2>Overview<\/h2><p>([^<]+)</);
-  const decode = (value) => value.replace(/&amp;/g, "&").replace(/&quot;/g, '"');
-  return {
-    title: titleMatch ? decode(titleMatch[1]) : "Case Study",
-    summary: summaryMatch
-      ? decode(summaryMatch[1])
-      : "Edge AI deployment case study from Atomo Innovation.",
-  };
-}
 
 function renderPage(res, view, { path, meta, ...locals }) {
   res.render(view, { ...locals, path, meta, site: siteConfig }, (err, body) => {
@@ -56,16 +45,26 @@ function renderPage(res, view, { path, meta, ...locals }) {
       websiteJsonLd: locals.websiteJsonLd,
       jsonLd: locals.jsonLd,
       loadContactJs: locals.loadContactJs,
+      loadContactAssets: locals.loadContactAssets,
       loadHomeAssets: locals.loadHomeAssets,
       loadCareersAssets: locals.loadCareersAssets,
       loadAtomicosAssets: locals.loadAtomicosAssets,
+      loadAtomicCenterAssets: locals.loadAtomicCenterAssets,
+      loadAsnnSdkAssets: locals.loadAsnnSdkAssets,
       loadPressKitAssets: locals.loadPressKitAssets,
       loadBlogsAssets: locals.loadBlogsAssets,
       loadBlogDetailAssets: locals.loadBlogDetailAssets,
+      loadNewsroomAssets: locals.loadNewsroomAssets,
+      loadNewsroomArticleAssets: locals.loadNewsroomArticleAssets,
       loadCaseStudiesAssets: locals.loadCaseStudiesAssets,
+      loadCompareAssets: locals.loadCompareAssets,
       loadSolutionComingSoonAssets: locals.loadSolutionComingSoonAssets,
+      loadSolutionsAssets: locals.loadSolutionsAssets,
       loadDeveloperHeroAssets: locals.loadDeveloperHeroAssets,
       developerHeroImage: locals.developerHeroImage,
+      loadDevelopersAssets: locals.loadDevelopersAssets,
+      loadLegalAssets: locals.loadLegalAssets,
+      loadSitePageAssets: locals.loadSitePageAssets,
       productHeadExtras: locals.productHeadExtras,
       legacyProductLayout: locals.legacyProductLayout,
     });
@@ -74,8 +73,9 @@ function renderPage(res, view, { path, meta, ...locals }) {
 
 router.get("/", (req, res) => {
   const meta = createMetadata({
-    title: "Atomo | Edge AI Infrastructure for the Physical World",
-    description: siteConfig.description,
+    title: "Atomo Innovation | Edge Computing Platform for AI & IoT",
+    description:
+      "Atomo Innovation is an edge computing company building integrated hardware, AtomicOS, and ASNN SDK for real-time AI at factories, cities, and critical infrastructure.",
     path: "/",
     ogType: "website",
   });
@@ -86,18 +86,21 @@ router.get("/", (req, res) => {
     productList,
     loadHomeAssets: true,
     websiteJsonLd: websiteJsonLd(),
-    jsonLd: buildPageJsonLd({
-      title: meta.title,
-      description: meta.description,
-      url: meta.url,
-      path: "/",
-    }),
+    jsonLd: [
+      ...buildPageJsonLd({
+        title: meta.title,
+        description: meta.description,
+        url: meta.url,
+        path: "/",
+      }),
+      faqPageJsonLd(siteConfig.homePageFaqs),
+    ],
   });
 });
 
 router.get("/sitemap.xml", (req, res) => {
   const now = new Date().toISOString().split("T")[0];
-  const urls = getAllRoutes()
+  const urls = getSitemapRoutes()
     .map((p) => {
       const entry = getSitemapEntry(p);
       return `  <url>\n    <loc>${entry.loc}</loc>\n    <lastmod>${now}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`;
@@ -115,12 +118,16 @@ router.get("/robots.txt", (req, res) => {
 });
 
 router.get("/llms.txt", (req, res) => {
-  const routes = getAllRoutes();
+  const routes = getSitemapRoutes();
   const body = `# ${siteConfig.name}
 
 > ${siteConfig.tagline}
 
 ${siteConfig.description}
+
+## Primary topic
+
+- Edge computing platform: ${siteConfig.url}/edge-computing
 
 ## Contact
 
@@ -133,7 +140,7 @@ ${routes.map((p) => `- ${siteConfig.url}${p === "/" ? "" : p}`).join("\n")}
 
 ## About
 
-${siteConfig.legalName} builds integrated edge AI infrastructure — from purpose-built hardware to
+${siteConfig.legalName} builds integrated edge AI infrastructure, from purpose-built hardware to
 AtomicOS, ASNN SDK and Atomic Center fleet management.
 `;
   res.type("text/plain").send(body);
@@ -141,13 +148,13 @@ AtomicOS, ASNN SDK and Atomic Center fleet management.
 
 router.get("/rss.xml", (req, res) => {
   const pubDate = new Date().toUTCString();
-  const items = getAllRoutes()
+  const items = getSitemapRoutes()
     .map(
       (p) => `    <item>
       <title>${p === "/" ? "Home" : p}</title>
       <link>${siteConfig.url}${p === "/" ? "" : p}</link>
       <guid isPermaLink="true">${siteConfig.url}${p === "/" ? "" : p}</guid>
-      <description>Atomo Innovation — ${siteConfig.tagline}</description>
+      <description>Atomo Innovation, ${siteConfig.tagline}</description>
       <pubDate>${pubDate}</pubDate>
     </item>`,
     )
@@ -155,6 +162,10 @@ router.get("/rss.xml", (req, res) => {
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n<title>${siteConfig.name}</title>\n<link>${siteConfig.url}</link>\n<description>${siteConfig.description}</description>\n<language>en-in</language>\n<lastBuildDate>${pubDate}</lastBuildDate>\n<atom:link href="${siteConfig.url}/rss.xml" rel="self" type="application/rss+xml" />\n${items}\n</channel>\n</rss>`,
   );
+});
+
+router.get("/favicon.ico", (req, res) => {
+  res.sendFile(require("path").join(__dirname, "..", "public", "assets", "brand", "favicon.ico"));
 });
 
 router.get("/manifest.webmanifest", (req, res) => {
@@ -167,12 +178,12 @@ router.get("/manifest.webmanifest", (req, res) => {
     display: "standalone",
     lang: "en-IN",
     dir: "ltr",
-    background_color: siteConfig.themeColor,
+    background_color: "#ffffff",
     theme_color: "#00e5ff",
     categories: ["business", "productivity", "technology"],
     icons: [
-      { src: "/assets/brand/atomo-logo.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/assets/brand/atomo-logo.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+      { src: "/assets/brand/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/assets/brand/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
     ],
   });
 });
@@ -198,6 +209,7 @@ router.get("/products/compare", (req, res) => {
   renderPage(res, "pages/compare", {
     path: "/products/compare",
     meta,
+    loadCompareAssets: true,
     specLabels: [...new Set(specLabels)],
     productList,
     jsonLd: buildPageJsonLd({
@@ -295,8 +307,10 @@ router.get("/solutions/:slug", (req, res) => {
     path: `/solutions/${solution.slug}`,
     meta,
     solution,
+    solutions,
     breadcrumbs,
-    loadSolutionComingSoonAssets: true,
+    loadSolutionsAssets: true,
+    loadSitePageAssets: true,
     jsonLd: buildPageJsonLd({
       title: meta.title,
       description: meta.description,
@@ -309,7 +323,7 @@ router.get("/solutions/:slug", (req, res) => {
 });
 
 router.get("/contact", (req, res) => {
-  const valid = ["general", "enterprise", "product", "partnership", "developer", "media", "career", "support"];
+  const valid = ["general", "demo", "enterprise", "product", "specs", "partnership", "developer", "media", "career", "support"];
   const interest = valid.includes(req.query.interest) ? req.query.interest : "general";
   const breadcrumbs = [{ label: "Home", href: "/" }, { label: "Contact" }];
   const meta = createMetadata({
@@ -323,7 +337,9 @@ router.get("/contact", (req, res) => {
     meta,
     interest,
     breadcrumbs,
+    googleContactScriptUrl: getGoogleContactScriptUrl(),
     loadContactJs: true,
+    loadContactAssets: true,
     jsonLd: buildPageJsonLd({
       title: meta.title,
       description: meta.description,
@@ -394,6 +410,102 @@ router.get("/company/careers", (req, res) => {
   });
 });
 
+const teamMembers = [
+  {
+    name: "Mitesh Joshi",
+    role: "IoT & AI Developer",
+    image: "/assets/team/mitesh-joshi.jpeg",
+    linkedin: "https://www.linkedin.com/in/mitesh-joshi-155754349/",
+  },
+  {
+    name: "Neha Pal",
+    role: "Python & AI Developer",
+    image: "/assets/team/neha-pal.png",
+    linkedin: "https://www.linkedin.com/in/neha-pal-9a8243289/",
+  },
+  {
+    name: "Rajat Kuchara",
+    role: "Software Developer",
+    image: "/assets/team/rajat-kuchara.jpeg",
+    linkedin: "https://www.linkedin.com/in/rajat9988/",
+  },
+  {
+    name: "Mihir Solanki",
+    role: "Software Developer",
+    image: "/assets/team/mihir-solanki.png",
+    imageStyle: "object-position: center top; transform: scale(1.1);",
+    linkedin: "https://www.linkedin.com/in/mihir-solanki-863644335/",
+  },
+  {
+    name: "Krish Prajapati",
+    role: "AI Developer",
+    image: "/assets/team/krish-prajapati.png",
+    linkedin: "https://www.linkedin.com/in/krish-prajapati-498851264/",
+  },
+];
+
+router.get("/company/team", (req, res) => {
+  const breadcrumbs = [
+    { label: "Home", href: "/" },
+    { label: "Company", href: "/company" },
+    { label: "Team" },
+  ];
+  const meta = createMetadata({
+    title: "Team | The People Behind Every Breakthrough | Atomo",
+    description:
+      "Meet the people behind Atomo Innovation - a team of engineers and developers building integrated edge AI infrastructure for the physical world.",
+    path: "/company/team",
+  });
+  renderPage(res, "company/team.html", {
+    path: "/company/team",
+    meta,
+    teamMembers,
+    jsonLd: buildPageJsonLd({
+      title: meta.title,
+      description: meta.description,
+      url: meta.url,
+      path: "/company/team",
+      breadcrumbs,
+    }),
+  });
+});
+
+router.get("/edge-computing", (req, res) => {
+  const breadcrumbs = [
+    { label: "Home", href: "/" },
+    { label: "Edge Computing" },
+  ];
+  const meta = createMetadata({
+    title: "Edge Computing Platform, Hardware & AI Solutions | Atomo Innovation",
+    description:
+      "Atomo Innovation is an edge computing company delivering integrated hardware, AtomicOS, ASNN SDK, and fleet management for real-time AI at factories, cities, and critical infrastructure.",
+    path: "/edge-computing",
+    keywords: edgeComputingKeywords,
+  });
+  renderPage(res, "platform/edge-computing.html", {
+    path: "/edge-computing",
+    meta,
+    faqs: edgeComputingFaqs,
+    loadSitePageAssets: true,
+    websiteJsonLd: websiteJsonLd(),
+    jsonLd: [
+      ...buildPageJsonLd({
+        title: meta.title,
+        description: meta.description,
+        url: meta.url,
+        path: "/edge-computing",
+        breadcrumbs,
+      }),
+      definedTermJsonLd({
+        name: "Edge computing",
+        description: edgeComputingFaqs[0].answer,
+        url: meta.url,
+      }),
+      faqPageJsonLd(edgeComputingFaqs),
+    ],
+  });
+});
+
 const softwareApplicationJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -401,7 +513,7 @@ const softwareApplicationJsonLd = {
   operatingSystem: "Linux-based IoT OS",
   applicationCategory: "Operating System",
   description:
-    "AtomicOS is a high-performance Linux OS built for AI, IoT, and edge computing. Designed for speed, security, and intelligence—right from the silicon to the cloud.",
+    "AtomicOS is a high-performance Linux OS built for AI, IoT, and edge computing. Designed for speed, security, and intelligence, right from the silicon to the cloud.",
   image: "https://atomo.in/atomicos/assets/social-atomicos.jpg",
   softwareVersion: "1.0",
   offers: {
@@ -418,6 +530,57 @@ const softwareApplicationJsonLd = {
   url: "https://atomo.in/platform/atomicos",
 };
 
+const atomicCenterJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Atomic Center",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  description:
+    "Atomic Center is Atomo Innovation' centralized platform for registering, organizing, and remotely managing edge gateways, industrial PCs, and IoT devices.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "INR",
+    availability: "https://schema.org/PreOrder",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "Atomo Innovation",
+    url: "https://atomo.in",
+  },
+  url: "https://atomo.in/platform/atomic-center",
+};
+
+router.get("/platform/atomic-center", (req, res) => {
+  const breadcrumbs = [
+    { label: "Home", href: "/" },
+    { label: "Platform", href: "/platform" },
+    { label: "Atomic Center" },
+  ];
+  const meta = createMetadata({
+    title: "Atomic Center: Unified Onboarding & Remote Management | Atomo Innovation",
+    description:
+      "Atomic Center is Atomo Innovation' centralized platform for registering, organizing, and remotely managing edge gateways, industrial PCs, and IoT devices.",
+    path: "/platform/atomic-center",
+  });
+  renderPage(res, "platform/atomic-center.html", {
+    path: "/platform/atomic-center",
+    meta,
+    loadAtomicCenterAssets: true,
+    jsonLd: [
+      ...buildPageJsonLd({
+        title: meta.title,
+        description: meta.description,
+        url: meta.url,
+        path: "/platform/atomic-center",
+        breadcrumbs,
+      }),
+      atomicCenterJsonLd,
+    ],
+  });
+});
+
 router.get("/platform/atomicos", (req, res) => {
   const breadcrumbs = [
     { label: "Home", href: "/" },
@@ -433,7 +596,6 @@ router.get("/platform/atomicos", (req, res) => {
   renderPage(res, "platform/atomicos.html", {
     path: "/platform/atomicos",
     meta,
-    loadAtomicosAssets: true,
     jsonLd: [
       ...buildPageJsonLd({
         title: meta.title,
@@ -445,6 +607,61 @@ router.get("/platform/atomicos", (req, res) => {
       softwareApplicationJsonLd,
     ],
   });
+});
+
+const asnnSdkJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "ASNN SDK",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Linux, Embedded",
+  description:
+    "ASNN (Atomic Software Neutral Network) SDK is an inference runtime for deploying deep learning models on embedded edge hardware.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "INR",
+    availability: "https://schema.org/PreOrder",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "Atomo Innovation",
+    url: "https://atomo.in",
+  },
+  url: "https://atomo.in/platform/asnn-sdk",
+};
+
+router.get("/platform/asnn-sdk", (req, res) => {
+  const breadcrumbs = [
+    { label: "Home", href: "/" },
+    { label: "Platform", href: "/platform" },
+    { label: "ASNN SDK" },
+  ];
+  const meta = createMetadata({
+    title: "ASNN SDK: Edge AI Inference Runtime | Atomo Innovation",
+    description:
+      "ASNN (Atomic Software Neutral Network) SDK is an inference runtime for deploying deep learning models on embedded edge hardware.",
+    path: "/platform/asnn-sdk",
+  });
+  renderPage(res, "platform/asnn-sdk.html", {
+    path: "/platform/asnn-sdk",
+    meta,
+    loadAsnnSdkAssets: true,
+    jsonLd: [
+      ...buildPageJsonLd({
+        title: meta.title,
+        description: meta.description,
+        url: meta.url,
+        path: "/platform/asnn-sdk",
+        breadcrumbs,
+      }),
+      asnnSdkJsonLd,
+    ],
+  });
+});
+
+router.get("/platform/airowl", (req, res) => {
+  res.redirect(301, "/platform");
 });
 
 const pressKitWebPageJsonLd = {
@@ -484,7 +701,7 @@ router.get("/resources/case-studies", (req, res) => {
   const meta = createMetadata({
     title: "Case Studies | Atomo Innovation",
     description:
-      "Real-world edge AI deployment case studies — manufacturing, smart cities, construction, critical infrastructure and more.",
+      "Atomo Innovation delivers next-generation AI-powered IoT edge solutions with Electron and AtomicOS, with real-time decision-making, security, and distributed intelligence for industrial environments.",
     path: "/resources/case-studies",
   });
   renderPage(res, "case-studies.html", {
@@ -503,8 +720,8 @@ router.get("/resources/case-studies", (req, res) => {
 
 router.get("/resources/case-studies/:slug", (req, res) => {
   const { slug } = req.params;
-  const htmlPath = caseStudyHtmlPath(slug);
-  if (!fs.existsSync(htmlPath)) {
+  const caseStudy = getCaseStudy(slug);
+  if (!caseStudy) {
     return res.status(404).render("404", {
       meta: createMetadata({
         title: "Page Not Found | Atomo",
@@ -515,25 +732,24 @@ router.get("/resources/case-studies/:slug", (req, res) => {
       path: req.path,
     });
   }
-  const { title, summary } = parseCaseStudyHtmlMeta(slug);
   const breadcrumbs = [
     { label: "Home", href: "/" },
     { label: "Resources", href: "/resources" },
     { label: "Case Studies", href: "/resources/case-studies" },
-    { label: title },
+    { label: caseStudy.title },
   ];
   const pagePath = `/resources/case-studies/${slug}`;
   const meta = createMetadata({
-    title: `${title} | Case Study | Atomo`,
-    description: summary,
+    title: `${caseStudy.title} | Case Study | Atomo`,
+    description: caseStudy.overview,
     path: pagePath,
-    image: "/assets/videos/home-cover/atomo-home-cover-poster.webp",
+    image: caseStudy.heroImage,
   });
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: title,
-    description: summary,
+    headline: caseStudy.title,
+    description: caseStudy.overview,
     author: { "@type": "Organization", name: siteConfig.legalName },
     publisher: {
       "@type": "Organization",
@@ -542,9 +758,10 @@ router.get("/resources/case-studies/:slug", (req, res) => {
     },
     mainEntityOfPage: meta.url,
   };
-  renderPage(res, `${slug}.html`, {
+  renderPage(res, "resources/case-study-detail", {
     path: pagePath,
     meta,
+    caseStudy,
     loadCaseStudiesAssets: true,
     jsonLd: [
       ...buildPageJsonLd({
@@ -565,7 +782,7 @@ const blogJsonLd = {
   name: "Atomo Innovation Blogs",
   url: "https://atomo.in/resources/blogs",
   description:
-    "Read the latest insights, innovations, and updates from Atomo Innovation. Explore our blog for smart living solutions and IoT advancements.",
+      "Technical articles on edge AI, computer vision, industrial deployments, and Atomo platform updates.",
   publisher: {
     "@type": "Organization",
     name: "Atomo Innovation PVT. LTD.",
@@ -589,7 +806,7 @@ router.get("/resources/blogs", (req, res) => {
   const meta = createMetadata({
     title: "Blogs | Atomo Innovation",
     description:
-      "Read the latest insights, innovations, and updates from Atomo Innovation. Explore our blog for smart living solutions and IoT advancements.",
+      "Technical articles on edge AI, computer vision, industrial deployments, and Atomo platform updates.",
     path: "/resources/blogs",
   });
   renderPage(res, "resources/blogs.html", {
@@ -635,6 +852,58 @@ router.get("/resources/blogs/detail", (req, res) => {
   });
 });
 
+router.get("/newsroom", (req, res) => {
+  const breadcrumbs = [
+    { label: "Home", href: "/" },
+    { label: "Company", href: "/company" },
+    { label: "Newsroom" },
+  ];
+  const meta = createMetadata({
+    title: "Newsroom | Atomo Innovation",
+    description:
+      "Latest news, announcements and media coverage from Atomo Innovation.",
+    path: "/newsroom",
+  });
+  renderPage(res, "resources/newsroom.html", {
+    path: "/newsroom",
+    meta,
+    loadNewsroomAssets: true,
+    jsonLd: buildPageJsonLd({
+      title: meta.title,
+      description: meta.description,
+      url: meta.url,
+      path: "/newsroom",
+      breadcrumbs,
+    }),
+  });
+});
+
+router.get("/newsroom/article", (req, res) => {
+  const breadcrumbs = [
+    { label: "Home", href: "/" },
+    { label: "Company", href: "/company" },
+    { label: "Newsroom", href: "/newsroom" },
+    { label: "Article" },
+  ];
+  const meta = createMetadata({
+    title: "News Article | Atomo Innovation",
+    description: "Read the latest news and announcements from Atomo Innovation.",
+    path: "/newsroom/article",
+  });
+  renderPage(res, "resources/newsroom-article.html", {
+    path: "/newsroom/article",
+    meta,
+    loadNewsroomArticleAssets: true,
+    jsonLd: buildPageJsonLd({
+      title: meta.title,
+      description: meta.description,
+      url: meta.url,
+      path: "/newsroom/article",
+      breadcrumbs,
+    }),
+  });
+});
+
 router.get("/press-kit", (req, res) => {
   const breadcrumbs = [
     { label: "Home", href: "/" },
@@ -671,9 +940,9 @@ router.get("/company/about", (req, res) => {
     { label: "About" },
   ];
   const meta = createMetadata({
-    title: "About Atomo | Edge AI Infrastructure Company",
+    title: "About Atomo Innovation | Edge Computing Company",
     description:
-      "Atomo Innovation builds integrated edge AI infrastructure — headquartered in Gandhinagar, India.",
+      "Atomo Innovation is an edge computing company headquartered in Gandhinagar, India, building integrated hardware, AtomicOS, and AI infrastructure for the physical world.",
     path: "/company/about",
   });
   renderPage(res, "company/about.html", {
@@ -697,12 +966,28 @@ for (const heroPage of developerHeroPages) {
       path: heroPage.path,
       image: heroPage.image,
     });
-    renderPage(res, "pages/developer-hero", {
+
+    const devPageMap = {
+      overview: devPages.overview,
+      documentation: devPages.documentation,
+      "ai-engineer-program": devPages.aiEngineerProgram,
+      "remote-access": devPages.remoteAccess,
+      support: devPages.support,
+    };
+
+    const hasContent = Boolean(heroPage.contentView);
+    const view = hasContent ? "pages/developers/page" : "pages/developer-hero";
+
+    renderPage(res, view, {
       path: heroPage.path,
       meta,
       hero: heroPage,
+      contentView: heroPage.contentView,
+      devPage: hasContent ? devPageMap[heroPage.contentView] : undefined,
+      devPrograms: heroPage.contentView === "overview" ? devPages.programs : undefined,
       breadcrumbs: heroPage.breadcrumbs,
       loadDeveloperHeroAssets: true,
+      loadDevelopersAssets: hasContent || undefined,
       developerHeroImage: heroPage.image,
       jsonLd: buildPageJsonLd({
         title: meta.title,
@@ -715,20 +1000,24 @@ for (const heroPage of developerHeroPages) {
   });
 }
 
+const platformDedicatedPaths = new Set(["/platform/asnn-sdk", "/newsroom"]);
+
 // Static pages from manifest
 for (const page of staticPages) {
-  if (developerHeroPathSet.has(page.path)) continue;
+  if (developerHeroPathSet.has(page.path) || platformDedicatedPaths.has(page.path)) continue;
 
   router.get(page.path, (req, res) => {
     const { recognitionItems } = require("../content/recognition/index.js");
     const meta = createMetadata({ title: page.title, description: page.description, path: page.path });
-    renderPage(res, page.view || "pages/standard", {
+    renderPage(res, page.comingSoon ? "pages/coming-soon" : page.view || "pages/standard", {
       path: page.path,
       meta,
       page,
       solutions,
       productList,
       recognitionItems,
+      loadSolutionComingSoonAssets: page.comingSoon || undefined,
+      loadLegalAssets: page.view === "pages/legal" || undefined,
       jsonLd: buildPageJsonLd({
         title: meta.title,
         description: meta.description,

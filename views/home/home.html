@@ -1,5 +1,3 @@
-<link rel="preload" href="/assets/videos/home-cover/atomo-home-cover-poster-mobile.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 767px)">
-<link rel="preload" href="/assets/videos/home-cover/atomo-home-cover-poster.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 768px)">
 <style>
   .hero-content {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -658,7 +656,15 @@
   .hero-video-stack {
     position: absolute;
     inset: 0;
-    background: #0a0a0a url('/assets/videos/home-cover/atomo-home-cover-poster.webp') center top / cover no-repeat;
+    background: #0a0a0a center top / cover no-repeat;
+  }
+
+  .hero-video-stack.has-poster-fallback {
+    background-image: none;
+    background:
+      radial-gradient(1200px 700px at 20% 35%, rgba(249, 115, 22, 0.18), transparent 60%),
+      radial-gradient(900px 600px at 70% 40%, rgba(71, 160, 233, 0.14), transparent 62%),
+      linear-gradient(180deg, #07070a 0%, #000 55%, #000 100%);
   }
 
   .hero-video-stack.is-ready {
@@ -1007,46 +1013,46 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    min-height: 4.5rem;
-    height: auto;
-    padding: 0.875rem 1.5rem;
-    background: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 9999px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.06);
-    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    width: auto;
+    padding: 0.25rem;
+    background: transparent;
+    border: none;
+    box-shadow: none;
     box-sizing: border-box;
   }
 
   .section-3-flow__inner {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     flex-shrink: 0;
-  }
-
-  @media (min-width: 640px) {
-    .section-3-flow__step {
-      min-height: 4.75rem;
-      padding: 0.875rem 1.625rem;
-      max-width: 17rem;
-    }
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.5rem;
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.4s ease;
   }
 
   @media (min-width: 1024px) {
     .section-3-flow__step {
-      max-width: none;
-      width: 100%;
-      min-height: 4.75rem;
-      padding: 0.875rem 1.75rem;
+      justify-content: center;
     }
   }
 
-  .section-3-flow__step:hover {
-    border-color: #94a3b8;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
-    transform: translateY(-2px);
+  .section-3-flow__step:hover .section-3-flow__inner {
+    transform: translateY(-4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-3-flow__inner,
+    .section-3-flow__icon img,
+    .section-3-flow__label {
+      transition: none;
+    }
+
+    .section-3-flow__step:hover .section-3-flow__inner {
+      transform: none;
+    }
   }
 
   .section-3-flow__icon {
@@ -1067,6 +1073,14 @@
     object-fit: contain;
     object-position: right center;
     background: transparent;
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.4s ease;
+  }
+
+  .section-3-flow__step:hover .section-3-flow__icon img {
+    transform: scale(1.1);
+    filter: drop-shadow(0 6px 14px rgba(99, 102, 241, 0.28));
   }
 
   @media (min-width: 1024px) {
@@ -1089,6 +1103,14 @@
     line-height: 1.2;
     flex-shrink: 0;
     display: inline-block;
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.4s ease;
+  }
+
+  .section-3-flow__step:hover .section-3-flow__label {
+    transform: translateX(2px);
+    filter: brightness(1.12) saturate(1.08);
   }
 
   .section-3-flow__label--observe {
@@ -1165,16 +1187,120 @@
 
   @media (max-width: 1023px) {
     .section-3-flow {
-      flex-direction: column;
-      align-items: center;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+      width: 100%;
+      max-width: 100%;
+      padding: 0 0.5rem 2rem;
+      box-sizing: border-box;
     }
 
     .section-3-flow__step {
-      max-width: 20rem;
+      flex: 1 1 0;
+      min-width: 0;
+      width: auto;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .section-3-flow__inner {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.375rem;
+      width: 100%;
+      padding: 0.25rem 0.125rem;
+      margin: 0;
+      text-align: center;
+    }
+
+    .section-3-flow__icon {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      justify-content: center;
+    }
+
+    .section-3-flow__icon img {
+      width: 36px;
+      height: 36px;
+      object-position: center center;
+    }
+
+    .section-3-flow__label {
+      font-size: 0.6875rem;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      max-width: 4.5rem;
+    }
+
+    .section-3-flow__step--act .section-3-flow__inner {
+      gap: 0.375rem;
+    }
+
+    .section-3-flow__step--act .section-3-flow__icon,
+    .section-3-flow__step--act .section-3-flow__icon img {
+      width: 36px;
+      height: 36px;
+    }
+
+    .section-3-flow__arrow {
+      flex: 0 0 auto;
+      width: auto;
+      padding: 0 0.125rem;
+      align-self: center;
+      margin-top: 0.625rem;
     }
 
     .section-3-flow__arrow svg {
-      transform: rotate(90deg);
+      width: 14px;
+      height: 14px;
+      transform: none;
+      opacity: 0.55;
+    }
+
+    .section-3-flow__step:hover .section-3-flow__label {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .section-3-flow {
+      padding-left: 0.25rem;
+      padding-right: 0.25rem;
+    }
+
+    .section-3-flow__icon {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+    }
+
+    .section-3-flow__icon img {
+      width: 30px;
+      height: 30px;
+    }
+
+    .section-3-flow__step--act .section-3-flow__icon,
+    .section-3-flow__step--act .section-3-flow__icon img {
+      width: 30px;
+      height: 30px;
+    }
+
+    .section-3-flow__label {
+      font-size: 0.625rem;
+      max-width: 4rem;
+    }
+
+    .section-3-flow__arrow svg {
+      width: 12px;
+      height: 12px;
     }
   }
 
@@ -1187,10 +1313,20 @@
     overflow-x: clip;
   }
 
-  @media (min-width: 1024px) and (min-height: 820px) {
+  /* Viewport-fit: clear the fixed navbar when scrolling to a section */
+  #section-problem,
+  #section-infrastructure,
+  #section-platform,
+  #section-edge {
+    scroll-margin-top: calc(var(--nav-height, 60px) + 12px);
+  }
+
+  @media (min-width: 1024px) {
+    #section-problem,
+    #section-infrastructure,
     #section-platform,
     #section-edge {
-      min-height: 100vh;
+      min-height: 0;
     }
   }
 
@@ -1670,6 +1806,195 @@
       overflow: visible;
     }
   }
+
+  /* ── Viewport-fit: compact content on shorter desktop screens ── */
+  @media (min-width: 1024px) and (max-height: 920px) {
+    #section-problem .section-2-title,
+    #section-infrastructure .section-2-title,
+    #section-platform .section-2-title,
+    #section-edge .section-2-title {
+      font-size: clamp(1.85rem, 3vw, 2.85rem);
+      line-height: 1.12;
+    }
+
+    #section-problem > .container,
+    #section-infrastructure > .container,
+    #section-platform > .container,
+    #section-platform .section-4-container,
+    #section-edge > .container,
+    #section-edge .section-5-container {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    #section-problem .mb-10 {
+      margin-bottom: 1.5rem;
+    }
+
+    #section-problem .grid.gap-6.mb-12,
+    #section-problem [class*="mb-12"] {
+      margin-bottom: 1.5rem;
+    }
+
+    #section-problem .grid > div {
+      padding: 1.125rem;
+    }
+
+    #section-problem .grid h3 {
+      font-size: 1.0625rem;
+      margin-bottom: 0.4rem;
+    }
+
+    #section-problem .grid p {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+
+    .comparison-card {
+      padding: 1.35rem 1.35rem 1.5rem;
+    }
+
+    .comparison-card__label {
+      margin-bottom: 1rem;
+    }
+
+    .comparison-card__list {
+      gap: 0.875rem;
+    }
+
+    .comparison-card__row {
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+
+    .section-3-header,
+    .section-4-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-3-industries {
+      gap: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .section-3-industry-item {
+      font-size: 0.9375rem;
+      gap: 0.875rem;
+    }
+
+    .section-3-industry-icon,
+    .section-3-industry-icon img {
+      width: 52px;
+      height: 52px;
+    }
+
+    .section-3-statement {
+      margin-bottom: 1.75rem;
+    }
+
+    .section-3-statement p {
+      font-size: 1.0625rem;
+      line-height: 1.55;
+    }
+
+    .section-3-flow__icon,
+    .section-3-flow__icon img {
+      width: 44px;
+      height: 44px;
+    }
+
+    .section-4-card-icon,
+    .section-4-card-icon img,
+    .section-5-card-icon,
+    .section-5-card-icon img {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-4-grid > div,
+    .section-4-grid > a,
+    .section-5-card {
+      padding: 1.125rem 1.25rem;
+    }
+
+    .section-4-grid h3,
+    .section-5-card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-4-grid p,
+    .section-5-card p {
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+
+    #section-edge .section-subtitle,
+    #section-platform .section-subtitle {
+      margin-top: 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 780px) {
+    #section-problem .section-2-title,
+    #section-infrastructure .section-2-title,
+    #section-platform .section-2-title,
+    #section-edge .section-2-title {
+      font-size: clamp(1.6rem, 2.4vw, 2.35rem);
+    }
+
+    #section-problem .grid > div {
+      padding: 0.875rem 1rem;
+    }
+
+    .comparison-card {
+      padding: 1.1rem 1.2rem 1.25rem;
+    }
+
+    .comparison-card__list {
+      gap: 0.75rem;
+    }
+
+    .section-3-industries {
+      margin-bottom: 1.25rem;
+    }
+
+    .section-3-industry-icon,
+    .section-3-industry-icon img {
+      width: 46px;
+      height: 46px;
+    }
+
+    .section-3-statement {
+      margin-bottom: 1.25rem;
+    }
+
+    .section-4-card-icon,
+    .section-4-card-icon img,
+    .section-5-card-icon,
+    .section-5-card-icon img {
+      width: 52px;
+      height: 52px;
+    }
+
+    .section-4-grid > div,
+    .section-4-grid > a,
+    .section-5-card {
+      padding: 0.875rem 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 680px) {
+    #section-problem,
+    #section-infrastructure,
+    #section-platform,
+    #section-edge {
+      min-height: 0;
+      padding-top: 0;
+      display: block;
+    }
+  }
 </style>
 
   <!-- HERO SECTION - Updated Headline Color -->
@@ -1684,23 +2009,25 @@
         muted
         playsinline
         webkit-playsinline
-        preload="metadata"
-        poster="/assets/videos/home-cover/atomo-home-cover-poster.webp"
+        preload="auto"
         disablepictureinpicture
         disableremoteplayback
         x-webkit-airplay="deny"
       ></video>
+      <script>
+        (function () {
+          document.getElementById('hero-video-a').src =
+            '/compressed/mobile/' + encodeURIComponent('Retail Inventory Monitoring (1).mp4');
+        })();
+      </script>
       <video
         class="hero-video hero-video-layer"
         id="hero-video-b"
+        autoplay
         muted
         playsinline
         webkit-playsinline
-        preload="metadata"
-        poster="/assets/videos/home-cover/atomo-home-cover-poster.webp"
-        disablepictureinpicture
-        disableremoteplayback
-        x-webkit-airplay="deny"
+        preload="auto"
       ></video>
     </div>
     <div class="hero-media__overlay hero-media__overlay--veil absolute inset-0"></div>
@@ -1714,7 +2041,7 @@
     <div class="hero-content">
       <div class="hero-copy-head">
         <!-- Eyebrow -->
-        <p class="hero-eyebrow">Edge AI Infrastructure</p>
+        <p class="hero-eyebrow">Edge Computing Platform</p>
 
         <!-- Headline -->
         <h1 class="hero-headline">
@@ -1725,16 +2052,16 @@
 
       <!-- Description -->
       <p class="hero-subtitle">
-        Atomo brings real-time AI to industries, cities and critical infrastructure through an integrated edge computing platform built for speed, privacy and resilience.
+        Atomo Innovation brings real-time AI to industries, cities and critical infrastructure through an integrated edge computing platform built for speed, privacy and resilience.
       </p>
 
       <!-- CTA Buttons -->
       <div class="hero-cta flex flex-wrap gap-4">
-        <a href="/products" 
+        <a href="/products/electron" 
            class="inline-flex items-center px-8 py-4 bg-white text-gray-900 font-semibold rounded-2xl hover:bg-gray-100 transition-all duration-300 text-lg">
           Explore Products
         </a>
-        <a href="/platform" 
+        <a href="/platform/atomicos" 
            class="inline-flex items-center px-8 py-4 border border-white/70 text-white font-semibold rounded-2xl hover:bg-white/10 transition-all duration-300 text-lg">
           Explore the Platform
         </a>
@@ -2052,7 +2379,7 @@
         Intelligence at Every Layer
       </h2>
       <p class="section-subtitle">
-        From silicon to cloud — Atomo delivers a complete, unified edge intelligence platform.
+        From silicon to cloud, Atomo delivers a complete, unified edge intelligence platform.
       </p>
     </div>
 
@@ -2065,7 +2392,7 @@
           <img src="/assets/icons/section4/applications.webp" alt="" width="80" height="80" loading="lazy" decoding="async" />
         </span>
         <h3 class="font-bold text-base text-gray-800">Applications</h3>
-        <p class="text-gray-500 text-xs leading-snug">Industry-specific computer vision, automation and intelligence workloads.</p>
+        <p class="text-gray-500 text-xs leading-snug">Industry specific computer vision, automation and intelligence workloads.</p>
       </div>
 
       <!-- Card 2 -->
@@ -2074,7 +2401,7 @@
           <img src="/assets/icons/section4/ai-services.webp" alt="" width="80" height="80" loading="lazy" decoding="async" />
         </span>
         <h3 class="font-bold text-base text-gray-800">AI Services</h3>
-        <p class="text-gray-500 text-xs leading-snug">Real-time inference, event processing, analytics and local decision-making.</p>
+        <p class="text-gray-500 text-xs leading-snug">Real-time inference, event processing, analytics and local decision making.</p>
       </div>
 
       <!-- Card 3 -->
@@ -2114,7 +2441,7 @@
           <img src="/assets/icons/section4/edge-hardware.webp" alt="" width="80" height="80" loading="lazy" decoding="async" />
         </span>
         <h3 class="font-bold text-base text-gray-800">Edge Hardware</h3>
-        <p class="text-gray-500 text-xs leading-snug">Purpose-built Atomo Processing Units for physical environments.</p>
+        <p class="text-gray-500 text-xs leading-snug">Purpose built Atomo Processing Units for physical environments.</p>
       </div>
 
       <!-- Card 7 -->
@@ -2127,7 +2454,7 @@
       </div>
 
       <!-- Card 8 - CTA card -->
-      <a href="/platform"
+      <a href="/platform/atomicos"
          class="section-4-cta-card group relative rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border-0 flex flex-col items-start justify-between">
         <span class="text-[10px] font-mono text-white/60 font-bold tracking-widest">EXPLORE</span>
         <div>
@@ -2149,13 +2476,13 @@
 
       <!-- Left — Headline -->
       <div class="section-5-header flex flex-col justify-center">
-        <span class="section-2-eyebrow">Edge-Native Design</span>
+        <span class="section-2-eyebrow">Edge Computing</span>
         <h2 class="section-2-title">
-          Built for the Edge<br>
-          from Day One
+          Edge Computing Built<br>
+          for the Physical World
         </h2>
         <p class="section-subtitle">
-          Most solutions provide one layer. Atomo connects the full stack.
+          Most solutions provide one layer. Atomo Innovation connects the full edge computing stack, from hardware to fleet management.
         </p>
         <div class="hidden lg:flex items-center gap-4 mt-8 pt-6 border-t border-gray-200/80">
           <div class="flex -space-x-2">
@@ -2231,7 +2558,7 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const heroVideoBase = '/ai4';
+      const heroVideoBase = '/compressed/mobile';
       const heroVideoFiles = [
         'Retail Inventory Monitoring (1).mp4',
         'Real-Time Safety Monitoring (1).mp4',
@@ -2249,55 +2576,20 @@
 
       if (!layers[0] || !layers[1] || !stack) return;
 
-      const isIOS =
-        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-      const isSafari =
-        /^((?!chrome|android|crios|fxios|edgios).)*safari/i.test(navigator.userAgent);
-
-      const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      const slowConnection =
-        connection &&
-        (connection.saveData ||
-          /(^2g$)|(^slow-2g$)|(^3g$)/.test(connection.effectiveType || ''));
-
-      const coverPoster = window.matchMedia('(max-width: 767px)').matches
-        ? '/assets/videos/home-cover/atomo-home-cover-poster-mobile.webp'
-        : '/assets/videos/home-cover/atomo-home-cover-poster.webp';
-
-      const probe = document.createElement('video');
-      const supportsWebM =
-        probe.canPlayType('video/webm; codecs="vp9"') !== '' ||
-        probe.canPlayType('video/webm; codecs="vp8, vorbis"') !== '';
-
-      const useCoverVideo =
-        isIOS ||
-        isSafari ||
-        slowConnection ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      let playlist;
-
-      if (useCoverVideo) {
-        const coverSrc =
-          supportsWebM && !isIOS
-            ? '/assets/videos/home-cover/atomo-home-cover.webm'
-            : '/assets/videos/home-cover/atomo-home-cover.mp4';
-        playlist = [coverSrc];
-        layers.forEach((layer) => layer.setAttribute('poster', coverPoster));
-      } else {
-        const compatibleFiles = heroVideoFiles.filter((file) => {
-          if (!file.endsWith('.webm')) return true;
-          return supportsWebM && !slowConnection;
-        });
-
-        playlist = compatibleFiles.map(
-          (file) => `${heroVideoBase}/${encodeURIComponent(file)}`
-        );
-      }
+      const playlist = heroVideoFiles.map(
+        (file) => `${heroVideoBase}/${encodeURIComponent(file)}`
+      );
 
       if (!playlist.length) return;
+
+      let consecutiveErrors = 0;
+
+      function showPosterFallback() {
+        stack.classList.add('has-poster-fallback', 'is-ready');
+      }
 
       // Single-video mode: avoid layer swapping (which can cause flicker)
       // and rely on native looping for the smoothest experience.
@@ -2308,9 +2600,13 @@
           layer.src = playlist[0];
           layer.load();
           layer.addEventListener('error', () => {
-            // Try to restart the same video if a transient network error occurs.
+            consecutiveErrors += 1;
+            if (consecutiveErrors >= 3) {
+              showPosterFallback();
+              return;
+            }
             layer.load();
-            playWithRetry(layer).catch(() => Promise.resolve());
+            playWithRetry(layer).catch(() => showPosterFallback());
           });
           layer.addEventListener('stalled', () => {
             if (document.hidden) return;
@@ -2350,8 +2646,11 @@
       let currentIndex = 0;
       let activeLayer = 0;
       let advancing = false;
+      let advancingSince = 0;
       let nextPrepared = false;
       let prefetchLink = null;
+      let lastPlaybackTime = 0;
+      let lastPlaybackCheck = Date.now();
 
       function normalizePath(src) {
         if (!src) return '';
@@ -2377,6 +2676,7 @@
       }
 
       function markReady() {
+        consecutiveErrors = 0;
         stack.classList.add('is-ready');
       }
 
@@ -2396,9 +2696,21 @@
         layer.playsInline = true;
         layer.setAttribute('playsinline', '');
         layer.setAttribute('webkit-playsinline', '');
+        layer.setAttribute('muted', '');
         layer.loop = false;
-        layer.preload = 'metadata';
+        layer.preload = isIOS ? 'auto' : 'metadata';
         layer.controls = false;
+        layer.disablePictureInPicture = true;
+      }
+
+      function markAdvancing() {
+        advancing = true;
+        advancingSince = Date.now();
+      }
+
+      function clearAdvancing() {
+        advancing = false;
+        advancingSince = 0;
       }
 
       function loadLayer(layer, src) {
@@ -2427,10 +2739,20 @@
         inactive.currentTime = 0;
         nextPrepared = true;
         prefetchVideo(playlist[nextIndex(currentIndex)]);
+
+        if (isIOS) {
+          // iOS must decode the next clip before swap or playback stalls.
+          playWithRetry(inactive)
+            .then(() => {
+              inactive.pause();
+              inactive.currentTime = 0;
+            })
+            .catch(() => Promise.resolve());
+        }
       }
 
       function playOnLayer(layerIndex, index) {
-        advancing = true;
+        markAdvancing();
         const layer = layers[layerIndex];
         loadLayer(layer, playlist[index]);
         layer.currentTime = 0;
@@ -2441,18 +2763,18 @@
 
         return playWithRetry(layer)
           .then(() => {
-            advancing = false;
+            clearAdvancing();
             markReady();
           })
           .catch(() => {
-            advancing = false;
+            clearAdvancing();
             advancePlaylist();
           });
       }
 
       function advancePlaylist() {
         if (advancing) return;
-        advancing = true;
+        markAdvancing();
         nextPrepared = false;
 
         const targetIndex = nextIndex(currentIndex);
@@ -2468,8 +2790,10 @@
           setActiveLayer(targetLayer);
           activeLayer = targetLayer;
           currentIndex = targetIndex;
-          advancing = false;
+          clearAdvancing();
           markReady();
+          lastPlaybackTime = nextVideo.currentTime;
+          lastPlaybackCheck = Date.now();
         };
 
         const onPlaying = () => {
@@ -2487,10 +2811,10 @@
             window.setTimeout(() => {
               nextVideo.removeEventListener('playing', onPlaying);
               if (advancing) finishSwap();
-            }, 1200);
+            }, isIOS ? 2000 : 1200);
           })
           .catch(() => {
-            advancing = false;
+            clearAdvancing();
             finishSwap();
             window.setTimeout(advancePlaylist, 300);
           });
@@ -2506,12 +2830,28 @@
         layer.addEventListener('timeupdate', () => {
           if (index !== activeLayer || advancing) return;
           const { currentTime, duration } = layer;
-          if (Number.isFinite(duration) && duration > 0 && currentTime / duration >= 0.72) {
+          if (!Number.isFinite(duration) || duration <= 0) return;
+
+          lastPlaybackTime = currentTime;
+          lastPlaybackCheck = Date.now();
+
+          // iOS often skips the ended event — force advance near the tail.
+          if (duration - currentTime <= 0.25) {
+            advancePlaylist();
+            return;
+          }
+
+          if (currentTime / duration >= 0.72) {
             prepareInactiveNext();
           }
         });
 
         layer.addEventListener('error', () => {
+          consecutiveErrors += 1;
+          if (consecutiveErrors >= playlist.length) {
+            showPosterFallback();
+            return;
+          }
           if (index === activeLayer && !advancing) advancePlaylist();
         });
 
@@ -2520,18 +2860,56 @@
             playWithRetry(layer).catch(() => advancePlaylist());
           }
         });
+
+        layer.addEventListener('waiting', () => {
+          if (index === activeLayer && !advancing && !document.hidden) {
+            playWithRetry(layer).catch(() => Promise.resolve());
+          }
+        });
+
+        if (isIOS) {
+          layer.addEventListener('pause', () => {
+            if (index !== activeLayer || advancing || document.hidden) return;
+            if (layer.ended) {
+              advancePlaylist();
+              return;
+            }
+            window.setTimeout(() => {
+              if (index === activeLayer && layer.paused && !layer.ended && !advancing) {
+                playWithRetry(layer).catch(() => advancePlaylist());
+              }
+            }, 80);
+          });
+        }
       });
 
       function resumePlayback() {
-        if (advancing || document.hidden) return;
+        if (document.hidden) return;
+
+        if (advancing && advancingSince && Date.now() - advancingSince > 4000) {
+          clearAdvancing();
+        }
+
+        if (advancing) return;
+
         const video = layers[activeLayer];
         if (!video) return;
-        if (video.ended) {
+
+        if (video.ended || (Number.isFinite(video.duration) && video.duration > 0
+          && video.duration - video.currentTime <= 0.25)) {
           advancePlaylist();
           return;
         }
+
         if (video.paused && video.readyState >= HTMLMediaElement.HAVE_METADATA) {
           playWithRetry(video).catch(() => advancePlaylist());
+          return;
+        }
+
+        // Detect frozen playback (common on iOS in low-power mode).
+        if (!video.paused && Date.now() - lastPlaybackCheck > 3500
+          && Math.abs(video.currentTime - lastPlaybackTime) < 0.05) {
+          advancePlaylist();
         }
       }
 
@@ -2545,14 +2923,20 @@
 
       window.addEventListener('focus', resumePlayback);
 
-      ['touchstart', 'touchend', 'click'].forEach((eventName) => {
-        document.addEventListener(eventName, resumePlayback, {
-          once: true,
-          passive: true,
+      if (isIOS) {
+        document.addEventListener('touchstart', resumePlayback, { passive: true });
+        document.addEventListener('touchend', resumePlayback, { passive: true });
+        document.addEventListener('scroll', resumePlayback, { passive: true });
+      } else {
+        ['touchstart', 'touchend', 'click'].forEach((eventName) => {
+          document.addEventListener(eventName, resumePlayback, {
+            once: true,
+            passive: true,
+          });
         });
-      });
+      }
 
-      window.setInterval(resumePlayback, 2000);
+      window.setInterval(resumePlayback, isIOS ? 750 : 2000);
 
       prefetchVideo(playlist[0]);
       playOnLayer(0, 0);

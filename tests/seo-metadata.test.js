@@ -6,6 +6,8 @@ import {
   productJsonLd,
   serviceJsonLd,
   buildPageJsonLd,
+  faqPageJsonLd,
+  definedTermJsonLd,
   getSitemapEntry,
   absoluteUrl,
   siteConfig,
@@ -64,6 +66,22 @@ describe("JSON-LD helpers", () => {
   it("links website schema to organization", () => {
     const site = websiteJsonLd();
     expect(site.publisher["@id"]).toBe(`${siteConfig.url}/#organization`);
+    expect(site.about.name).toBe("Edge computing");
+  });
+
+  it("builds FAQ and defined term schemas", () => {
+    const faqs = [{ question: "What is edge computing?", answer: "Processing data near its source." }];
+    const faq = faqPageJsonLd(faqs);
+    expect(faq["@type"]).toBe("FAQPage");
+    expect(faq.mainEntity).toHaveLength(1);
+
+    const term = definedTermJsonLd({
+      name: "Edge computing",
+      description: "Processing data near its source.",
+      url: `${siteConfig.url}/edge-computing`,
+    });
+    expect(term["@type"]).toBe("DefinedTerm");
+    expect(term.url).toBe(`${siteConfig.url}/edge-computing`);
   });
 
   it("builds product and service schemas", () => {
@@ -107,6 +125,7 @@ describe("JSON-LD helpers", () => {
 describe("getSitemapEntry", () => {
   it("prioritizes key landing pages", () => {
     expect(getSitemapEntry("/").priority).toBe("1.0");
+    expect(getSitemapEntry("/edge-computing").priority).toBe("0.95");
     expect(getSitemapEntry("/products/electron").priority).toBe("0.9");
     expect(getSitemapEntry("/privacy").priority).toBe("0.3");
   });

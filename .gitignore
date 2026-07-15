@@ -6,6 +6,7 @@
 /test-results
 
 # build artifacts
+/live/
 .next/
 *.tsbuildinfo
 

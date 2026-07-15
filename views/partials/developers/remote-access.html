@@ -1,0 +1,45 @@
+<section class="developers-panel" aria-label="Remote Access Program">
+  <header>
+    <p class="developers-kicker">Remote Access Program</p>
+    <h2 class="developers-h2"><%= page.introTitle %></h2>
+    <p class="developers-lead"><%= page.introNote %></p>
+  </header>
+
+  <section class="developers-block" id="remote-features" aria-label="Remote access features">
+    <div class="developers-block__head">
+      <p class="developers-kicker">Features</p>
+      <h3 class="developers-h3">Manage devices from anywhere</h3>
+    </div>
+    <div class="developers-feature-grid">
+      <% page.features.forEach(function(feature) { %>
+        <article class="developers-feature-card">
+          <h4 class="developers-feature-card__title"><%= feature.title %></h4>
+          <p class="developers-feature-card__text"><%= feature.text %></p>
+        </article>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="developers-block" id="security" aria-label="Security">
+    <div class="developers-block__head">
+      <p class="developers-kicker">Security</p>
+      <h3 class="developers-h3">Enterprise-grade protection</h3>
+    </div>
+    <div class="developers-benefits-grid">
+      <% page.security.forEach(function(item) { %>
+        <div class="developers-benefit">
+          <span class="developers-benefit__mark" aria-hidden="true"></span>
+          <span><%= item %></span>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="developers-cta" aria-label="Request remote access">
+    <p class="developers-lead">Request access to securely manage, monitor, and update your Atomo device fleet at scale.</p>
+    <a class="developers-cta__btn" href="/contact?interest=remote-access">
+      Request Access
+      <span aria-hidden="true">→</span>
+    </a>
+  </section>
+</section>

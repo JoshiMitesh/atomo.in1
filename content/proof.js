@@ -32,7 +32,7 @@ const proofItems = [
     value: "—",
     title: "Devices deployed",
     description: "Deployment metrics require management approval before publication.",
-    sourceLabel: "Internal — approval required",
+    sourceLabel: "Internal - approval required",
     verificationStatus: "draft",
   },
 ];

@@ -1,0 +1,40 @@
+<section class="developers-programs" aria-label="Developer programs and resources">
+  <header class="developers-programs__head">
+    <p class="developers-programs__kicker"><%= programs.kicker %></p>
+    <h2 class="developers-programs__title">
+      <%= programs.title %> <span class="developers-programs__title-accent"><%= programs.titleAccent %></span>
+    </h2>
+  </header>
+
+  <div class="developers-programs__grid">
+    <% programs.cards.forEach(function(card) { %>
+      <article class="developers-program-card">
+        <a class="developers-program-card__main" href="<%= card.href %>">
+          <span class="developers-program-card__icon" aria-hidden="true">
+            <img src="<%= card.icon %>" alt="" width="22" height="22" loading="lazy" decoding="async" />
+          </span>
+          <h3 class="developers-program-card__title"><%= card.title %></h3>
+          <p class="developers-program-card__text"><%= card.description %></p>
+        </a>
+        <div class="developers-program-card__tags">
+          <% card.tags.forEach(function(tag) { %>
+            <% const tagLabel = typeof tag === 'string' ? tag : tag.label; %>
+            <% const tagHref = typeof tag === 'string' ? card.href : tag.href; %>
+            <a class="developers-program-card__tag" href="<%= tagHref %>"><%= tagLabel %></a>
+          <% }); %>
+        </div>
+      </article>
+    <% }); %>
+
+    <article class="developers-program-card developers-program-card--cta">
+      <span class="developers-program-card__icon" aria-hidden="true">
+        <img src="<%= programs.cta.icon %>" alt="" width="22" height="22" loading="lazy" decoding="async" />
+      </span>
+      <h3 class="developers-program-card__title"><%= programs.cta.title %></h3>
+      <p class="developers-program-card__text developers-program-card__text--cta"><%= programs.cta.description %></p>
+      <a class="developers-program-card__btn" href="<%= programs.cta.buttonHref %>">
+        <%= programs.cta.buttonLabel %>
+      </a>
+    </article>
+  </div>
+</section>

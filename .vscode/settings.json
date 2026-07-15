@@ -1,0 +1,7 @@
+{
+  "liveServer.settings.port": 5501,
+  "liveServer.settings.root": "./live",
+  "liveServer.settings.file": "index.html",
+  "liveServer.settings.donotShowInfoMsg": true,
+  "liveServer.settings.donotVerifyTags": true
+}

@@ -221,7 +221,7 @@ const neutron = {
   ],
   platformCompatibility: [
     approved("AtomicOS"),
-    draft("ASNN SDK — limited"),
+    draft("ASNN SDK - limited"),
     draft("Atomic Center"),
   ],
   useCases: [
@@ -231,9 +231,9 @@ const neutron = {
     "Entry-level edge deployments",
     "Ecosystem expansion nodes",
   ],
-  heroImage: "/assets/products/neutron/neutron-hero.svg",
+  heroImage: "/neutron_page/asdf.png",
   ogImage: "/neutron_page/assets/social-neutron.jpg",
-  gallery: ["/assets/products/neutron/neutron-hero.svg"],
+  gallery: ["/neutron_page/asdf.png"],
   seoTitle: "Neutron | Edge Control Device | Atomo",
   seoDescription:
     "Neutron is Atomo's accessible edge control device for reliable local automation and scalable ecosystem deployments.",

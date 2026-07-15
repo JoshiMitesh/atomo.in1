@@ -1,0 +1,302 @@
+<div class="asnn-page">
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy reveal">
+          <p class="kicker">Atomo Innovations · Edge AI Runtime</p>
+          <h1>Inference, compiled<br>down to the <span>metal</span>.</h1>
+          <p class="subtitle">ASNN: Atomic Software Neutral Network</p>
+          <p class="desc">A runtime for running trained models on embedded edge hardware. Convert once, deploy across ARM, x86, NPU and GPU targets, and get real-time inference without a round trip to the cloud.</p>
+
+          <div class="spec-row">
+            <div class="spec-cell"><div class="num">&lt;10ms</div><div class="lbl">Median latency</div></div>
+            <div class="spec-cell"><div class="num">4</div><div class="lbl">Target architectures</div></div>
+            <div class="spec-cell"><div class="num">Py</div><div class="lbl">SDK language</div></div>
+          </div>
+
+          <div class="hero-ctas">
+            <a href="#workflow" class="btn btn-primary">View workflow →</a>
+            <a href="#features" class="btn btn-outline">View spec sheet</a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal" aria-hidden="true">
+          <div class="label-bar"><span><span class="dot"></span>SIGNAL PATH: MODEL TO DEVICE</span><span>ASNN.RT</span></div>
+          <svg viewBox="0 0 480 340" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="asnn-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="0.8" fill="#232B33"/>
+              </pattern>
+            </defs>
+            <rect width="480" height="340" fill="url(#asnn-grid)"/>
+
+            <g font-family="Inter, sans-serif">
+              <rect x="52" y="48" width="64" height="32" rx="2" fill="#131920" stroke="#B4551F" stroke-width="1.5"/>
+              <text x="84" y="68" text-anchor="middle" font-size="11" font-weight="600" fill="#E3A15C">ONNX</text>
+
+              <rect x="52" y="168" width="64" height="32" rx="2" fill="#131920" stroke="#B4551F" stroke-width="1.5"/>
+              <text x="84" y="188" text-anchor="middle" font-size="11" font-weight="600" fill="#E3A15C">TORCH</text>
+
+              <rect x="162" y="124" width="100" height="40" rx="2" fill="#131920" stroke="#5B6670" stroke-width="1.5"/>
+              <text x="212" y="140" text-anchor="middle" font-size="10" font-weight="500" fill="#C6CDD0" letter-spacing="0.4">CONVERT +</text>
+              <text x="212" y="154" text-anchor="middle" font-size="10" font-weight="500" fill="#C6CDD0" letter-spacing="0.4">QUANTIZE</text>
+
+              <rect x="278" y="102" width="104" height="84" rx="3" fill="#171E26" stroke="#2AA88F" stroke-width="2"/>
+              <text x="330" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" letter-spacing="0.8">ASNN</text>
+              <text x="330" y="154" text-anchor="middle" font-size="9.5" font-weight="500" fill="#2AA88F" letter-spacing="1.2">RUNTIME CORE</text>
+              <line x1="290" y1="168" x2="370" y2="168" stroke="#2A343D" stroke-width="1"/>
+              <text x="330" y="182" text-anchor="middle" font-size="9" font-weight="500" fill="#8A9299">HW ACCELERATED</text>
+
+              <rect x="402" y="56" width="62" height="28" rx="2" fill="#131920" stroke="#5B6670" stroke-width="1.5"/>
+              <text x="433" y="74" text-anchor="middle" font-size="10" font-weight="500" fill="#C6CDD0">NPU</text>
+
+              <rect x="402" y="204" width="62" height="28" rx="2" fill="#131920" stroke="#5B6670" stroke-width="1.5"/>
+              <text x="433" y="222" text-anchor="middle" font-size="10" font-weight="500" fill="#C6CDD0">GPU / CPU</text>
+            </g>
+
+            <g fill="none" stroke="#2A343D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M116 64 H138 V144 H162"/>
+              <path d="M116 184 H138 V144"/>
+              <path d="M262 144 H278"/>
+              <path d="M382 144 H396 V70 H402"/>
+              <path d="M396 144 V218 H402"/>
+            </g>
+            <g fill="none" stroke="#2AA88F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6">
+              <path d="M116 64 H138 V144 H162">
+                <animate attributeName="stroke-dashoffset" from="80" to="0" dur="1.8s" repeatCount="indefinite"/>
+              </path>
+            </g>
+
+            <g fill="#2A343D">
+              <circle cx="138" cy="144" r="3"/>
+              <circle cx="396" cy="144" r="3"/>
+            </g>
+
+            <g font-family="Inter, sans-serif">
+              <line x1="0" y1="255" x2="480" y2="255" stroke="#232B33"/>
+              <text x="24" y="280" font-size="10" fill="#6E777E" letter-spacing="1">LATENCY</text>
+              <text x="24" y="304" font-size="22" font-weight="600" fill="#2AA88F" id="latencyReadout">8.4ms</text>
+              <text x="140" y="280" font-size="10" fill="#6E777E" letter-spacing="1">THROUGHPUT</text>
+              <text x="140" y="304" font-size="22" font-weight="600" fill="#E3A15C" id="fpsReadout">112 fps</text>
+              <text x="300" y="280" font-size="10" fill="#6E777E" letter-spacing="1">TARGET</text>
+              <text x="300" y="304" font-size="15" font-weight="500" fill="#C6CDD0">imx8-npu-01</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY -->
+    <section id="why">
+      <div class="wrap">
+        <p class="kicker reveal">Why ASNN</p>
+        <h2 class="reveal">Built for hardware, not for demos</h2>
+        <p class="lede reveal">Most inference stacks are tuned for a workstation GPU. ASNN is tuned for the device it actually ships on: a camera, a controller, a sensor node with a fixed power and memory budget.</p>
+        <div class="why-table reveal">
+          <div class="why-row">
+            <div class="tag">Throughput</div>
+            <div><h4>High-performance inference</h4><p>Execute neural network models with optimized speed for demanding real-time workloads, without offloading to the cloud.</p></div>
+          </div>
+          <div class="why-row">
+            <div class="tag">Acceleration</div>
+            <div><h4>Hardware-accelerated processing</h4><p>Leverage on-device neural processing units for maximum throughput per watt.</p></div>
+          </div>
+          <div class="why-row">
+            <div class="tag">Latency</div>
+            <div><h4>Real-time analytics</h4><p>Process video streams and sensor data with minimal latency for live decision-making at the point of capture.</p></div>
+          </div>
+          <div class="why-row">
+            <div class="tag">Footprint</div>
+            <div><h4>Edge-optimized runtime</h4><p>Reduce cloud dependency and bandwidth cost by running inference where the data is generated.</p></div>
+          </div>
+          <div class="why-row">
+            <div class="tag">Tooling</div>
+            <div><h4>Python-based development</h4><p>Build and deploy AI applications using a simple, flexible Python API, no custom firmware required.</p></div>
+          </div>
+          <div class="why-row">
+            <div class="tag">Efficiency</div>
+            <div><h4>Constrained-resource execution</h4><p>Achieve high throughput while keeping CPU and memory usage inside embedded-device budgets.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="wrap">
+        <p class="kicker reveal">Spec sheet</p>
+        <h2 class="reveal">What ships in the SDK</h2>
+        <p class="lede reveal">The full toolchain, from model conversion to a production inference pipeline.</p>
+        <div class="spec-list reveal">
+          <div class="spec-item">Model conversion &amp; optimization</div>
+          <div class="spec-item">Real-time inference engine</div>
+          <div class="spec-item">Hardware-accelerated AI processing</div>
+          <div class="spec-item">Python SDK and APIs</div>
+          <div class="spec-item">Multi-threaded processing</div>
+          <div class="spec-item">Object detection</div>
+          <div class="spec-item">Image classification</div>
+          <div class="spec-item">Semantic segmentation</div>
+          <div class="spec-item">Pose estimation</div>
+          <div class="spec-item">Video analytics processing</div>
+          <div class="spec-item">Memory optimization</div>
+          <div class="spec-item">Embedded Linux support</div>
+          <div class="spec-item">Custom model deployment</div>
+          <div class="spec-item">Low-latency inference pipeline</div>
+          <div class="spec-item">High-throughput processing</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPLICATIONS -->
+    <section class="apps" id="applications">
+      <div class="wrap">
+        <p class="kicker reveal">Application areas</p>
+        <h2 class="reveal">Deploy where the decision needs to happen</h2>
+        <p class="lede reveal">From surveillance to robotics, ASNN runs the same model API across very different device classes.</p>
+        <div class="app-grid reveal">
+          <article class="app-card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg></div>
+            <h3>Smart surveillance</h3>
+            <p>Intelligent video analytics for security and monitoring applications.</p>
+            <ul class="use-list">
+              <li>Person detection</li><li>Intrusion detection</li><li>Object tracking</li>
+              <li>Perimeter monitoring</li><li>Crowd analytics</li><li>Occupancy monitoring</li>
+            </ul>
+          </article>
+          <article class="app-card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.6-3.8A2 2 0 0 1 8.5 6h7a2 2 0 0 1 1.9 1.2L19 11"/><rect x="3" y="11" width="18" height="5" rx="1"/><circle cx="7.5" cy="18" r="1.3"/><circle cx="16.5" cy="18" r="1.3"/></svg></div>
+            <h3>Intelligent transportation</h3>
+            <p>Traffic and mobility analytics computed directly at the roadside.</p>
+            <ul class="use-list">
+              <li>Vehicle detection</li><li>Vehicle classification</li><li>Traffic monitoring</li>
+              <li>Lane occupancy analysis</li><li>Flow analytics</li><li>Incident detection</li>
+            </ul>
+          </article>
+          <article class="app-card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div>
+            <h3>Manufacturing &amp; automation</h3>
+            <p>Vision systems integrated directly into automated production lines.</p>
+            <ul class="use-list">
+              <li>Quality inspection</li><li>Defect detection</li><li>Assembly verification</li>
+              <li>Process monitoring</li><li>Equipment monitoring</li><li>Predictive maintenance</li>
+            </ul>
+          </article>
+          <article class="app-card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>Safety monitoring</h3>
+            <p>Real-time monitoring systems for operational and worker safety.</p>
+            <ul class="use-list">
+              <li>PPE detection</li><li>Worker monitoring</li><li>Restricted-area detection</li>
+              <li>Fall detection</li><li>Hazard identification</li><li>Occupancy analysis</li>
+            </ul>
+          </article>
+          <article class="app-card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="10" height="18" rx="1"/><path d="M14 8h6v13h-6"/><path d="M7 7h2M7 11h2M7 15h2M17 12h1M17 16h1"/></svg></div>
+            <h3>Smart infrastructure</h3>
+            <p>Monitoring and management of facilities and critical assets.</p>
+            <ul class="use-list">
+              <li>Facility monitoring</li><li>Asset tracking</li><li>Environmental monitoring</li>
+              <li>Infrastructure inspection</li><li>Resource optimization</li><li>Equipment analytics</li>
+            </ul>
+          </article>
+          <article class="app-card">
+            <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="10" rx="2"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/><path d="M2 12v3M22 12v3"/></svg></div>
+            <h3>Robotics &amp; autonomous systems</h3>
+            <p>Real-time perception for AI-powered robotics and autonomous devices.</p>
+            <ul class="use-list">
+              <li>Visual navigation</li><li>Object recognition</li><li>Human detection</li>
+              <li>Machine vision</li><li>Autonomous monitoring</li><li>Intelligent automation</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW -->
+    <section id="workflow">
+      <div class="wrap">
+        <p class="kicker reveal">Development workflow</p>
+        <h2 class="reveal">Six stages, training to production</h2>
+        <p class="lede reveal">Order matters here: each stage produces the input the next one needs.</p>
+        <div class="steps reveal">
+          <div class="step"><div class="step-head"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 14l3-3 3 2 4-5"/></svg></div></div><h4>Train</h4><p>Train models in TensorFlow, PyTorch, or ONNX.</p></div>
+          <div class="step"><div class="step-head"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13"/><path d="M14 5l3 3-3 3"/><path d="M20 16H7"/><path d="M10 13l-3 3 3 3"/></svg></div></div><h4>Convert</h4><p>Convert and optimize using ASNN's model tools.</p></div>
+          <div class="step"><div class="step-head"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5"/><path d="M8 9l4-4 4 4"/><path d="M5 19h14"/></svg></div></div><h4>Deploy</h4><p>Push optimized models to edge devices.</p></div>
+          <div class="step"><div class="step-head"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/></svg></div></div><h4>Develop</h4><p>Build applications with the Python API.</p></div>
+          <div class="step"><div class="step-head"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13h6l-1 8 8-11h-6z"/></svg></div></div><h4>Execute</h4><p>Run real-time, hardware-accelerated inference.</p></div>
+          <div class="step"><div class="step-head"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg></div></div><h4>Tune</h4><p>Monitor and optimize resource utilization.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS -->
+    <section id="components">
+      <div class="wrap">
+        <p class="kicker reveal">SDK components</p>
+        <h2 class="reveal">Every layer of the stack</h2>
+        <p class="lede reveal">From model conversion to the utilities that keep a fleet of devices running.</p>
+        <div class="comp-grid reveal">
+          <div class="comp-card">
+            <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h11l-3-3M20 16H9l3 3"/></svg></div>
+            <h4>Model conversion tools</h4><p>Convert and optimize models for embedded edge hardware.</p>
+          </div>
+          <div class="comp-card">
+            <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
+            <h4>Runtime engine</h4><p>Execute inference with low latency directly on the device.</p>
+          </div>
+          <div class="comp-card">
+            <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg></div>
+            <h4>Python SDK</h4><p>Build AI applications with a simple, flexible API.</p>
+          </div>
+          <div class="comp-card">
+            <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/></svg></div>
+            <h4>Performance analysis tools</h4><p>Inspect inference speed, latency, and hardware utilization.</p>
+          </div>
+          <div class="comp-card">
+            <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+            <h4>Sample applications</h4><p>Reference implementations to start development from.</p>
+          </div>
+          <div class="comp-card">
+            <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v6c0 4.5 3.4 7.3 8 8 4.6-.7 8-3.5 8-8V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h4>Deployment utilities</h4><p>Manage application rollout across a device fleet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEVELOPER -->
+    <section id="developer">
+      <div class="wrap dev-grid">
+        <div class="dev-copy reveal">
+          <p class="kicker">Developer-friendly</p>
+          <h2>Build faster with Python</h2>
+          <p>ASNN gives you a Python development environment for building, testing, and deploying AI applications quickly.</p>
+          <p>Integration with OpenCV and common AI frameworks keeps the developer workflow simple without giving up inference performance.</p>
+          <div class="dev-stack">
+            <span>Python</span><span>OpenCV</span><span>TensorFlow</span><span>PyTorch</span><span>ONNX</span><span>Embedded Linux</span>
+          </div>
+        </div>
+        <div class="code-panel reveal">
+          <div class="code-header"><span>infer.py</span><span>ASNN 3.2</span></div>
+          <pre><span class="cm"># quick inference example</span>
+<span class="kw">import</span> asnn
+<span class="kw">import</span> cv2
+
+<span class="cm"># load an optimized model</span>
+model = asnn.<span class="fn">load</span>(<span class="str">"detector.asnn"</span>)
+
+<span class="cm"># run inference on a frame</span>
+frame = cv2.<span class="fn">imread</span>(<span class="str">"input.jpg"</span>)
+results = model.<span class="fn">infer</span>(frame)
+
+<span class="kw">for</span> det <span class="kw">in</span> results:
+    <span class="fn">print</span>(det.label, det.confidence)</pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>

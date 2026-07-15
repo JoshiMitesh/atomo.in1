@@ -6,7 +6,7 @@ const founderStatement = {
 const leadership = [
   {
     id: "founder",
-    name: "[Founder name — approval required]",
+    name: "[Founder name - approval required]",
     role: "Founder & CEO",
     responsibility: "Company vision, product strategy and global expansion",
     expertise: "Edge AI, deep-tech product development",
@@ -19,7 +19,7 @@ const leadership = [
 const advisors = [
   {
     id: "advisor-placeholder",
-    name: "[Advisor name — approval required]",
+    name: "[Advisor name - approval required]",
     advisoryArea: "Strategic advisory",
     expertise: "Industry and technology leadership",
     strategicValue: "Advisor profile requires management approval before publication.",

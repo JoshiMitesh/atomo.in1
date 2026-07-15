@@ -1,202 +1,893 @@
 <style>
-  .atomicos-page #first-page {
-    padding-top: var(--nav-height, 60px);
+  html:has(.atomicos-page) {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:has(.atomicos-page) {
+      scroll-behavior: auto;
+    }
+  }
+
+  .atomicos-page {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --hero-accent: #f97316;
+    --aos-accent-soft: #fef1e7;
+    --aos-accent-pale: #fff7ed;
+    --aos-accent-border: #fed7aa;
+  }
+
+  .atomicos-page section {
+    overflow-x: clip;
+  }
+
+  /* ── Shared typography (mirrors home page) ── */
+  .atomicos-page .aos-eyebrow {
+    display: inline-block;
+    width: max-content;
+    max-width: 100%;
+    font-size: 0.875rem;
+    font-weight: 900;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--hero-accent);
+    margin: 0 0 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .atomicos-page .aos-eyebrow {
+      font-size: 0.9375rem;
+      letter-spacing: 0.12em;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-eyebrow {
+      font-size: 1rem;
+    }
+  }
+
+  .atomicos-page .aos-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.032em;
+    color: #3c3c3c;
+    margin: 0;
+    padding-bottom: 0.05em;
+  }
+
+  @media (min-width: 480px) {
+    .atomicos-page .aos-title {
+      font-size: 2.125rem;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .atomicos-page .aos-title {
+      font-size: 2.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .atomicos-page .aos-title {
+      font-size: 3.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-title {
+      font-size: 3.65rem;
+    }
+  }
+
+  .atomicos-page .aos-subtitle {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.7;
+    max-width: 43.75rem;
+    color: #6b7280;
+    margin: 1.5rem 0 0;
+  }
+
+  @media (min-width: 640px) {
+    .atomicos-page .aos-subtitle {
+      font-size: 1.125rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-subtitle {
+      font-size: 1.375rem;
+    }
+  }
+
+  /* ── Hero (full-screen, matches reference layout) ── */
+  .atomicos-page .aos-hero {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    background: #000000;
+    color: #ffffff;
+    overflow-x: clip;
+  }
+
+  .atomicos-page .aos-hero__shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding-top: calc(var(--nav-height, 60px) + 2rem);
+    padding-bottom: 3rem;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-hero__shell {
+      height: 100%;
+      width: 178vh;
+      max-width: 172vh;
+      padding-top: var(--nav-height, 60px);
+      padding-bottom: 2rem;
+    }
+  }
+
+  .atomicos-page .aos-hero__glow {
+    position: absolute;
+    inset: 0;
+    background: none;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .atomicos-page .aos-hero__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-hero__inner {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      grid-template-areas:
+        "copy  media"
+        "cta   media";
+      gap: 1.75rem 3rem;
+      align-items: center;
+    }
+
+    .atomicos-page .aos-hero__copy {
+      grid-area: copy;
+      align-self: end;
+    }
+
+    .atomicos-page .aos-hero__media {
+      grid-area: media;
+    }
+
+    .atomicos-page .aos-hero__cta {
+      grid-area: cta;
+      align-self: start;
+    }
+  }
+
+  .atomicos-page .aos-hero__eyebrow {
+    display: inline-block;
+    font-size: 0.9375rem;
+    font-weight: 900;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--hero-accent);
+    filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.28));
+    margin: 0 0 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-hero__eyebrow {
+      font-size: 1.0625rem;
+    }
+  }
+
+  .atomicos-page .aos-hero__copy {
+    max-width: 40rem;
+  }
+
+  .atomicos-page .aos-hero__title {
+    font-size: clamp(2.75rem, 12vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.032em;
+    margin: 0;
+    color: #ffffff;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  @media (min-width: 480px) {
+    .atomicos-page .aos-hero__title {
+      font-size: 4.25rem;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .atomicos-page .aos-hero__title {
+      font-size: 5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-hero__title {
+      font-size: 5.75rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .atomicos-page .aos-hero__title {
+      font-size: 6.25rem;
+    }
+  }
+
+  .atomicos-page .aos-hero__tagline {
+    display: block;
+    font-size: clamp(1.375rem, 6vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0.75rem 0 0;
+    background: linear-gradient(90deg, #f97316 0%, #fb923c 50%, #fdba74 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #f97316;
+    text-shadow: none;
+  }
+
+  @media (min-width: 640px) {
+    .atomicos-page .aos-hero__tagline {
+      font-size: 2.375rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-hero__tagline {
+      font-size: 2.875rem;
+    }
+  }
+
+  .atomicos-page .aos-hero__subtitle {
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.7;
+    max-width: 38rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 1.75rem 0 0;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  @media (min-width: 640px) {
+    .atomicos-page .aos-hero__subtitle {
+      font-size: 1.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-hero__subtitle {
+      font-size: 1.375rem;
+    }
+  }
+
+  .atomicos-page .aos-hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .atomicos-page .aos-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 2.25rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    border-radius: 1rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-btn {
+      padding: 1.0625rem 2.5rem;
+      font-size: 1.125rem;
+    }
+  }
+
+  .atomicos-page .aos-btn--primary {
+    background: #ffffff;
+    color: #111827;
+  }
+
+  .atomicos-page .aos-btn--primary:hover {
+    background: #f3f4f6;
+    transform: translateY(-2px);
+  }
+
+  .atomicos-page .aos-btn--ghost {
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    color: #ffffff;
+  }
+
+  .atomicos-page .aos-btn--ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .atomicos-page .aos-hero__media {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-hero__media {
+      justify-content: flex-end;
+    }
+  }
+
+  .atomicos-page .aos-hero__media img {
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55));
+  }
+
+  @media (min-width: 1024px) {
+    .atomicos-page .aos-hero__media img {
+      max-width: none;
+      width: 115%;
+      margin-right: -8%;
+    }
+  }
+
+  /* ── Cards ── */
+  .atomicos-page .aos-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem 1.625rem;
+    background: #ffffff;
+    border: 1px solid #f3f4f6;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .atomicos-page .aos-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    border-color: var(--aos-accent-border);
+  }
+
+  .atomicos-page .aos-card__icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 1.125rem;
+    border-radius: 0.875rem;
+    background: linear-gradient(135deg, var(--aos-accent-pale) 0%, var(--aos-accent-soft) 100%);
+  }
+
+  .atomicos-page .aos-card__icon img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    filter: hue-rotate(165deg) saturate(1.2) brightness(1.02);
+  }
+
+  .atomicos-page .aos-card h3 {
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: #1f2937;
+    line-height: 1.35;
+    margin: 0 0 0.5rem;
+  }
+
+  .atomicos-page .aos-card p {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: #6b7280;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* ── Steps ── */
+  .atomicos-page .aos-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem 1.5rem;
+    background: #ffffff;
+    border: 1px solid #f3f4f6;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .atomicos-page .aos-step:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    border-color: var(--aos-accent-border);
+  }
+
+  .atomicos-page .aos-step__num {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--aos-accent-soft);
+  }
+
+  .atomicos-page .aos-step__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .atomicos-page .aos-step__icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, var(--aos-accent-pale) 0%, var(--aos-accent-soft) 100%);
+  }
+
+  .atomicos-page .aos-step__icon img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+
+  .atomicos-page .aos-step__icon img[src*="configure"] {
+    filter: hue-rotate(165deg) saturate(1.2) brightness(1.02);
+  }
+
+  .atomicos-page .aos-step h3 {
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: #1f2937;
+    margin: 0;
+  }
+
+  .atomicos-page .aos-step p {
+    font-size: 0.9375rem;
+    color: #6b7280;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* ── SDK banner ── */
+  .atomicos-page .aos-sdk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.25rem;
+    padding: 2.75rem 1.75rem;
+    margin-top: 3rem;
+    border-radius: 1.5rem;
+    background: #3c3c3c;
+    color: #ffffff;
+  }
+
+  .atomicos-page .aos-sdk h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .atomicos-page .aos-sdk h3 {
+      font-size: 1.875rem;
+    }
+  }
+
+  .atomicos-page .aos-sdk p {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.72);
+    max-width: 40rem;
+    margin: 0;
+  }
+
+  /* ── Viewport-fit: scroll clearance; natural height on large screens ── */
+  .atomicos-page #aos-overview,
+  .atomicos-page #aos-capabilities,
+  .atomicos-page #aos-start {
+    scroll-margin-top: calc(var(--nav-height, 60px) + 12px);
+  }
+
+  @media (min-width: 1024px) and (min-height: 720px) and (max-width: 1199px) {
+    .atomicos-page #aos-overview,
+    .atomicos-page #aos-capabilities,
+    .atomicos-page #aos-start {
+      min-height: 100svh;
+      padding-top: calc(var(--nav-height, 60px) + 12px);
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+    }
+
+    .atomicos-page #aos-overview > .container,
+    .atomicos-page #aos-capabilities > .container,
+    .atomicos-page #aos-start > .container {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .atomicos-page #aos-overview,
+    .atomicos-page #aos-capabilities,
+    .atomicos-page #aos-start {
+      min-height: auto;
+      display: block;
+      padding-top: 0;
+    }
+
+    .atomicos-page #aos-overview > .container,
+    .atomicos-page #aos-capabilities > .container,
+    .atomicos-page #aos-start > .container {
+      width: 100%;
+      max-width: min(96vw, 90rem);
+      padding-top: 3rem;
+      padding-bottom: 3rem;
+    }
+
+    .atomicos-page #aos-overview .aos-subtitle,
+    .atomicos-page #aos-capabilities .aos-subtitle,
+    .atomicos-page #aos-start .aos-subtitle {
+      max-width: 52rem;
+    }
+
+    .atomicos-page .aos-sdk {
+      margin-top: 2rem;
+      padding: 2.25rem 2rem;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .atomicos-page #aos-overview > .container,
+    .atomicos-page #aos-capabilities > .container,
+    .atomicos-page #aos-start > .container {
+      max-width: min(94vw, 96rem);
+      padding-top: 3.5rem;
+      padding-bottom: 3.5rem;
+    }
+
+    .atomicos-page #aos-overview .grid,
+    .atomicos-page #aos-capabilities .grid,
+    .atomicos-page #aos-start .grid {
+      gap: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1199px) and (max-height: 920px) {
+    .atomicos-page #aos-overview > .container,
+    .atomicos-page #aos-capabilities > .container,
+    .atomicos-page #aos-start > .container {
+      padding-top: 1.75rem;
+      padding-bottom: 1.75rem;
+    }
+
+    .atomicos-page #aos-overview .mb-8,
+    .atomicos-page #aos-capabilities .mb-8,
+    .atomicos-page #aos-start .mb-8 {
+      margin-bottom: 1.5rem;
+    }
+
+    .atomicos-page #aos-capabilities .aos-title,
+    .atomicos-page #aos-start .aos-title,
+    .atomicos-page #aos-overview .aos-title {
+      font-size: clamp(1.85rem, 3vw, 2.75rem);
+    }
+
+    .atomicos-page #aos-capabilities .aos-subtitle,
+    .atomicos-page #aos-start .aos-subtitle,
+    .atomicos-page #aos-overview .aos-subtitle {
+      font-size: 1.0625rem;
+      margin-top: 1rem;
+    }
+
+    .atomicos-page #aos-capabilities .aos-card,
+    .atomicos-page #aos-overview .aos-card {
+      padding: 1.15rem 1.25rem;
+    }
+
+    .atomicos-page .aos-card__icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 0.75rem;
+    }
+
+    .atomicos-page .aos-card h3,
+    .atomicos-page .aos-step h3 {
+      font-size: 1.0625rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .atomicos-page .aos-card p,
+    .atomicos-page .aos-step p {
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .atomicos-page #aos-capabilities .grid,
+    .atomicos-page #aos-overview .grid {
+      gap: 1rem;
+    }
+
+    .atomicos-page .aos-step {
+      padding: 1.15rem 1.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1199px) and (max-height: 780px) {
+    .atomicos-page #aos-overview > .container,
+    .atomicos-page #aos-capabilities > .container,
+    .atomicos-page #aos-start > .container {
+      padding-top: 1.25rem;
+      padding-bottom: 1.25rem;
+    }
+
+    .atomicos-page #aos-capabilities .aos-title,
+    .atomicos-page #aos-start .aos-title,
+    .atomicos-page #aos-overview .aos-title {
+      font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+    }
+
+    .atomicos-page #aos-capabilities .aos-card,
+    .atomicos-page #aos-overview .aos-card,
+    .atomicos-page .aos-step {
+      padding: 0.95rem 1.1rem;
+    }
+
+    .atomicos-page .aos-card__icon {
+      width: 42px;
+      height: 42px;
+      margin-bottom: 0.6rem;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1199px) and (max-height: 680px) {
+    .atomicos-page #aos-overview,
+    .atomicos-page #aos-capabilities,
+    .atomicos-page #aos-start {
+      min-height: 0;
+      padding-top: 0;
+      display: block;
+    }
   }
 </style>
 
 <div class="atomicos-page">
-  <section id="first-page">
-    <div class="matter-content">
-      <h1 id="main-title">AtomicOS</h1>
-      <p id="subtitle">"The OS from the future"</p>
-    </div>
-    <div class="hero-container">
-      <img alt="Atomo Technology" class="hero-image" decoding="async" loading="lazy"
-        src="/atomicos_page/Frame%201000004656.png?v=1.1" />
+
+  <!-- HERO -->
+  <section class="aos-hero" id="aos-hero">
+    <div class="aos-hero__glow" aria-hidden="true"></div>
+    <div class="container mx-auto px-6 lg:px-12 max-w-7xl aos-hero__shell">
+      <div class="aos-hero__inner">
+        <div class="aos-hero__copy">
+          <p class="aos-hero__eyebrow">Edge Operating System</p>
+          <h1 class="aos-hero__title">AtomicOS</h1>
+          <p class="aos-hero__tagline">The OS from the future</p>
+          <p class="aos-hero__subtitle">
+            A high-performance Linux OS built for AI, IoT, and edge computing. Engineered for
+            speed, security, and intelligence, right from the silicon to the cloud.
+          </p>
+        </div>
+        <div class="aos-hero__media" aria-hidden="true">
+          <img alt="AtomicOS on desktop and laptop devices" decoding="async" loading="eager"
+            src="/atomicos_page/Frame%201000004656.png?v=1.1" />
+        </div>
+        <div class="aos-hero__cta">
+          <a href="/platform/asnn-sdk" class="aos-btn aos-btn--primary">Get the SDK</a>
+          <a href="#aos-overview" class="aos-btn aos-btn--ghost">Explore the Platform</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section id="second-page">
-    <div class="page-content">
-      <h2 id="second-title">Atomic OS</h2>
-      <h2 id="second-subtitle">Powerfull as atom,Light as a feather.</h2>
-      <h3 id="second-description">Engineered for the Future of AI, IoT, and Edge Computing.</h3>
-      <p id="second-text">
-        AtomicOS is a high-performance Linux OS built for AI, IoT, and edge computing. Designed for speed,
-        security, and intelligence—right from the silicon to the cloud.
-      </p>
-      <div class="box-container">
-        <div class="box">
-          <h4>AI-Optimized Performance</h4>
+  <!-- OVERVIEW + PILLARS -->
+  <section class="bg-white" id="aos-overview">
+    <div class="container mx-auto px-6 lg:px-12 max-w-7xl py-14 lg:py-16">
+      <div class="mb-8 lg:mb-10">
+        <span class="aos-eyebrow">Powerful as an atom, light as a feather</span>
+        <h2 class="aos-title">
+          Engineered for the Future of<br>AI, IoT and Edge Computing
+        </h2>
+        <p class="aos-subtitle">
+          AtomicOS is a high-performance Linux OS built for AI, IoT, and edge computing. Designed
+          for speed, security, and intelligence, right from the silicon to the cloud.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
+        <div class="aos-card">
+          <span class="aos-card__icon" aria-hidden="true">
+            <img src="/atomicos_page/icon11.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+          </span>
+          <h3>AI-Optimized Performance</h3>
           <p>Built-in NPU acceleration with native support for AI frameworks like YOLO, OpenCV, and
-            SAM-enabled real-time edge intelligence.</p>
+            SAM, enabling real-time edge intelligence.</p>
         </div>
-        <div class="box">
-          <h4>Universal IoT Connectivity</h4>
-          <p>Seamless integration with Wi-Fi, Bluetooth, Zigbee, Thread, AtomoLink, RF, and IR-ready for any
-            device, any protocol.</p>
+        <div class="aos-card">
+          <span class="aos-card__icon" aria-hidden="true">
+            <img src="/atomicos_page/icon22.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+          </span>
+          <h3>Universal IoT Connectivity</h3>
+          <p>Seamless integration with Wi-Fi, Bluetooth, Zigbee, Thread, AtomoLink, RF, and IR,
+            ready for any device, any protocol.</p>
         </div>
-        <div class="box">
-          <h4>Lightweight &amp; Secure by Design</h4>
-          <p>Minimal footprint OS with secure boot, encrypted modules, and OTA-ready architecture - built for
-            reliability at the edge.</p>
+        <div class="aos-card">
+          <span class="aos-card__icon" aria-hidden="true">
+            <img src="/atomicos_page/icon33.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+          </span>
+          <h3>Lightweight &amp; Secure by Design</h3>
+          <p>Minimal footprint OS with secure boot, encrypted modules, and OTA-ready architecture,
+            built for reliability at the edge.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="third-page">
-    <div class="section-content">
-      <div class="step-header">
-        <img alt="Decorative Flower" class="zzz1" decoding="async" loading="lazy"
-          src="/atomicos_page/icon11.svg?v=2.1" />
-        <h3 class="headingg">simple</h3>
-      </div>
-      <div class="section-text-container">
-        <p class="section-description">
-          AtomicOS is designed for high performance, efficiency, and minimalism, with a modular architecture
-          that enables rapid deployment and scaling its streamlined interface and optimized layers provide
-          developers with precise control, ensuring maximum resource utilization and simplicity.
+  <!-- CAPABILITIES -->
+  <section class="bg-white border-t border-gray-100" id="aos-capabilities">
+    <div class="container mx-auto px-6 lg:px-12 max-w-7xl py-14 lg:py-16">
+      <div class="mb-8 lg:mb-10">
+        <span class="aos-eyebrow">Why AtomicOS</span>
+        <h2 class="aos-title">
+          Built for Performance<br>at the Edge
+        </h2>
+        <p class="aos-subtitle">
+          Every layer of AtomicOS is tuned for minimal latency and maximum efficiency: a modular,
+          streamlined foundation that scales from silicon to cloud.
         </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+        <div class="aos-card">
+          <span class="aos-card__icon" aria-hidden="true">
+            <img src="/atomicos_page/icon11.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+          </span>
+          <h3>Simple</h3>
+          <p>A modular architecture with a streamlined interface and optimized layers gives
+            developers precise control and maximum resource utilization.</p>
+        </div>
+        <div class="aos-card">
+          <span class="aos-card__icon" aria-hidden="true">
+            <img src="/atomicos_page/icon22.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+          </span>
+          <h3>Fast</h3>
+          <p>Optimized execution, fast boot times, and minimal latency even under demanding
+            conditions, powered by a streamlined kernel and efficient architecture.</p>
+        </div>
+        <div class="aos-card">
+          <span class="aos-card__icon" aria-hidden="true">
+            <img src="/atomicos_page/icon33.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+          </span>
+          <h3>Lightweight</h3>
+          <p>A minimalistic design that maximizes efficiency on low-power devices by reducing
+            memory and CPU usage, with purpose-built components and no bloat.</p>
+        </div>
+        <div class="aos-card">
+          <span class="aos-card__icon" aria-hidden="true">
+            <img src="/atomicos_page/icon44.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+          </span>
+          <h3>Secure</h3>
+          <p>Robust end-to-end security with a minimal attack surface, secure boot, real-time
+            integrity checks, sandboxing, and strong access controls.</p>
+        </div>
+        <div class="aos-card">
+          <span class="aos-card__icon" aria-hidden="true">
+            <img src="/atomicos_page/icon55.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+          </span>
+          <h3>Optimised</h3>
+          <p>Tuned end-to-end for speed, reliability, and low resource usage, running only
+            essential services to streamline memory, I/O, and system calls.</p>
+        </div>
+        <div class="aos-card">
+          <span class="aos-card__icon" aria-hidden="true">
+            <img src="/atomicos_page/icon66.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+          </span>
+          <h3>Supported</h3>
+          <p>Modern hardware and protocols with rich developer tools, APIs, thorough documentation,
+            regular updates, and an expanding ecosystem.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="fourth-page">
-    <div class="section-content">
-      <div class="step-header">
-        <img alt="Decorative Flower" class="zzz1" decoding="async" loading="lazy"
-          src="/atomicos_page/icon22.svg?v=2.1" />
-        <h3 class="headingg">Fast</h3>
-      </div>
-      <div class="section-text-container">
-        <p class="section-description">
-          AtomicOS delivers high-speed performance with optimized execution, fast boot times, and minimal
-          latency-even under demanding conditions Its lightweight design minimizes resource usage while
-          maximizing responsiveness With a streamlined kernel and efficient architecture, AtomicOS ensures
-          smooth, low-overhead operations across all layers.
+  <!-- HOW TO START -->
+  <section class="bg-white border-t border-gray-100" id="aos-start">
+    <div class="container mx-auto px-6 lg:px-12 max-w-7xl py-14 lg:py-16">
+      <div class="mb-8 lg:mb-10">
+        <span class="aos-eyebrow">Get started in minutes</span>
+        <h2 class="aos-title">
+          How to Start with<br>AtomicOS
+        </h2>
+        <p class="aos-subtitle">
+          From power to configuration, AtomicOS gets your device online and intelligent in four
+          simple steps.
         </p>
       </div>
-    </div>
-  </section>
 
-  <section id="fifth-page">
-    <div class="section-content">
-      <div class="step-header">
-        <img alt="Decorative Flower" class="zzz1" decoding="async" loading="lazy"
-          src="/atomicos_page/icon33.svg?v=2.1" />
-        <h3 class="headingg">Lightweight</h3>
-      </div>
-      <div class="section-text-container">
-        <p class="section-description">
-          AtomicOS features a lightweight, minimalistic design that maximizes efficiency on low-power devices
-          by reducing memory and CPU usage. Its purpose-built components ensure fast deployment and optimal
-          performance without unnecessary bloat.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="sixth-page">
-    <div class="section-content">
-      <div class="step-header">
-        <img alt="Decorative Flower" class="zzz1" decoding="async" loading="lazy"
-          src="/atomicos_page/icon44.svg?v=2.1" />
-        <h3 class="headingg">Secure</h3>
-      </div>
-      <div class="section-text-container">
-        <p class="section-description">
-          AtomicOS ensures robust, end-to-end security with a minimal attack surface, secure boot, and
-          real-time integrity checks sandboxing, process isolation, and strong access controls protect
-          critical operations and enable resilient application development.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="seventh-page">
-    <div class="section-content">
-      <div class="step-header">
-        <img alt="Decorative Flower" class="zzz1" decoding="async" loading="lazy"
-          src="/atomicos_page/icon55.svg?v=2.1" />
-        <h3 class="headingg">Optimised</h3>
-      </div>
-      <div class="section-text-container">
-        <p class="section-description">
-          AtomicOS is optimized end-to-end for speed, reliability, and low resource usage, with every
-          component tuned for minimal latency and maximum efficiency its modular design runs only essential
-          services, streamlining memory, I/O, and system calls for peak responsiveness.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="eighth-page">
-    <div class="section-content">
-      <div class="step-header">
-        <img alt="Decorative Flower" class="zzz1" decoding="async" loading="lazy"
-          src="/atomicos_page/icon66.svg?v=2.1" />
-        <h3 class="headingg">Supported</h3>
-      </div>
-      <div class="section-text-container">
-        <p class="section-description">
-          AtomicOS supports modern hardware and protocols with rich developer tools, APIs, and thorough
-          documentation for seamless integration regular updates and an expanding ecosystem ensure
-          compatibility, security, and scalable application development backed by active support.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="ninth-page">
-    <div class="how-to-start">
-      <h2 class="section-title1">How to start with Atomic OS?</h2>
-      <div class="steps-container">
-        <div class="step-box">
-          <div class="step-header">
-            <img alt="Power Icon" class="step-icon" decoding="async" loading="lazy"
-              src="/atomicos_page/power.svg?v=2.1" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        <div class="aos-step">
+          <span class="aos-step__num" aria-hidden="true">1</span>
+          <div class="aos-step__head">
+            <span class="aos-step__icon" aria-hidden="true">
+              <img src="/atomicos_page/power.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+            </span>
             <h3>Power</h3>
           </div>
-          <p>Connect your APU to a stable 5V 3A USB-C power supply with a clean, regulated source for optimal
-            performance and stability.</p>
-          <p class="para">1.</p>
+          <p>Connect your APU to a stable 5V 3A USB-C power supply with a clean, regulated source
+            for optimal performance and stability.</p>
         </div>
-        <div class="step-box">
-          <div class="step-header">
-            <img alt="Boot Icon" class="step-icon" decoding="async" loading="lazy"
-              src="/atomicos_page/boot.svg?v=2.1" />
+        <div class="aos-step">
+          <span class="aos-step__num" aria-hidden="true">2</span>
+          <div class="aos-step__head">
+            <span class="aos-step__icon" aria-hidden="true">
+              <img src="/atomicos_page/boot.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+            </span>
             <h3>Boot</h3>
           </div>
-          <p>On first startup, AtomicOS initializes core services and drivers, with boot time up to 30 seconds
-            on entry-level boards, faster on higher-end models, and quicker subsequent boots.</p>
-          <p class="para">2.</p>
+          <p>On first startup, AtomicOS initializes core services and drivers, with boot time up to
+            30 seconds on entry-level boards and faster on higher-end models.</p>
         </div>
-        <div class="step-box">
-          <div class="step-header">
-            <img alt="Log in Icon" class="step-icon" decoding="async" loading="lazy"
-              src="/atomicos_page/login.svg?v=2.1" />
+        <div class="aos-step">
+          <span class="aos-step__num" aria-hidden="true">3</span>
+          <div class="aos-step__head">
+            <span class="aos-step__icon" aria-hidden="true">
+              <img src="/atomicos_page/login.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+            </span>
             <h3>Login</h3>
           </div>
-          <p>After booting, access the terminal via Network console with the default credentials (user: XXXX,
-            password: XXXXX) and start interacting with SSH.</p>
-          <p class="para">3.</p>
+          <p>After booting, access the terminal via the network console with your default
+            credentials and start interacting over SSH.</p>
         </div>
-        <div class="step-box">
-          <div class="step-header">
-            <img alt="Configure Icon" class="step-icon" decoding="async" loading="lazy"
-              src="/atomicos_page/configure.svg?v=2.1" />
+        <div class="aos-step">
+          <span class="aos-step__num" aria-hidden="true">4</span>
+          <div class="aos-step__head">
+            <span class="aos-step__icon" aria-hidden="true">
+              <img src="/atomicos_page/configure.svg?v=2.2" alt="" loading="lazy" decoding="async" />
+            </span>
             <h3>Configure</h3>
           </div>
-          <p>Use the atomicconfig tool to quickly set up Wi-Fi, hostname, and system settings, with modular
-            configuration files in /etc/atomic/ for easy control and auto-detection.</p>
-          <p class="para">4.</p>
+          <p>Use the atomicconfig tool to quickly set up Wi-Fi, hostname, and system settings, with
+            modular configuration files in /etc/atomic/.</p>
         </div>
       </div>
-      <div class="sdk-button">
-        <h3>SDK</h3>
+
+      <div class="aos-sdk">
+        <h3>Developers will love AtomicOS, too.</h3>
+        <p>Build, deploy, and optimize edge AI workloads with the ASNN SDK, a purpose-built developer
+          tooling for the AtomicOS platform.</p>
+        <a href="/platform/asnn-sdk" class="aos-btn aos-btn--primary">Explore the SDK</a>
       </div>
-      <p class="tagline">Developers will love Atomic OS, too.</p>
     </div>
   </section>
+
 </div>

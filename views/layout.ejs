@@ -3,6 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" href="<%= site.url %>/favicon.ico" sizes="48x48" />
+  <link rel="shortcut icon" href="<%= site.url %>/favicon.ico" />
+  <link rel="icon" type="image/png" href="<%= site.url %>/favicon-192.png" sizes="192x192" />
+  <link rel="icon" type="image/png" href="<%= site.url %>/assets/brand/favicon-32.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="<%= site.url %>/apple-touch-icon.png" sizes="180x180" />
+  <link rel="manifest" href="<%= site.url %>/manifest.webmanifest" />
   <title><%= meta.title %></title>
   <meta name="description" content="<%= meta.description %>" />
   <meta name="robots" content="<%= meta.robots %>" />
@@ -18,8 +24,11 @@
   <meta name="geo.placename" content="Gandhinagar" />
   <link rel="canonical" href="<%= meta.url %>" />
   <link rel="alternate" hreflang="<%= meta.language || 'en' %>" href="<%= meta.url %>" />
+  <link rel="me" href="<%= site.social.linkedin %>" />
+  <link rel="me" href="<%= site.social.x %>" />
+  <link rel="me" href="<%= site.social.facebook %>" />
+  <link rel="me" href="<%= site.social.instagram %>" />
   <link rel="alternate" type="application/rss+xml" title="<%= site.name %>" href="<%= site.url %>/rss.xml" />
-  <link rel="manifest" href="/manifest.webmanifest" />
   <meta property="og:type" content="<%= meta.ogType %>" />
   <meta property="og:locale" content="<%= meta.locale || site.locale %>" />
   <meta property="og:title" content="<%= meta.title %>" />
@@ -27,6 +36,9 @@
   <meta property="og:url" content="<%= meta.url %>" />
   <meta property="og:site_name" content="<%= site.name %>" />
   <meta property="og:image" content="<%= meta.ogImage %>" />
+  <% if (meta.ogImageWidth) { %><meta property="og:image:width" content="<%= meta.ogImageWidth %>" /><% } %>
+  <% if (meta.ogImageHeight) { %><meta property="og:image:height" content="<%= meta.ogImageHeight %>" /><% } %>
+  <% if (meta.ogImageType) { %><meta property="og:image:type" content="<%= meta.ogImageType %>" /><% } %>
   <meta property="og:image:alt" content="<%= meta.ogImageAlt || meta.title %>" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="<%= meta.twitterSite || site.twitterHandle %>" />
@@ -35,51 +47,99 @@
   <meta name="twitter:description" content="<%= meta.description %>" />
   <meta name="twitter:image" content="<%= meta.ogImage %>" />
   <meta name="twitter:image:alt" content="<%= meta.ogImageAlt || meta.title %>" />
+  <% if (site.googleAnalyticsId) { %>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=<%= site.googleAnalyticsId %>"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "<%= site.googleAnalyticsId %>");
+  </script>
+  <% } %>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" href="/assets/brand/atomo-logo.png" as="image" type="image/png" fetchpriority="high" />
-  <link rel="preload" href="/assets/assets/mainfavicon.ico" as="image" />
+  <link rel="preload" href="/assets/brand/favicon-32.png" as="image" type="image/png" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
-  <link rel="stylesheet" href="/css/overrides.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=<%= assetVersion %>" />
+  <link rel="stylesheet" href="/css/overrides.css?v=<%= assetVersion %>" />
+  <style>
+    /* iOS Safari shows a large tap-to-play overlay on background videos that it
+       won't autoplay. Hide it for muted autoplay videos so the background starts
+       cleanly (the global video-autoplay script below force-plays them). */
+    video[autoplay]::-webkit-media-controls-start-playback-button,
+    video[muted]::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      -webkit-appearance: none;
+    }
+  </style>
   <% if (typeof loadCareersAssets !== 'undefined' && loadCareersAssets) { %>
-  <link rel="stylesheet" href="/carrier_page/carrier.css?v=1763552575863" />
-  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <link rel="stylesheet" href="/carrier_page/carrier.css?v=3" />
   <% } %>
   <% if (typeof loadAtomicosAssets !== 'undefined' && loadAtomicosAssets) { %>
   <link rel="stylesheet" href="/atomicos_page/atomicos.css?v=1763552575863" />
-  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <% } %>
+  <% if (typeof loadSitePageAssets !== 'undefined' && loadSitePageAssets) { %>
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
+  <% } %>
+  <% if (typeof loadAtomicCenterAssets !== 'undefined' && loadAtomicCenterAssets) { %>
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
+  <link rel="stylesheet" href="/atomic_center_page/atomic-center-embed.css?v=7" />
+  <% } %>
+  <% if (typeof loadAsnnSdkAssets !== 'undefined' && loadAsnnSdkAssets) { %>
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
+  <link rel="stylesheet" href="/asnn_sdk_page/asnn-sdk.css?v=20" />
   <% } %>
   <% if (typeof loadPressKitAssets !== 'undefined' && loadPressKitAssets) { %>
-  <link rel="stylesheet" href="/presskit_page/press.css?v=1763552575863" />
-  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
+  <link rel="stylesheet" href="/presskit_page/press-kit-embed.css?v=1" />
   <% } %>
   <% if (typeof loadBlogsAssets !== 'undefined' && loadBlogsAssets) { %>
-  <link rel="stylesheet" href="/blogs/blogs.css?v=1763552575863" />
-  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
+  <link rel="stylesheet" href="/blogs/blogs.css?v=2" />
+  <link rel="stylesheet" href="/blogs/blogs-embed.css?v=2" />
   <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css?v=1763552575863" rel="stylesheet" />
   <% } %>
   <% if (typeof loadBlogDetailAssets !== 'undefined' && loadBlogDetailAssets) { %>
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
   <link rel="stylesheet" href="/blogs/blog-detail.css?v=1763552575863" />
-  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <link rel="stylesheet" href="/blogs/blogs-embed.css?v=2" />
+  <% } %>
+  <% if (typeof loadNewsroomAssets !== 'undefined' && loadNewsroomAssets) { %>
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
+  <link rel="stylesheet" href="/news/news-embed.css?v=3" />
+  <% } %>
+  <% if (typeof loadNewsroomArticleAssets !== 'undefined' && loadNewsroomArticleAssets) { %>
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
+  <link rel="stylesheet" href="/news/news-embed.css?v=3" />
   <% } %>
   <% if (typeof loadCaseStudiesAssets !== 'undefined' && loadCaseStudiesAssets) { %>
-  <link rel="stylesheet" href="/case_studies_page/case-studies.css?v=1" />
-  <link href="https://rsms.me/inter/inter.css?v=1763552575863" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
+  <link rel="stylesheet" href="/case_studies_page/case-studies.css?v=7" />
+  <% } %>
+  <% if (typeof loadCompareAssets !== 'undefined' && loadCompareAssets) { %>
+  <link rel="stylesheet" href="/css/compare.css?v=4" />
   <% } %>
   <% if (typeof loadSolutionComingSoonAssets !== 'undefined' && loadSolutionComingSoonAssets) { %>
   <link rel="preload" href="/assets/images/solution-coming-soon-hero.png?v=5" as="image" type="image/png" fetchpriority="high" />
   <link rel="stylesheet" href="/css/solution-coming-soon.css?v=12" />
   <% } %>
+  <% if ((typeof loadSolutionsAssets !== 'undefined' && loadSolutionsAssets) || (typeof path === 'string' && path.indexOf('/solutions/') === 0)) { %>
+  <link rel="stylesheet" href="/css/solutions.css?v=<%= assetVersion %>" />
+  <% } %>
   <% if (typeof loadDeveloperHeroAssets !== 'undefined' && loadDeveloperHeroAssets) { %>
   <link rel="preload" href="<%= developerHeroImage %>" as="image" type="image/png" fetchpriority="high" />
-  <link rel="stylesheet" href="/css/developer-hero.css?v=3" />
+  <link rel="stylesheet" href="/css/developer-hero.css?v=7" />
+  <% } %>
+  <% if ((typeof loadDevelopersAssets !== 'undefined' && loadDevelopersAssets) || (typeof path === 'string' && path.indexOf('/developers') === 0)) { %>
+  <link rel="stylesheet" href="/css/developers.css?v=<%= assetVersion %>" />
+  <% } %>
+  <% if (typeof loadLegalAssets !== 'undefined' && loadLegalAssets) { %>
+  <link rel="stylesheet" href="/css/legal.css?v=<%= assetVersion %>" />
   <% } %>
   <% if (typeof productHeadExtras !== 'undefined' && productHeadExtras) { %>
   <%- productHeadExtras %>
   <% } %>
-  <link rel="icon" href="/assets/assets/mainfavicon.ico" sizes="32x32" />
-  <link rel="apple-touch-icon" href="/assets/brand/atomo-logo.png" />
   <script type="application/ld+json"><%- JSON.stringify(orgJsonLd) %></script>
   <% if (typeof websiteJsonLd !== 'undefined' && websiteJsonLd) { %>
   <script type="application/ld+json"><%- JSON.stringify(websiteJsonLd) %></script>
@@ -90,8 +150,8 @@
   <script type="application/ld+json"><%- JSON.stringify(ld) %></script>
   <% }); } %>
 </head>
-<body class="flex min-h-screen flex-col<%= typeof legacyProductLayout !== 'undefined' && legacyProductLayout ? ' legacy-product-layout' : '' %><%= typeof loadSolutionComingSoonAssets !== 'undefined' && loadSolutionComingSoonAssets ? ' solution-coming-soon-layout' : '' %><%= typeof loadDeveloperHeroAssets !== 'undefined' && loadDeveloperHeroAssets ? ' developer-hero-layout' : '' %>" style="--font-inter: 'Inter', Arial, Helvetica, sans-serif;">
-  <%- include('partials/header', { path, site }) %>
+<body class="flex min-h-screen flex-col<%= typeof legacyProductLayout !== 'undefined' && legacyProductLayout ? ' legacy-product-layout' : '' %><%= typeof loadSolutionComingSoonAssets !== 'undefined' && loadSolutionComingSoonAssets ? ' solution-coming-soon-layout' : '' %><%= typeof loadDeveloperHeroAssets !== 'undefined' && loadDeveloperHeroAssets ? ' developer-hero-layout' : '' %><%= typeof loadDevelopersAssets !== 'undefined' && loadDevelopersAssets ? ' developer-hero-layout--content' : '' %>" style="--font-inter: 'Inter', Arial, Helvetica, sans-serif;">
+  <%- include('partials/header', { path, site, legacyProductLayout: typeof legacyProductLayout !== 'undefined' ? legacyProductLayout : false, loadDeveloperHeroAssets: typeof loadDeveloperHeroAssets !== 'undefined' ? loadDeveloperHeroAssets : false }) %>
   <% if (typeof legacyProductLayout !== 'undefined' && legacyProductLayout) { %>
   <div class="legacy-product-scroll">
     <main id="main-content" class="flex-1">
@@ -105,12 +165,50 @@
   </main>
   <%- include('partials/footer', { site, year }) %>
   <% } %>
-  <script src="/js/header.js" defer></script>
+  <script>
+    /* Global iOS background-video autoplay fix. iOS only autoplays videos that
+       are muted + playsinline, and otherwise shows a tap-to-play button. Force
+       those attributes on every autoplay video and (re)start playback, including
+       after bfcache restores and on the first user gesture. */
+    (function () {
+      function kick(v) {
+        try {
+          v.muted = true;
+          v.defaultMuted = true;
+          v.setAttribute("muted", "");
+          v.playsInline = true;
+          v.setAttribute("playsinline", "");
+          v.setAttribute("webkit-playsinline", "");
+          v.controls = false;
+          var p = v.play();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        } catch (e) {}
+      }
+      function kickAll() {
+        var vids = document.querySelectorAll("video[autoplay]");
+        for (var i = 0; i < vids.length; i++) kick(vids[i]);
+      }
+      if (document.readyState !== "loading") kickAll();
+      document.addEventListener("DOMContentLoaded", kickAll);
+      window.addEventListener("load", kickAll);
+      window.addEventListener("pageshow", kickAll);
+      ["touchstart", "touchend", "click"].forEach(function (ev) {
+        document.addEventListener(ev, kickAll, { passive: true });
+      });
+    })();
+  </script>
+  <script src="/js/icons.js?v=<%= assetVersion %>" defer></script>
+  <script src="/js/header.js?v=<%= assetVersion %>" defer></script>
   <% if (typeof loadHomeAssets !== 'undefined' && loadHomeAssets) { %>
-  <script src="/js/home.js" defer></script>
+  <script src="/js/home.js?v=<%= assetVersion %>" defer></script>
+  <% } %>
+  <% if (typeof loadContactAssets !== 'undefined' && loadContactAssets) { %>
+  <link rel="stylesheet" href="/css/site-pages.css?v=1" />
+  <link rel="stylesheet" href="/css/contact-embed.css?v=2" />
   <% } %>
   <% if (typeof loadContactJs !== 'undefined' && loadContactJs) { %>
-  <script src="/js/contact.js" defer></script>
+  <script src="/js/contact-config.js?v=<%= assetVersion %>" defer></script>
+  <script src="/js/contact.js?v=<%= assetVersion %>" defer></script>
   <% } %>
   <% if (typeof loadCareersAssets !== 'undefined' && loadCareersAssets) { %>
   <script src="/carrier_page/carrier.js?v=2.2" defer></script>
@@ -118,17 +216,23 @@
   <% if (typeof loadAtomicosAssets !== 'undefined' && loadAtomicosAssets) { %>
   <script src="/atomicos_page/atomicos.js?v=2.2" defer></script>
   <% } %>
+  <% if (typeof loadAsnnSdkAssets !== 'undefined' && loadAsnnSdkAssets) { %>
+  <script src="/asnn_sdk_page/asnn-sdk.js?v=6" defer></script>
+  <% } %>
   <% if (typeof loadPressKitAssets !== 'undefined' && loadPressKitAssets) { %>
-  <script src="/presskit_page/press.js?v=2.2" defer></script>
+  <script src="/presskit_page/press.js?v=3" defer></script>
   <% } %>
   <% if (typeof loadBlogsAssets !== 'undefined' && loadBlogsAssets) { %>
-  <script src="/blogs/blogs.js?v=2.2" defer></script>
+  <script src="/blogs/blogs.js?v=2.5" defer></script>
   <% } %>
   <% if (typeof loadBlogDetailAssets !== 'undefined' && loadBlogDetailAssets) { %>
-  <script src="/blogs/blog-detail.js?v=2.2" defer></script>
+  <script src="/blogs/blog-detail.js?v=2.4" defer></script>
   <% } %>
-  <% if (typeof loadCaseStudiesAssets !== 'undefined' && loadCaseStudiesAssets) { %>
-  <script src="/case_studies_page/case-studies.js?v=1" defer></script>
+  <% if (typeof loadNewsroomAssets !== 'undefined' && loadNewsroomAssets) { %>
+  <script src="/news/news.js?v=3" defer></script>
+  <% } %>
+  <% if (typeof loadNewsroomArticleAssets !== 'undefined' && loadNewsroomArticleAssets) { %>
+  <script src="/news/news-article.js?v=4" defer></script>
   <% } %>
 </body>
 </html>

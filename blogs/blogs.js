@@ -1,1 +1,200 @@
-document.addEventListener("DOMContentLoaded",async()=>{let t=[],e="server";try{const e=await fetch(`/api/blogs?_=${Date.now()}`);if(!e.ok)throw new Error(`Server error: ${e.status}`);t=await e.json()}catch(n){e="fallback";try{const e=await fetch("https://atomo.in:3001/api/blogs?_="+Date.now());if(e.ok)t=await e.json();else throw new Error(`Remote error: ${e.status}`)}catch(n2){try{const e=await fetch("/data/blogs.json");if(!e.ok)throw new Error(`Fallback fetch failed: ${e.status}`);t=await e.json()}catch(e){console.error("Blog fetch failed:",e.message),t=[]}}}t.sort((t,e)=>new Date(e.date)-new Date(t.date));const n=document.querySelector("#first-page .cards");t.length>0&&(function(t){const e=h(t.content||"").substring(0,150)+"...",o=n.querySelector(".card.highlight .highlight-content h2");o&&(o.textContent=t.title);const r=n.querySelector(".card.highlight .highlight-content p");r&&(r.textContent=t.subtitle||"");const a=n.querySelector(".card.info p");a&&(a.textContent=`${t.category} · ${t.date||(new Date).toLocaleDateString()}`);const c=n.querySelector(".card.info h2");c&&(c.textContent=t.title);const s=n.querySelectorAll(".card.info p")[1];s&&(s.textContent=e);const l=n.querySelector(".card.info a");l&&(l.href=`/resources/blogs/detail?slug=${t.slug||t.id}`)}(t[0]),t.splice(0,1));const o=document.querySelector("#second-page .cards"),r=document.querySelector(".show-more-btn"),a=document.querySelector(".search-input"),c=document.querySelector(".search-button");let s=6,l="All Insight",i="",d=t;function u(){let e=t;return"All Insight"!==l&&(e=e.filter(t=>t.category===l)),i&&(e=e.filter(t=>(t.title?.toLowerCase().includes(i)??!1)||(t.subtitle?.toLowerCase().includes(i)??!1)||(t.content?.toLowerCase().includes(i)??!1)||(t.category?.toLowerCase().includes(i)??!1)||(t.author?.toLowerCase().includes(i)??!1))),e}function h(t){const e=document.createElement("div");return e.innerHTML=t,e.textContent||e.innerText||""}function g(t){o.innerHTML=t.slice(0,s).map(t=>{const n=function(t){return"server"===e?`/uploads/${t}`:`/assets/${t}`}(t.image||"default-author.jpg"),o=h(t.content||"").substring(0,100)+"...";return`\n          <div class="card">\n              <div class="card-header" style="background-color: #19529a;">\n                  <h2>${t.title}</h2>\n              </div>\n              <div class="card-body">\n                  <p class="category">${t.category}</p>\n                  <h3>${t.subtitle||""}</h3>\n                  <p>${o}</p>\n                  <div class="author">\n                      <img src="${n}" \n                           alt="${t.author||"Author"}"\n                           onerror="this.src='/assets/default-author.jpg'">\n                      <span>${t.author||"Anonymous"}<br>${t.position||"Writer"}</span>\n                  </div>\n                  <p class="date">${t.date||(new Date).toLocaleDateString()}</p>\n                  <a href="/resources/blogs/detail?slug=${t.slug||t.id}" class="read-more">Read more →</a>\n              </div>\n          </div>\n      `}).join(""),r.style.display=s>=t.length?"none":"block"}function y(){i=a.value.trim().toLowerCase(),d=u(),s=6,g(d)}d=u(),g(d),r.addEventListener("click",()=>{s+=3,g(d)}),document.querySelectorAll(".category-buttons button").forEach(t=>{t.addEventListener("click",()=>{document.querySelectorAll(".category-buttons button").forEach(t=>t.classList.remove("active")),t.classList.add("active"),l=t.textContent,d=u(),s=6,g(d)})}),c.addEventListener("click",y),a.addEventListener("keyup",t=>{"Enter"===t.key&&y()})});
+document.addEventListener("DOMContentLoaded", async () => {
+  let blogs = [];
+  let imageSource = "server";
+
+  function resolveBlogImageUrl(image, source) {
+    const value = (image || "default-author.jpg").trim();
+    if (/^https?:\/\//i.test(value) || value.startsWith("//")) return value;
+    if (value.startsWith("/")) return value;
+    if (source === "server") return `/uploads/${value}`;
+    return `/assets/${value}`;
+  }
+
+  function stripHtml(html) {
+    const el = document.createElement("div");
+    el.innerHTML = html;
+    return el.textContent || el.innerText || "";
+  }
+
+  function slugToFilename(slug) {
+    return String(slug || "untitled")
+      .replace(/["""]/g, "")
+      .replace(/['']/g, "")
+      .replace(/[^\w.-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 180) || "untitled";
+  }
+
+  async function fetchJson(url, timeoutMs = 8000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function loadBlogs() {
+    const sources = [
+      "/data/blogs-list.json",
+      `/api/blogs?_=${Date.now()}`,
+    ];
+
+    for (const url of sources) {
+      try {
+        const data = await fetchJson(url, 5000);
+        if (Array.isArray(data) && data.length) return data;
+      } catch {
+        // try next source
+      }
+    }
+
+    imageSource = "fallback";
+    try {
+      const data = await fetchJson(`https://atomo.in:3001/api/blogs?_=${Date.now()}`, 15000);
+      if (Array.isArray(data) && data.length) {
+        return data.map(({ content, ...rest }) => rest);
+      }
+    } catch (err) {
+      console.error("Blog fetch failed:", err.message);
+    }
+
+    return [];
+  }
+
+  blogs = await loadBlogs();
+
+  blogs.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  const heroCards = document.querySelector("#first-page .cards");
+  if (blogs.length > 0 && heroCards) {
+    const featured = blogs[0];
+    const excerpt = `${stripHtml(featured.content || "").substring(0, 150)}...`;
+
+    const highlightTitle = heroCards.querySelector(".card.highlight .highlight-content h2");
+    if (highlightTitle) highlightTitle.textContent = featured.title;
+
+    const highlightSubtitle = heroCards.querySelector(".card.highlight .highlight-content p");
+    if (highlightSubtitle) highlightSubtitle.textContent = featured.subtitle || "";
+
+    const infoMeta = heroCards.querySelector(".card.info p");
+    if (infoMeta) {
+      infoMeta.textContent = `${featured.category} · ${featured.date || new Date().toLocaleDateString()}`;
+    }
+
+    const infoTitle = heroCards.querySelector(".card.info h2");
+    if (infoTitle) infoTitle.textContent = featured.title;
+
+    const infoExcerpt = heroCards.querySelectorAll(".card.info p")[1];
+    if (infoExcerpt) infoExcerpt.textContent = excerpt;
+
+    const infoLink = heroCards.querySelector(".card.info a");
+    if (infoLink) infoLink.href = `/resources/blogs/detail?slug=${featured.slug || featured.id}`;
+
+    blogs.splice(0, 1);
+  }
+
+  const cardsContainer = document.querySelector("#second-page .cards");
+  const showMoreBtn = document.querySelector(".show-more-btn");
+  const searchInput = document.querySelector(".search-input");
+  const searchButton = document.querySelector(".search-button");
+
+  let visibleCount = 6;
+  let activeCategory = "All Insight";
+  let searchQuery = "";
+  let filteredBlogs = blogs;
+
+  function filterBlogs() {
+    let result = blogs;
+    if (activeCategory !== "All Insight") {
+      result = result.filter((blog) => blog.category === activeCategory);
+    }
+    if (searchQuery) {
+      result = result.filter(
+        (blog) =>
+          (blog.title?.toLowerCase().includes(searchQuery) ?? false) ||
+          (blog.subtitle?.toLowerCase().includes(searchQuery) ?? false) ||
+          (blog.content?.toLowerCase().includes(searchQuery) ?? false) ||
+          (blog.category?.toLowerCase().includes(searchQuery) ?? false) ||
+          (blog.author?.toLowerCase().includes(searchQuery) ?? false),
+      );
+    }
+    return result;
+  }
+
+  function renderCards(list) {
+    if (!cardsContainer) return;
+
+    cardsContainer.innerHTML = list
+      .slice(0, visibleCount)
+      .map((blog) => {
+        const imageUrl = resolveBlogImageUrl(blog.image, imageSource);
+        const excerpt = `${stripHtml(blog.content || "").substring(0, 100)}...`;
+
+        return `
+          <div class="card">
+              <div class="card-header">
+                  <h2>${blog.title}</h2>
+              </div>
+              <div class="card-body">
+                  <p class="category">${blog.category}</p>
+                  <h3>${blog.subtitle || ""}</h3>
+                  <p>${excerpt}</p>
+                  <div class="author">
+                      <img src="${imageUrl}"
+                           alt="${blog.author || "Author"}"
+                           onerror="this.onerror=null;this.src='${resolveBlogImageUrl("default-author.jpg", imageSource)}'">
+                      <span>${blog.author || "Anonymous"}<br>${blog.position || "Writer"}</span>
+                  </div>
+                  <p class="date">${blog.date || new Date().toLocaleDateString()}</p>
+                  <a href="/resources/blogs/detail?slug=${blog.slug || blog.id}" class="read-more">Read more →</a>
+              </div>
+          </div>
+      `;
+      })
+      .join("");
+
+    if (showMoreBtn) {
+      showMoreBtn.style.display = visibleCount >= list.length ? "none" : "block";
+    }
+  }
+
+  function runSearch() {
+    searchQuery = searchInput.value.trim().toLowerCase();
+    filteredBlogs = filterBlogs();
+    visibleCount = 6;
+    renderCards(filteredBlogs);
+  }
+
+  filteredBlogs = filterBlogs();
+  renderCards(filteredBlogs);
+
+  if (showMoreBtn) {
+    showMoreBtn.addEventListener("click", () => {
+      visibleCount += 3;
+      renderCards(filteredBlogs);
+    });
+  }
+
+  document.querySelectorAll(".category-buttons button").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".category-buttons button").forEach((btn) => btn.classList.remove("active"));
+      button.classList.add("active");
+      activeCategory = button.textContent;
+      filteredBlogs = filterBlogs();
+      visibleCount = 6;
+      renderCards(filteredBlogs);
+    });
+  });
+
+  if (searchButton) searchButton.addEventListener("click", runSearch);
+  if (searchInput) {
+    searchInput.addEventListener("keyup", (event) => {
+      if (event.key === "Enter") runSearch();
+    });
+  }
+});

@@ -1,14 +1,47 @@
 <style>
-  .blogs-page #first-page {
-    padding-top: var(--nav-height, 60px);
+  .blogs-page {
+    --blog-accent: #f97316;
+    --blog-accent-soft: #fef1e7;
+    --blog-accent-pale: #fff7ed;
   }
+
+  .blogs-page #first-page {
+    padding-top: calc(var(--nav-height, 60px) + 2rem);
+    min-height: auto;
+    height: auto;
+  }
+
+  .blogs-page #first-page .header-text {
+    text-align: center;
+    max-width: 52rem;
+    margin: 0 auto 2rem;
+    height: auto;
+    box-shadow: none;
+    background: transparent;
+    padding: 0 1rem;
+  }
+
+  .blogs-page #first-page .header-text h1 {
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+
+  .blogs-page #first-page .header-text p {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
   #blog-content {
     font-family: 'Inter', sans-serif;
     line-height: 1.6;
-    color: #e0e0e0;
-    background-color: #f3f3f3;
+    color: #374151;
+    background-color: #ffffff;
     padding: 1.5rem;
-    border-radius: 6px;
+    border-radius: 0.75rem;
+    border: 1px solid #eef0f3;
     overflow-y: auto;
     max-height: 60vh;
   }
@@ -25,10 +58,15 @@
   #blog-content .ql-align-justify { text-align: justify !important; }
   #blog-content img { max-width: 100%; height: auto; border-radius: 4px; }
   .blog-popup-content {
-    background-color: #000000;
-    color: #e0e0e0;
+    background-color: #ffffff;
+    color: #374151;
     padding: 2rem;
-    border-radius: 8px;
+    border-radius: 0.75rem;
+    border: 1px solid #fed7aa;
+  }
+  .blogs-page .blog-title,
+  .blogs-page .blog-header h1 {
+    color: #f97316;
   }
 </style>
 
@@ -36,20 +74,20 @@
   <section id="first-page">
     <div class="content">
       <div class="header-text">
-        <h1>Atomo Innovation Pvt Ltd_Future with Smart Solutions</h1>
-        <p>Atomo Innovation Pvt. Ltd. is a forward-thinking technology company dedicated to creating cutting-edge solutions that bridge the gap between innovation and real-world impact. With a passion for excellence and a commitment to quality, we specialize in developing smart, sustainable, and user-friendly products that empower individuals and businesses alike.</p>
+        <h1>Edge AI Insights from Atomo Innovation</h1>
+        <p>Technical articles on edge computing, computer vision, industrial AI, and real-world deployments from the Atomo engineering and research teams.</p>
       </div>
       <div class="cards">
         <div class="card highlight">
           <div class="highlight-content">
-            <h2>Atomo Innovation Pvt Ltd–Ideas into Impact</h2>
-            <p>Atomo Innovation Pvt. Ltd. turns creative ideas into practical, high-quality solutions that make life smarter and more efficient.</p>
+            <h2>Featured insight</h2>
+            <p>Loading the latest article…</p>
           </div>
         </div>
         <div class="card info">
-          <p>Explained Simply · Date</p>
-          <h2>Atomo Innovation Pvt. Ltd. – Innovating for Tomorrow</h2>
-          <p>We focus on developing smart, sustainable technologies that shape a better and more connected future.</p>
+          <p>Edge AI · Insights</p>
+          <h2>Latest from Atomo Innovation</h2>
+          <p>Articles on edge AI, computer vision, and industrial deployments.</p>
           <a href="#">Read more →</a>
         </div>
       </div>
@@ -58,7 +96,7 @@
 
   <section id="second-page" class="feature-insights">
     <div class="container">
-      <h1>Feature Insights</h1>
+      <h1>All articles</h1>
       <div class="ccc">
         <div class="category-buttons">
           <button class="active" type="button">All Insight</button>
@@ -77,15 +115,6 @@
       <button class="show-more-btn" type="button">Show More</button>
     </div>
   </section>
-
-  <div id="subscription-popup" class="popup">
-    <div class="popup-content">
-      <h2>Coming Soon !</h2>
-      <p>Subscribe For Updates</p>
-      <input type="email" id="email-input" placeholder="Email" aria-label="Email input for subscription" />
-      <button id="subscribe-button" class="subscribe-button" type="button">Subscribe</button>
-    </div>
-  </div>
 
   <div id="blog-popup" class="popup">
     <div class="popup-content blog-popup-content">

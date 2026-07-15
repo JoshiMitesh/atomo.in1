@@ -1,4 +1,3 @@
-<link rel="preload" href="/assets/videos/about-hero/atomo-about-hero.mp4" as="video" type="video/mp4">
 <style>
   :root {
     --hero-accent: #f97316;
@@ -14,7 +13,7 @@
     max-width: 58rem;
     margin-left: -50px;
     margin-top: 2.5rem;
-    align-self: flex-start;
+    align-self: flex-start; 
   }
 
   @media (min-width: 768px) {
@@ -178,26 +177,33 @@
     height: 100svh;
     min-height: 100svh;
     background: #0a0a0a;
+    --about-hero-video-scale: 1.2;
+    --about-hero-video-position: 50% 14%;
+    --about-hero-video-origin: 50% 0%;
   }
 
   #about-hero .hero-video-stack {
     position: absolute;
     inset: 0;
-    background: #0a0a0a;
+    overflow: hidden;
+    background: transparent;
   }
 
   #about-hero .hero-video-stack.is-ready {
-    background: #000;
+    background: transparent;
   }
 
   #about-hero .hero-video {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center top;
-    background: #000;
+    object-position: var(--about-hero-video-position);
+    transform: scale(var(--about-hero-video-scale));
+    transform-origin: var(--about-hero-video-origin);
+    background: transparent;
     filter: brightness(1.08) contrast(1.04) saturate(1.06);
   }
 
@@ -307,6 +313,9 @@
       overflow: visible;
       background: #0a0a0a;
       padding-top: var(--nav-height, 60px);
+      --about-hero-video-scale: 1.22;
+      --about-hero-video-position: 50% 10%;
+      --about-hero-video-origin: 50% 0%;
     }
 
     #about-hero .hero-inner {
@@ -342,16 +351,19 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       height: auto;
-      background-color: #000;
+      overflow: hidden;
+      background: transparent;
     }
 
     #about-hero .hero-video-stack.is-ready {
-      background-color: #000;
+      background: transparent;
     }
 
     #about-hero .hero-video {
-      object-fit: contain;
-      object-position: center center;
+      object-fit: cover;
+      object-position: var(--about-hero-video-position);
+      transform: scale(var(--about-hero-video-scale));
+      transform-origin: var(--about-hero-video-origin);
       filter: brightness(1.12) contrast(1.03) saturate(1.08);
     }
 
@@ -483,11 +495,14 @@
       width: 100%;
       height: 100%;
       aspect-ratio: auto;
+      overflow: hidden;
     }
 
     #about-hero .hero-video {
       object-fit: cover;
-      object-position: center center;
+      object-position: var(--about-hero-video-position);
+      transform: scale(var(--about-hero-video-scale));
+      transform-origin: var(--about-hero-video-origin);
       filter: brightness(1.13) contrast(1.03) saturate(1.08);
     }
 
@@ -541,7 +556,7 @@
   /* ── About page layouts ── */
   /* Section 2 (About Company) — fit-to-screen, no empty space */
   #about-company {
-    min-height: calc(100svh - var(--nav-height, 60px));
+    min-height: auto;
     display: flex;
     align-items: stretch;
   }
@@ -558,8 +573,8 @@
     width: 100%;
     display: flex;
     align-items: center;
-    padding-top: clamp(1.75rem, 3.2vw, 2.75rem);
-    padding-bottom: clamp(1.25rem, 2.4vw, 2.25rem);
+    padding-top: clamp(1.75rem, 2vw, 2.5rem);
+    padding-bottom: clamp(1.25rem, 1.6vw, 2rem);
   }
 
   @media (max-width: 1023px) {
@@ -624,8 +639,8 @@
 
     #about-company .about-company__diagram-frame {
       flex: 1;
-      min-height: clamp(22rem, 34vw, 30rem);
-      padding: 1.5rem 1.5rem 1.35rem;
+      min-height: clamp(16rem, 28vh, 24rem);
+      padding: 1.25rem 1.35rem 1.15rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -744,15 +759,15 @@
 
   @media (min-width: 1024px) {
     #about-section-3 {
-      height: calc(100svh - var(--nav-height, 60px));
-      min-height: calc(100svh - var(--nav-height, 60px));
+      height: auto;
+      min-height: 0;
       display: flex;
       align-items: center;
-      overflow: hidden;
+      overflow: visible;
     }
 
     #about-section-3 > .container {
-      height: 100%;
+      height: auto;
       display: flex;
       align-items: center;
     }
@@ -760,14 +775,14 @@
 
   #about-section-3 .about-vm {
     width: 100%;
-    padding-top: clamp(2.75rem, 5vw, 4.5rem);
-    padding-bottom: clamp(2.75rem, 5vw, 4.5rem);
+    padding-top: clamp(2.5rem, 4vw, 3.5rem);
+    padding-bottom: clamp(2.5rem, 4vw, 3.5rem);
   }
 
   @media (min-width: 1024px) {
     #about-section-3 .about-vm {
-      padding-top: clamp(1rem, 2.2vh, 1.5rem);
-      padding-bottom: clamp(1rem, 2.2vh, 1.5rem);
+      padding-top: clamp(2rem, 3vw, 3rem);
+      padding-bottom: clamp(2rem, 3vw, 3rem);
     }
   }
 
@@ -785,7 +800,7 @@
       row-gap: 0;
       width: 100%;
       height: auto;
-      max-height: min(64vh, calc(100svh - var(--nav-height, 60px) - 3.5rem));
+      max-height: none;
       align-items: stretch;
     }
   }
@@ -951,7 +966,7 @@
 
   @media (min-width: 1024px) and (max-height: 760px) {
     #about-section-3 .about-vm__grid {
-      max-height: min(60vh, calc(100svh - var(--nav-height, 60px) - 2.5rem));
+      max-height: none;
     }
 
     #about-section-3 .about-vm__card {
@@ -1718,6 +1733,7 @@
     line-height: 1.4;
     color: #3c3c3c;
     text-decoration: none;
+    cursor: pointer;
     transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   }
 
@@ -1790,64 +1806,618 @@
     }
   }
 
-  #about-governance .about-governance__panel {
-    margin-top: 2.5rem;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    border: 1px solid #f3f4f6;
-    border-radius: 1rem;
-    background: #f9fafb;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  }
-
-  @media (min-width: 1024px) {
-    #about-governance .about-governance__panel {
-      margin-top: 3rem;
-      padding: 2.5rem;
-    }
-  }
-
-  #about-governance .about-governance__status {
-    margin: 0 0 1.5rem;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    color: #6b7280;
-  }
-
-  #about-governance .about-governance__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin: 0;
+  #about-governance .about-board__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 1.5rem);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
     padding: 0;
     list-style: none;
   }
 
-  #about-governance .about-governance__tag {
+  @media (min-width: 640px) {
+    #about-governance .about-board__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    #about-governance .about-board__grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  #about-governance .about-board__card {
+    display: flex;
+    min-width: 0;
+  }
+
+  #about-governance .about-board__card-inner {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #f3f4f6;
+    border-radius: 0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  #about-governance .about-board__card-inner:hover {
+    border-color: #e5e7eb;
+    box-shadow: 0 8px 24px -12px rgb(15 23 42 / 0.18);
+  }
+
+  #about-governance .about-board__photo-wrap {
+    position: relative;
+    aspect-ratio: 1 / 1.12;
+    overflow: hidden;
+    background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+  }
+
+  #about-governance .about-board__photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  #about-governance .about-board__photo--nitin {
+    object-position: center 36%;
+    transform: scale(1.56);
+    transform-origin: center 32%;
+  }
+
+  #about-governance .about-board__photo--sung {
+    object-position: 43% 40%;
+    transform: scale(2.12) translateY(-7%);
+    transform-origin: center 50%;
+  }
+
+  /* Paul Meyers — same card frame as other board members; image tuned only */
+  #about-governance .about-board__photo-wrap--paul {
+    aspect-ratio: 1 / 1.12;
+    background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+  }
+
+  #about-governance .about-board__photo--paul {
+    object-fit: cover;
+    object-position: center 46%;
+  }
+
+  #about-governance .about-board__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.875rem 0.875rem 1.125rem;
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
+    #about-governance .about-board__body {
+      padding: 1rem 0.875rem 1.25rem;
+    }
+  }
+
+  #about-governance .about-board__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  #about-governance .about-board__name {
     display: inline-flex;
     align-items: center;
-    padding: 0.625rem 1rem;
-    border: 1px solid #f3f4f6;
-    border-radius: 0.5rem;
-    background: #ffffff;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: clamp(0.9375rem, 1.6vw, 1.0625rem);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: #3c3c3c;
+  }
+
+  #about-governance .about-board__role {
+    margin: 0.375rem 0 0;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 0.8125rem;
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.5;
     color: #6b7280;
   }
 
-  #about-how-we-govern {
-    min-height: 100vh;
-    min-height: 100svh;
+  #about-governance .about-board__flag {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: 1.1em;
+    aspect-ratio: 3 / 2;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid rgba(17, 24, 39, 0.14);
+    background: transparent;
+    box-shadow: none;
+    line-height: 0;
+  }
+
+  #about-governance .about-board__flag img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #about-governance .about-board__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem;
+    margin-top: 0.875rem;
+  }
+
+  #about-governance .about-board__linkedin {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #0a66c2;
+    text-decoration: none;
+    transition: color 0.2s ease, opacity 0.2s ease;
+  }
+
+  #about-governance .about-board__linkedin:hover {
+    color: #004182;
+    opacity: 0.92;
+  }
+
+  #about-governance .about-board__linkedin:focus-visible {
+    outline: 2px solid #0a66c2;
+    outline-offset: 3px;
+    border-radius: 0.25rem;
+  }
+
+  #about-governance .about-board__linkedin svg {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  #about-governance .about-board__bio-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0.5625rem 1rem;
+    border: 1.5px solid var(--hero-accent);
+    border-radius: 0.625rem;
+    background: #ffffff;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--hero-accent);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  #about-governance .about-board__bio-btn:hover {
+    background: #fff7ed;
+    border-color: var(--hero-accent-deep);
+    color: var(--hero-accent-deep);
+  }
+
+  #about-governance .about-board__bio-btn:focus-visible {
+    outline: 2px solid var(--hero-accent);
+    outline-offset: 2px;
+  }
+
+  .board-bio-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.75rem, 3vw, 1.5rem);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+  }
+
+  .board-bio-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .board-bio-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(255 255 255 / 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .board-bio-modal__panel {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 58rem);
+    max-height: min(92vh, 44rem);
+    overflow: hidden;
+    border: 1px solid #f3f4f6;
+    border-radius: 1.25rem;
+    background: #ffffff;
+    box-shadow:
+      0 24px 60px -20px rgb(15 23 42 / 0.28),
+      0 8px 24px -8px rgb(15 23 42 / 0.12);
+    transform: translateY(12px) scale(0.985);
+    transition: transform 0.28s ease;
+  }
+
+  .board-bio-modal.is-open .board-bio-modal__panel {
+    transform: translateY(0) scale(1);
+  }
+
+  .board-bio-modal__close {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: #6b7280;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .board-bio-modal__close:hover {
+    border-color: #d1d5db;
+    color: #374151;
+    background: #f9fafb;
+  }
+
+  .board-bio-modal__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  @media (min-width: 768px) {
+    .board-bio-modal__layout {
+      grid-template-columns: minmax(13rem, 17.5rem) minmax(0, 1fr);
+      overflow: hidden;
+    }
+  }
+
+  .board-bio-modal__profile {
+    position: relative;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: linear-gradient(180deg, #fff7ed 0%, #ffffff 72%);
+    overflow: hidden;
+  }
+
+  .board-bio-modal__profile::before {
+    content: "";
+    position: absolute;
+    top: 1.25rem;
+    left: -2.5rem;
+    width: 7rem;
+    height: 7rem;
+    border-radius: 999px;
+    background: rgb(249 115 22 / 0.12);
+    pointer-events: none;
+  }
+
+  .board-bio-modal__profile::after {
+    content: "";
+    position: absolute;
+    top: 0.75rem;
+    left: 1rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    background-image: radial-gradient(circle, rgb(249 115 22 / 0.22) 1.5px, transparent 1.6px);
+    background-size: 8px 8px;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .board-bio-modal__photo-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+    box-shadow: 0 10px 28px -14px rgb(15 23 42 / 0.28);
+  }
+
+  @media (min-width: 768px) {
+    .board-bio-modal__photo-wrap {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  .board-bio-modal__photo {
+    display: block;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .board-bio-modal__photo {
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+  }
+
+  .board-bio-modal__photo--nitin {
+    object-position: center top;
+  }
+
+  .board-bio-modal__photo--sung {
+    object-position: center top;
+  }
+
+  .board-bio-modal__photo-wrap--paul {
+    background: #050505;
+  }
+
+  .board-bio-modal__name {
+    position: relative;
+    z-index: 1;
+    margin: 1.125rem 0 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #111827;
+  }
+
+  .board-bio-modal__role {
+    position: relative;
+    z-index: 1;
+    margin: 0.5rem 0 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--hero-accent);
+  }
+
+  .board-bio-modal__content {
+    position: relative;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    overflow: auto;
+    min-height: 0;
+  }
+
+  .board-bio-modal__content::after {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    right: 0.5rem;
+    width: 7rem;
+    height: 3rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' fill='none'%3E%3Cpath d='M0 28C20 18 35 32 55 22C75 12 95 30 120 18' stroke='%23fdba74' stroke-width='2' stroke-linecap='round' opacity='0.55'/%3E%3C/svg%3E") no-repeat center / contain;
+    opacity: 0.65;
+    pointer-events: none;
+  }
+
+  .board-bio-modal__label {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--hero-accent);
+  }
+
+  .board-bio-modal__label-line {
+    width: 2.75rem;
+    height: 3px;
+    margin: 0.75rem 0 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--hero-accent);
+  }
+
+  .board-bio-modal__body {
+    position: relative;
+    z-index: 1;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: #4b5563;
+    text-align: left;
+  }
+
+  .board-bio-modal__body p {
+    margin: 0 0 1rem;
+    text-align: left;
+  }
+
+  .board-bio-modal__body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .board-bio-modal__body h4 {
+    margin: 1.25rem 0 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #374151;
+    text-align: left;
+  }
+
+  .board-bio-modal__body h4:first-child {
+    margin-top: 0;
+  }
+
+  .board-bio-modal__body ul {
+    margin: 0 0 1rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+    list-style-position: outside;
+  }
+
+  .board-bio-modal__body li {
+    margin: 0 0 0.5rem;
+    padding-left: 0.125rem;
+    text-align: left;
+  }
+
+  .board-bio-modal__body li:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Phone: full-width portrait — show complete face, no crop */
+  @media (max-width: 767px) {
+    .board-bio-modal__profile {
+      padding: 0 0 1rem;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .board-bio-modal__profile::before,
+    .board-bio-modal__profile::after {
+      display: none;
+    }
+
+    .board-bio-modal__photo-wrap {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      aspect-ratio: auto;
+      min-height: 0;
+      max-height: none;
+      border-radius: 1.25rem 1.25rem 0 0;
+      box-shadow: none;
+      background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+    }
+
+    .board-bio-modal__photo-wrap--paul {
+      display: block;
+      aspect-ratio: unset;
+      height: auto;
+      max-height: none;
+      overflow: hidden;
+      background: #050505;
+      line-height: 0;
+    }
+
+    .board-bio-modal__photo {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      object-fit: contain;
+      object-position: center top;
+      transform: none;
+    }
+
+    /* Paul only: full natural photo, zero crop on mobile */
+    .board-bio-modal__photo-wrap--paul .board-bio-modal__photo--paul,
+    #board-bio-modal-photo.board-bio-modal__photo--paul {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      max-height: none;
+      aspect-ratio: auto;
+      object-fit: initial;
+      object-position: center center;
+      transform: none;
+    }
+
+    /* Pratik only: bias framing toward lower body (hands, railing) */
+    .board-bio-modal__photo-wrap--pratik {
+      aspect-ratio: 4 / 5;
+      max-height: min(58dvh, 26rem);
+      overflow: hidden;
+    }
+
+    .board-bio-modal__photo--pratik {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      object-fit: cover;
+      object-position: center 64%;
+    }
+
+    .board-bio-modal__name,
+    .board-bio-modal__role {
+      padding-inline: 1.25rem;
+      text-align: center;
+    }
+
+    .board-bio-modal__name {
+      margin-top: 0.875rem;
+    }
+  }
+
+  body.board-bio-modal-open {
+    overflow: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    #about-governance .about-board__bio-btn {
+      margin-top: 0.875rem;
+      padding: 0.625rem 1.125rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (max-width: 639px) {
+    #about-governance .about-board__grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 20rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+#about-how-we-govern {
+    min-height: auto;
     display: flex;
     align-items: center;
   }
 
   #about-how-we-govern > .container {
     width: 100%;
-    padding-top: clamp(3rem, 6vh, 5rem);
-    padding-bottom: clamp(3rem, 6vh, 5rem);
+    padding-top: clamp(2.5rem, 4vw, 4rem);
+    padding-bottom: clamp(2.5rem, 4vw, 4rem);
   }
 
   #about-how-we-govern .about-section-header {
@@ -1870,7 +2440,7 @@
   #about-how-we-govern .about-how-we-govern__item {
     display: flex;
     flex-direction: column;
-    min-height: clamp(220px, 28vh, 320px);
+    min-height: 0;
     padding: clamp(1.75rem, 3vw, 2.75rem);
     border: 1px solid #e5e7eb;
     border-radius: 1.25rem;
@@ -1918,31 +2488,54 @@
     flex: 1;
   }
 
+  
   #about-our-ecosystem {
-    min-height: 100vh;
-    min-height: 100svh;
+    min-height: auto;
     display: flex;
     align-items: center;
+    scroll-margin-top: var(--nav-height, 64px);
   }
 
   #about-our-ecosystem > .container {
     width: 100%;
-    padding-top: clamp(3rem, 6vh, 5rem);
-    padding-bottom: clamp(3rem, 6vh, 5rem);
+    padding-top: clamp(2rem, 3vw, 3rem);
+    padding-bottom: clamp(2rem, 3vw, 3rem);
+  }
+
+  /* On phones/tablets the stacked logos are taller than the viewport,
+     so let the section flow naturally instead of vertically centering
+     (which tucked the heading up under the fixed navbar). */
+  @media (max-width: 1023px) {
+    #about-our-ecosystem {
+      min-height: 0;
+      display: block;
+    }
+
+    #about-our-ecosystem > .container {
+      padding-top: clamp(2.5rem, 8vw, 4rem);
+      padding-bottom: clamp(2.5rem, 8vw, 4rem);
+    }
   }
 
   #about-our-ecosystem .about-section-header {
-    margin-bottom: clamp(3rem, 8vh, 5.5rem);
+    margin-bottom: clamp(2rem, 5vh, 3.5rem);
     text-align: center;
-    max-width: 48rem;
+    max-width: 62rem;
     margin-left: auto;
     margin-right: auto;
   }
 
+  /* Constrain the heading in this section so it fills the width in a
+     couple of balanced lines instead of a tall 5-line stack. */
+  #about-our-ecosystem .about-section-header .section-2-title {
+    font-size: clamp(1.65rem, 1rem + 2.7vw, 3rem);
+    line-height: 1.14;
+  }
+
   #about-our-ecosystem .about-our-ecosystem__logos {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: clamp(2.75rem, 6vh, 4rem);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(1.5rem, 3.5vh, 2.5rem);
     column-gap: clamp(1.5rem, 4vw, 2.5rem);
     justify-items: center;
     align-items: center;
@@ -1955,48 +2548,310 @@
   @media (min-width: 640px) {
     #about-our-ecosystem .about-our-ecosystem__logos {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      row-gap: clamp(3.5rem, 8vh, 5.5rem);
+      row-gap: clamp(2rem, 4.5vh, 3.25rem);
       column-gap: clamp(2.5rem, 5vw, 4rem);
       max-width: 68rem;
     }
   }
 
+  
   #about-our-ecosystem .about-our-ecosystem__logos li {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: clamp(4.5rem, 10vh, 6.5rem);
+    min-height: clamp(3.5rem, 7vh, 5.5rem);
   }
 
+  /* MOBILE ONLY: equal visual gap between logos, regardless of each
+     logo's individual manual height. Every row becomes the same fixed
+     height (big enough for your tallest logo), and each image stays
+     centered inside at whatever size you set it. Tablet/desktop are
+     untouched. */
+  @media (max-width: 639px) {
+    #about-our-ecosystem .about-our-ecosystem__logos li {
+      height: 9rem;
+      min-height: 9rem;
+      overflow: visible;
+    }
+  }
+
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos li {
+      height: 9rem;
+      min-height: 9rem;
+      overflow: visible;
+    }
+  }
+  /* MOBILE ONLY: equal visual gap between logos, regardless of each
+     logo's individual manual height. Every row becomes the same fixed
+     height (big enough for your tallest logo), and each image stays
+     centered inside at whatever size you set it. Tablet/desktop are
+     untouched. */
+  @media (max-width: 639px) {
+    #about-our-ecosystem .about-our-ecosystem__logos li {
+      height: 9rem;
+      min-height: 9rem;
+      overflow: visible;
+    }
+  }
+
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos li {
+      height: 9rem;
+      min-height: 9rem;
+      overflow: visible;
+    }
+  }
+   #about-our-ecosystem .about-our-ecosystem__logos li:hover img {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  /* Base rule — applies to every logo image regardless of class.
+     Controls shape/quality only, NOT size. Size is controlled per-logo
+     in the individual blocks below via `height`. */
   #about-our-ecosystem .about-our-ecosystem__logos img {
     display: block;
     width: auto;
-    height: 3.25rem;
-    max-width: 11.5rem;
     object-fit: contain;
     opacity: 1;
     filter: none;
     transition: opacity 0.25s ease, transform 0.25s ease;
   }
 
+  /* ─────────────────────────────────────────────────────────────
+     INDIVIDUAL LOGO SIZE CONTROLS
+     Every logo has its own class + its own height block below, for
+     mobile / tablet (≥640px) / desktop (≥1024px). Change ONLY the
+     `height` (and optionally `max-width`) value inside the block of
+     the logo you want to resize. Nothing else will be affected.
+     ───────────────────────────────────────────────────────────── */
+
+  /* PDEU IIC */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--pdeuiic {
+    height: 5.5rem;
+    max-width: min(18rem, 100%);
+  }
   @media (min-width: 640px) {
-    #about-our-ecosystem .about-our-ecosystem__logos img {
-      height: 4rem;
-      max-width: 14rem;
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--pdeuiic {
+      height: 4.75rem;
+      max-width: min(15rem, 100%);
     }
   }
-
   @media (min-width: 1024px) {
-    #about-our-ecosystem .about-our-ecosystem__logos img {
-      height: 4.5rem;
-      max-width: 15.5rem;
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--pdeuiic {
+      height: 5.25rem;
+      max-width: min(17rem, 100%);
     }
   }
 
-  #about-our-ecosystem .about-our-ecosystem__logos li:hover img {
-    opacity: 1;
-    transform: scale(1.04);
+  /* NASSCOM */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--nasscom {
+    height: 5.5rem;
+    max-width: min(18rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--nasscom {
+      height: 4.75rem;
+      max-width: min(15rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--nasscom {
+      height: 5.25rem;
+      max-width: min(17rem, 100%);
+    }
+  }
+
+  /* iHub */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--ihub {
+    height: 5.5rem;
+    max-width: min(18rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--ihub {
+      height: 4.75rem;
+      max-width: min(15rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--ihub {
+      height: 4.27rem;
+      max-width: min(17rem, 100%);
+    }
+  }
+
+  /* GTU Ventures */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--gtu {
+    height: 5.5rem;
+    max-width: min(18rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--gtu {
+      height: 4.75rem;
+      max-width: min(15rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--gtu {
+      height: 5.00rem;
+      max-width: min(17rem, 100%);
+    }
+  }
+
+  /* NIDHI PRAYAS */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--nidhi {
+    height: 7.90rem;
+    max-width: min(18rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--nidhi {
+      height: 4.75rem;
+      max-width: min(15rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--nidhi {
+      height: 7.60rem;
+      max-width: min(17rem, 100%);
+    }
+  }
+
+  /* VCU da Vinci Center */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--vcu {
+    height: 15.75rem;
+    max-width: min(22rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--vcu {
+      height: 6rem;
+      max-width: min(18rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--vcu {
+      height: 13.75rem;
+      max-width: min(20rem, 100%);
+    }
+  }
+
+  /* Startup India */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--startupindia {
+    height: 19.5rem;
+    max-width: min(18rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--startupindia {
+      height: 4.75rem;
+      max-width: min(15rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--startupindia {
+      height: 20.25rem;
+      max-width: min(17rem, 100%);
+    }
+  }
+
+  /* MeitY */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--meity {
+    height: 12.8rem;
+    max-width: min(18rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--meity {
+      height: 1.75rem;
+      max-width: min(15rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--meity {
+      height: 10.60rem;
+      max-width: min(17rem, 100%);
+    }
+  }
+
+  /* GUSEC */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--gusec {
+    height: 12.5rem;
+    max-width: min(18rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--gusec {
+      height: 4.75rem;
+      max-width: min(15rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--gusec {
+      height: 18.25rem;
+      max-width: min(17rem, 100%);
+    }
+  }
+
+  /* CFE (RKU) — wide wordmark */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--wide {
+    height: 4.5rem;
+    max-width: min(18rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--wide {
+      height: 4.75rem;
+      max-width: min(15rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--wide {
+      height: 5.25rem;
+      max-width: min(17rem, 100%);
+    }
+  }
+
+  /* KSPCFE (RKU) */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--kspcfe {
+    height: 4.5rem;
+    max-width: min(22rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--kspcfe {
+      height: 5.5rem;
+      max-width: min(18rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--kspcfe {
+      height: 6.25rem;
+      max-width: min(20rem, 100%);
+    }
+  }
+
+  /* Make in India */
+  #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--makeinindia {
+    height: 13.5rem;
+    max-width: min(18rem, 100%);
+  }
+  @media (min-width: 640px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--makeinindia {
+      height: 4.75rem;
+      max-width: min(15rem, 100%);
+    }
+  }
+  @media (min-width: 1024px) {
+    #about-our-ecosystem .about-our-ecosystem__logos img.about-our-ecosystem__logo--makeinindia {
+      height: 13.80rem;
+      max-width: min(17rem, 100%);
+    }
+  }
+
+  /* On phones the two wide wordmark logos (CFE / KSPCFE) get their own
+     full-width row so they stay large and legible instead of being
+     squeezed into a narrow half-width column. */
+  @media (max-width: 639px) {
+    #about-our-ecosystem .about-our-ecosystem__logos li:has(> .about-our-ecosystem__logo--wide),
+    #about-our-ecosystem .about-our-ecosystem__logos li:has(> .about-our-ecosystem__logo--kspcfe) {
+      grid-column: 1 / -1;
+    }
   }
 
   #about-cta {
@@ -2074,6 +2929,335 @@
     filter: brightness(1.05);
     transform: translateY(-1px);
   }
+
+  @media (min-width: 1536px) {
+    #about-company .about-company__inner,
+    #about-how-we-govern > .container,
+    #about-our-ecosystem > .container,
+    #about-ecosystem .container,
+    #about-why-now .container,
+    #about-journey .container,
+    #about-leadership .container,
+    #about-governance .container {
+      padding-top: 2.5rem;
+      padding-bottom: 2.5rem;
+    }
+
+    #about-section-3 .about-vm {
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+  }
+
+  /* ── About page: viewport-fit — scroll clearance, fill screen when content fits, compact when it does not ── */
+  #about-company,
+  #about-section-3,
+  #about-ecosystem,
+  #about-why-now,
+  #about-journey,
+  #about-leadership,
+  #about-governance,
+  #about-how-we-govern,
+  #about-our-ecosystem,
+  #about-cta {
+    scroll-margin-top: calc(var(--nav-height, 60px) + 12px);
+    overflow: visible;
+  }
+
+  #about-ecosystem > .container,
+  #about-why-now > .container,
+  #about-journey > .container,
+  #about-leadership > .container,
+  #about-governance > .container,
+  #about-cta > .container {
+    padding-top: clamp(2rem, 3.5vh, 3rem);
+    padding-bottom: clamp(2rem, 3.5vh, 3rem);
+  }
+
+  @media (min-width: 1024px) and (min-height: 720px) {
+    #about-how-we-govern {
+      min-height: 100svh;
+      padding-top: calc(var(--nav-height, 60px) + 12px);
+      display: flex;
+      align-items: center;
+    }
+
+    #about-how-we-govern > .container {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 1024px) and (min-height: 880px) {
+    #about-company {
+      min-height: 100svh;
+      padding-top: calc(var(--nav-height, 60px) + 12px);
+      display: flex;
+      align-items: center;
+    }
+
+    #about-company .about-company__inner {
+      padding-top: clamp(1.25rem, 2vh, 2rem);
+      padding-bottom: clamp(1.25rem, 2vh, 2rem);
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 920px) {
+    #about-company .about-company__inner {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    #about-company .about-company__header .section-2-title,
+    #about-ecosystem .about-ecosystem__header-row .section-2-title,
+    #about-journey .about-section-header .section-2-title,
+    #about-leadership .about-leadership__header-row .section-2-title,
+    #about-governance .about-section-header .section-2-title,
+    #about-how-we-govern .about-section-header .section-2-title,
+    #about-why-now .about-section-header .section-2-title {
+      font-size: clamp(1.65rem, 2.6vw, 2.65rem);
+      line-height: 1.14;
+    }
+
+    #about-how-we-govern > .container {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    #about-how-we-govern .about-section-header {
+      margin-bottom: 1.35rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__grid {
+      gap: 1rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__item {
+      padding: 1.25rem 1.5rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__item-icon {
+      width: 3rem;
+      height: 3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__item-text {
+      margin-top: 0.5rem;
+      font-size: 0.9375rem;
+      line-height: 1.55;
+    }
+
+    #about-company .about-company__grid {
+      row-gap: 1.25rem;
+    }
+
+    #about-company .about-company__diagram-frame {
+      min-height: clamp(13rem, 22vh, 18rem);
+      padding: 1rem 1.1rem 0.95rem;
+    }
+
+    #about-company .about-company__diagram-points {
+      margin-top: 0.75rem;
+      gap: 0.45rem;
+    }
+
+    #about-company .about-company__diagram-points li {
+      font-size: 0.8125rem;
+      line-height: 1.48;
+    }
+
+    #about-company .about-body-text {
+      font-size: 0.9375rem;
+      line-height: 1.62;
+    }
+
+    #about-ecosystem > .container,
+    #about-why-now > .container,
+    #about-journey > .container,
+    #about-leadership > .container,
+    #about-governance > .container {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    #about-ecosystem .about-ecosystem__header,
+    #about-journey .about-section-header,
+    #about-leadership .about-leadership__header,
+    #about-governance .about-section-header,
+    #about-why-now .about-section-header {
+      margin-bottom: 1.35rem;
+    }
+
+    #about-ecosystem .about-ecosystem__icon {
+      width: 4.25rem;
+      height: 4.25rem;
+    }
+
+    #about-ecosystem .about-ecosystem__cards {
+      gap: 0.625rem;
+    }
+
+    #about-ecosystem .about-ecosystem__item {
+      padding: 0.875rem 1.125rem;
+      gap: 0.875rem 1rem;
+    }
+
+    #about-ecosystem .about-ecosystem__item-text {
+      font-size: 0.875rem;
+      line-height: 1.52;
+    }
+
+    #about-journey .about-journey__card {
+      padding: 1.25rem 1.125rem;
+      gap: 0.875rem;
+    }
+
+    #about-journey .about-journey__list {
+      gap: 0.625rem;
+    }
+
+    #about-journey .about-journey__list li {
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+
+    #about-leadership .about-leadership__media {
+      min-height: 15rem;
+    }
+
+    #about-leadership .about-leadership__body {
+      padding: 1.35rem 1.5rem;
+    }
+
+    #about-leadership .about-leadership__bio {
+      font-size: 0.9375rem;
+      line-height: 1.62;
+    }
+
+    #about-governance .about-board__grid {
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    #about-governance .about-board__photo-wrap {
+      aspect-ratio: 1 / 1.05;
+    }
+
+    #about-governance .about-board__photo-wrap--paul {
+      aspect-ratio: 1 / 1.05;
+    }
+
+    #about-governance .about-board__body {
+      padding: 0.75rem 0.625rem 1rem;
+    }
+
+    #about-governance .about-board__actions {
+      gap: 0.625rem;
+      margin-top: 0.625rem;
+    }
+
+    #about-why-now .about-why-now__grid {
+      gap: 1.75rem;
+    }
+
+    #about-why-now .about-why-now__card {
+      padding: 0.875rem 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 780px) {
+    #about-company .about-company__header .section-2-title,
+    #about-ecosystem .about-ecosystem__header-row .section-2-title,
+    #about-journey .about-section-header .section-2-title,
+    #about-leadership .about-leadership__header-row .section-2-title,
+    #about-governance .about-section-header .section-2-title {
+      font-size: clamp(1.45rem, 2.2vw, 2.15rem);
+    }
+
+    #about-company .about-company__diagram-frame {
+      min-height: clamp(11.5rem, 20vh, 15rem);
+    }
+
+    #about-ecosystem .about-ecosystem__icon {
+      width: 3.75rem;
+      height: 3.75rem;
+    }
+
+    #about-ecosystem .about-ecosystem__item {
+      padding: 0.75rem 1rem;
+    }
+
+    #about-section-3 .about-vm {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    #about-section-3 .about-vm__card {
+      padding: 1.1rem 1.25rem;
+    }
+
+    #about-how-we-govern .about-section-header .section-2-title {
+      font-size: clamp(1.45rem, 2.2vw, 2.15rem);
+    }
+
+    #about-how-we-govern > .container {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+    }
+
+    #about-how-we-govern .about-section-header {
+      margin-bottom: 1rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__grid {
+      gap: 0.875rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__item {
+      padding: 1rem 1.25rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__item-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__item-title {
+      font-size: 1.0625rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__item-text {
+      margin-top: 0.375rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 680px) {
+    #about-section-3,
+    #about-how-we-govern,
+    #about-cta,
+    #about-company {
+      min-height: 0;
+      padding-top: 0;
+      display: block;
+    }
+
+    #about-how-we-govern .about-section-header .section-2-title {
+      font-size: 1.5rem;
+      line-height: 1.12;
+    }
+
+    #about-how-we-govern .about-how-we-govern__item {
+      padding: 0.875rem 1.125rem;
+    }
+
+    #about-how-we-govern .about-how-we-govern__item-text {
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+  }
 </style>
 
 <!-- HERO — same structure & classes as home.html -->
@@ -2088,12 +3272,12 @@
         loop
         playsinline
         webkit-playsinline
-        preload="metadata"
+        preload="auto"
         disablepictureinpicture
         disableremoteplayback
         x-webkit-airplay="deny"
       >
-        <source src="/assets/videos/about-hero/atomo-about-hero.mp4?v=2" type="video/mp4">
+        <source src="/assets/videos/about-hero/finalone.mp4?v=6" type="video/mp4">
       </video>
     </div>
     <div class="hero-media__overlay hero-media__overlay--veil absolute inset-0"></div>
@@ -2113,17 +3297,17 @@
       </div>
 
       <p class="hero-subtitle">
-        Atomo Innovation is creating a new class of edge-AI computing systems that bring intelligence directly to machines, infrastructure, cameras, sensors, and devices&mdash;without depending on continuous cloud connectivity.
+        Atomo Innovation is creating a new class of edge-AI computing systems that bring intelligence directly to machines, infrastructure, cameras, sensors, and devices without depending on continuous cloud connectivity.
       </p>
 
       <p class="about-hero__tagline">Built in India. Engineered for the world.</p>
 
       <div class="hero-cta flex flex-wrap gap-4">
-        <a href="/platform"
+        <a href="/platform/atomic-center"
            class="inline-flex items-center px-8 py-4 bg-white text-gray-900 font-semibold rounded-2xl hover:bg-gray-100 transition-all duration-300 text-lg">
           Explore Our Technology
         </a>
-        <a href="/company/leadership"
+        <a href="#about-leadership"
            class="inline-flex items-center px-8 py-4 border border-white/70 text-white font-semibold rounded-2xl hover:bg-white/10 transition-all duration-300 text-lg">
           Meet Our Leadership
         </a>
@@ -2142,9 +3326,16 @@
       stack.classList.add('is-ready');
     }
 
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute("muted", "");
+    video.playsInline = true;
+    video.controls = false;
+
     function playWithRetry(attempt) {
       attempt = attempt || 0;
       video.muted = true;
+      video.playsInline = true;
       return video.play().catch(function () {
         if (attempt >= 4) return Promise.resolve();
         return new Promise(function (resolve) {
@@ -2155,7 +3346,12 @@
       });
     }
 
-    video.addEventListener('canplay', markReady, { once: true });
+    video.addEventListener('loadeddata', function () { playWithRetry(); });
+    video.addEventListener('canplay', function () {
+      markReady();
+      playWithRetry();
+    }, { once: true });
+    if (video.readyState >= 2) playWithRetry();
     playWithRetry().then(markReady).catch(function () {});
 
     document.addEventListener('visibilitychange', function () {
@@ -2190,7 +3386,7 @@
           <div class="about-company__diagram-frame">
             <div class="about-company__diagram-svg-wrap">
             <svg viewBox="-40 -40 1040 560" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="about-company-diagram-title">
-              <title id="about-company-diagram-title">Edge-AI computing architecture — data to intelligence, locally</title>
+              <title id="about-company-diagram-title">Edge-AI computing architecture, data to intelligence, locally</title>
               <defs>
                 <linearGradient id="g-ink" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stop-color="#2563eb" stop-opacity="0.95"/>
@@ -2258,6 +3454,20 @@
               <text x="794" y="320" fill="#374151" font-size="19" font-weight="700" text-anchor="middle">Action</text>
               <text x="794" y="432" fill="#374151" font-size="19" font-weight="700" text-anchor="middle">Insight</text>
 
+              <!-- connectors (drawn before APU box so lines don't bleed inside) -->
+              <g fill="none" stroke="url(#g-connector)" stroke-width="3.25" stroke-linecap="butt" stroke-linejoin="round" filter="url(#f-glow)">
+                <!-- left → APU (stop before box edge at x=322) -->
+                <path d="M276 200 H306 C312 200 310 304 318 304"/>
+                <path d="M276 312 H318"/>
+                <path d="M276 424 H306 C312 424 310 334 318 334"/>
+                <path d="M318 304 V334"/>
+
+                <!-- APU → right -->
+                <path d="M638 304 H650 C666 304 670 200 684 200"/>
+                <path d="M638 312 H684"/>
+                <path d="M638 320 H650 C666 320 670 424 684 424"/>
+              </g>
+
               <!-- center modules -->
               <g filter="url(#f-soft)">
                 <rect x="322" y="232" width="316" height="140" rx="26" fill="url(#g-apu)" stroke="#f97316" stroke-width="3.2"/>
@@ -2267,19 +3477,6 @@
               <text x="480" y="296" fill="#3c3c3c" font-size="30" font-weight="800" text-anchor="middle">APU</text>
               <text x="480" y="330" fill="#6b7280" font-size="16" font-weight="800" text-anchor="middle" letter-spacing="1.45">COMPUTE</text>
               <text x="480" y="444" fill="#374151" font-size="19" font-weight="800" text-anchor="middle">AtomicOS</text>
-
-              <!-- connectors -->
-              <g fill="none" stroke="url(#g-connector)" stroke-width="3.25" stroke-linecap="round" filter="url(#f-glow)">
-                <!-- left → APU -->
-                <path d="M276 200 H312 C332 200 328 304 322 304"/>
-                <path d="M276 312 H322"/>
-                <path d="M276 424 H312 C332 424 328 334 322 334"/>
-
-                <!-- APU → right -->
-                <path d="M638 304 H650 C666 304 670 200 684 200"/>
-                <path d="M638 312 H684"/>
-                <path d="M638 320 H650 C666 320 670 424 684 424"/>
-              </g>
 
             </svg>
             </div>
@@ -2291,17 +3488,17 @@
             </ul>
           </div>
           <figcaption class="about-company__diagram-caption">
-            Edge-AI computing architecture &mdash; data to intelligence, locally.
+            Edge-AI computing architecture, data to intelligence, locally.
           </figcaption>
         </figure>
       </div>
 
       <div class="about-company__copy">
         <p class="about-body-text">
-          Atomo Innovation Pvt. Ltd. is an Indian deep-tech company developing integrated edge-AI computing platforms for industries, infrastructure, enterprises, and intelligent environments.
+          Atomo Innovation Pvt. Ltd. is an Indian deep tech company developing integrated edge AI computing platforms for industries, infrastructure, enterprises, and intelligent environments.
         </p>
         <p class="about-body-text">
-          Our platform combines purpose-built computing hardware, AtomicOS, local AI inference, multi-protocol connectivity, and application software into one unified ecosystem.
+          Our platform combines purpose built computing hardware, AtomicOS, local AI inference, multi-protocol connectivity, and application software into one unified ecosystem.
         </p>
         <p class="about-body-text">
           By processing intelligence close to where data is created, Atomo helps organisations respond faster, protect sensitive information, reduce cloud dependence, and deploy AI in environments where reliability matters.
@@ -2321,11 +3518,11 @@
       <div class="about-vm__grid">
         <article class="about-vm__card about-vm__card--vision" aria-labelledby="about-vision-heading">
           <div class="about-vm__badge" aria-hidden="true">
-            <img src="/assets/about_page/vision-icon.svg" alt="" width="56" height="56" decoding="async">
+            <img src="/assets/about_page/vision-icon.svg" alt="" width="56" height="56" decoding="sync">
           </div>
           <p class="about-vm__eyebrow">Our Vision</p>
           <h2 id="about-vision-heading" class="about-vm__title">
-            To build one of the world&rsquo;s most important computing ecosystems for Physical AI&mdash;originating in India and serving the world.
+            To build one of the world&rsquo;s most important computing ecosystems for Physical AI originating in India and serving the world.
           </h2>
           <div class="about-vm__rule" aria-hidden="true"></div>
           <p class="about-vm__body">
@@ -2349,7 +3546,7 @@
 
         <article class="about-vm__card about-vm__card--mission" aria-labelledby="about-mission-heading">
           <div class="about-vm__badge" aria-hidden="true">
-            <img src="/assets/about_page/mission-icon.svg" alt="" width="56" height="56" decoding="async">
+            <img src="/assets/about_page/mission-icon.svg" alt="" width="56" height="56" decoding="sync">
           </div>
           <p class="about-vm__eyebrow">Our Mission</p>
           <h2 id="about-mission-heading" class="about-vm__title">
@@ -2357,7 +3554,7 @@
           </h2>
           <div class="about-vm__rule" aria-hidden="true"></div>
           <p class="about-vm__body">
-            We integrate edge-AI hardware, operating systems, connectivity, developer tools, and real-world applications into a unified platform that enables organisations to deploy intelligence securely, efficiently, and at scale.
+            We integrate edge AI hardware, operating systems, connectivity, developer tools, and real world applications into a unified platform that enables organisations to deploy intelligence securely, efficiently, and at scale.
           </p>
         </article>
       </div>
@@ -2374,7 +3571,7 @@
           Hardware. Software. Intelligence. One integrated platform.
         </h2>
         <p class="about-ecosystem__intro">
-          From industrial-grade silicon to developer tools and cloud orchestration &mdash; the Atomo ecosystem connects every layer of edge intelligence into one unified platform built for the physical world.
+          From industrial grade silicon to developer tools and cloud orchestration the Atomo ecosystem connects every layer of edge intelligence into one unified platform built for the physical world.
         </p>
       </div>
     </header>
@@ -2388,7 +3585,7 @@
           <span class="about-ecosystem__item-label">Compute</span>
           <span class="about-ecosystem__item-title">Atomo Processing Units</span>
         </span>
-        <p class="about-ecosystem__item-text">Purpose-built processing units engineered for industrial, infrastructure, and distributed environments where AI must operate close to sensors, cameras, and machines.</p>
+        <p class="about-ecosystem__item-text">Purpose built processing units engineered for industrial, infrastructure, and distributed environments where AI must operate close to sensors, cameras, and machines.</p>
       </article>
 
       <article class="about-ecosystem__item" id="about-ecosystem-tab-1">
@@ -2446,7 +3643,7 @@
           <div class="about-why-now__card-body">
             <h3 class="about-why-now__card-title">Latency</h3>
             <p class="about-why-now__card-text">
-              Real-world systems often need decisions in milliseconds, not after a cloud round trip.
+              Real world systems often need decisions in milliseconds, not after a cloud round trip.
             </p>
           </div>
         </li>
@@ -2583,16 +3780,16 @@
           <p class="about-leadership__role">Founder &amp; Chief Executive Officer</p>
           <hr class="about-leadership__divider" aria-hidden="true">
           <p class="about-leadership__bio">
-            Pratik Parmar is a deep-tech entrepreneur focused on edge computing, AI hardware, and intelligent infrastructure. He leads Atomo&rsquo;s vision to build a globally relevant Physical AI computing ecosystem from India. His efforts have positioned India as a serious contributor to next-generation intelligence platforms&mdash;built for the real world.
+            Pratik Parmar is a deep-tech entrepreneur focused on edge computing, AI hardware, and intelligent infrastructure. He leads Atomo&rsquo;s vision to build a globally relevant Physical AI computing ecosystem from India. His efforts have positioned India as a serious contributor to next-generation intelligence platforms, built for the real world.
           </p>
           <div class="about-leadership__actions">
-            <a href="/company/founder-vision" class="about-leadership__bio-btn">
+            <button type="button" class="about-leadership__bio-btn" data-board-bio="pratik">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M20 21a8 8 0 0 0-16 0" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
               Read biography
-            </a>
+            </button>
             <a
               href="https://www.linkedin.com/in/pratik-parmar-smart/"
               class="about-leadership__linkedin"
@@ -2623,21 +3820,186 @@
       </p>
     </header>
 
-    <div class="about-governance__panel">
-      <p class="about-governance__status">Board and advisory profiles will be published following formal approval.</p>
-      <ul class="about-governance__tags">
-        <li class="about-governance__tag">Semiconductor and AI Hardware</li>
-        <li class="about-governance__tag">Global Strategy</li>
-        <li class="about-governance__tag">Commercial Growth</li>
-        <li class="about-governance__tag">Investment and Fundraising</li>
-        <li class="about-governance__tag">International Expansion</li>
-        <li class="about-governance__tag">Technology and Product</li>
-        <li class="about-governance__tag">Industrial Deployment</li>
-        <li class="about-governance__tag">Corporate Governance</li>
-      </ul>
-    </div>
+    <ul class="about-board__grid" aria-label="Board and advisory profiles">
+      <li class="about-board__card">
+        <article class="about-board__card-inner">
+          <div class="about-board__photo-wrap">
+            <img
+              src="/assets/about_page/board/savitha-nayak.jpeg?v=2"
+              alt="Portrait of Savitha Nayak"
+              class="about-board__photo"
+              width="480"
+              height="600"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+          <div class="about-board__body">
+            <div class="about-board__copy">
+              <h3 class="about-board__name">
+                <span class="about-board__flag" aria-hidden="true"><img src="/assets/about_page/flags/sg.svg" alt="" width="28" height="20" loading="lazy" decoding="async"></span>
+                Savitha Nayak
+              </h3>
+              <p class="about-board__role">Board Chair</p>
+            </div>
+            <div class="about-board__actions">
+              <button type="button" class="about-board__bio-btn" data-board-bio="savitha">Full Bio</button>
+              <a href="https://www.linkedin.com/in/savitha-nayak-1012611a/" class="about-board__linkedin" target="_blank" rel="noopener noreferrer" aria-label="Savitha Nayak on LinkedIn">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </li>
+      <li class="about-board__card">
+        <article class="about-board__card-inner">
+          <div class="about-board__photo-wrap">
+            <img
+              src="/assets/about_page/board/nitin-palande.jpeg"
+              alt="Portrait of Nitin Palande"
+              class="about-board__photo about-board__photo--nitin"
+              width="480"
+              height="600"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+          <div class="about-board__body">
+            <div class="about-board__copy">
+              <h3 class="about-board__name">
+                <span class="about-board__flag" aria-hidden="true"><img src="/assets/about_page/flags/sg.svg" alt="" width="28" height="20" loading="lazy" decoding="async"></span>
+                Nitin Palande
+              </h3>
+              <p class="about-board__role">Board Advisor</p>
+            </div>
+            <div class="about-board__actions">
+              <button type="button" class="about-board__bio-btn" data-board-bio="nitin">Full Bio</button>
+              <a href="https://www.linkedin.com/in/nitin-palande/" class="about-board__linkedin" target="_blank" rel="noopener noreferrer" aria-label="Nitin Palande on LinkedIn">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </li>
+      <li class="about-board__card about-board__card--paul">
+        <article class="about-board__card-inner">
+          <div class="about-board__photo-wrap about-board__photo-wrap--paul">
+            <img
+              src="/assets/about_page/board/paul-meyers.jpeg?v=5"
+              alt="Portrait of Paul Meyers"
+              class="about-board__photo about-board__photo--paul"
+              width="900"
+              height="1008"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+          <div class="about-board__body">
+            <div class="about-board__copy">
+              <h3 class="about-board__name">
+                <span class="about-board__flag" aria-hidden="true"><img src="/assets/about_page/flags/th.svg" alt="" width="28" height="20" loading="lazy" decoding="async"></span>
+                Paul Meyers
+              </h3>
+              <p class="about-board__role">Board Advisor</p>
+            </div>
+            <div class="about-board__actions">
+              <button type="button" class="about-board__bio-btn" data-board-bio="paul">Full Bio</button>
+              <a href="https://www.linkedin.com/in/paulmeyers/" class="about-board__linkedin" target="_blank" rel="noopener noreferrer" aria-label="Paul Meyers on LinkedIn">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </li>
+      <li class="about-board__card">
+        <article class="about-board__card-inner">
+          <div class="about-board__photo-wrap">
+            <img
+              src="/assets/about_page/board/kotaro-nakamura.jpeg"
+              alt="Portrait of Kotaro Nakamura"
+              class="about-board__photo"
+              width="480"
+              height="600"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+          <div class="about-board__body">
+            <div class="about-board__copy">
+              <h3 class="about-board__name">
+                <span class="about-board__flag" aria-hidden="true"><img src="/assets/about_page/flags/jp.svg" alt="" width="28" height="20" loading="lazy" decoding="async"></span>
+                Kotaro Nakamura
+              </h3>
+              <p class="about-board__role">Board Advisor</p>
+            </div>
+            <div class="about-board__actions">
+              <button type="button" class="about-board__bio-btn" data-board-bio="kotaro">Full Bio</button>
+              <a href="https://www.linkedin.com/in/kotaro-nakamura-017a86400/" class="about-board__linkedin" target="_blank" rel="noopener noreferrer" aria-label="Kotaro Nakamura on LinkedIn">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </li>
+      <li class="about-board__card">
+        <article class="about-board__card-inner">
+          <div class="about-board__photo-wrap">
+            <img
+              src="/assets/about_page/board/sung-jung.jpeg"
+              alt="Portrait of Sung Jung"
+              class="about-board__photo about-board__photo--sung"
+              width="480"
+              height="600"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+          <div class="about-board__body">
+            <div class="about-board__copy">
+              <h3 class="about-board__name">
+                <span class="about-board__flag" aria-hidden="true"><img src="/assets/about_page/flags/kr.svg" alt="" width="28" height="20" loading="lazy" decoding="async"></span>
+                Sung Jung
+              </h3>
+              <p class="about-board__role">Board Advisor</p>
+            </div>
+            <div class="about-board__actions">
+              <button type="button" class="about-board__bio-btn" data-board-bio="sung">Full Bio</button>
+              <a href="https://www.linkedin.com/in/sung-jung-b8264913/" class="about-board__linkedin" target="_blank" rel="noopener noreferrer" aria-label="Sung Jung on LinkedIn">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </li>
+    </ul>
   </div>
 </section>
+
+<div id="board-bio-modal" class="board-bio-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="board-bio-modal-name">
+  <div class="board-bio-modal__backdrop" data-board-bio-close></div>
+  <div class="board-bio-modal__panel">
+    <button type="button" class="board-bio-modal__close" data-board-bio-close aria-label="Close biography">&times;</button>
+    <div class="board-bio-modal__layout">
+      <aside class="board-bio-modal__profile">
+        <div id="board-bio-modal-photo-wrap" class="board-bio-modal__photo-wrap">
+          <img id="board-bio-modal-photo" class="board-bio-modal__photo" src="" alt="" width="480" height="600" decoding="async">
+        </div>
+        <h2 id="board-bio-modal-name" class="board-bio-modal__name"></h2>
+        <p id="board-bio-modal-role" class="board-bio-modal__role"></p>
+      </aside>
+      <div class="board-bio-modal__content">
+        <p class="board-bio-modal__label">FULL BIO</p>
+        <hr class="board-bio-modal__label-line" aria-hidden="true">
+        <div id="board-bio-modal-body" class="board-bio-modal__body"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <section class="bg-white border-t border-gray-100" id="about-how-we-govern" aria-labelledby="about-how-we-govern-heading">
   <div class="container mx-auto px-6 lg:px-12 max-w-7xl">
@@ -2656,7 +4018,6 @@
           alt=""
           width="72"
           height="72"
-          loading="lazy"
           decoding="async"
         >
         <h3 class="about-how-we-govern__item-title">Accountability</h3>
@@ -2671,7 +4032,6 @@
           alt=""
           width="72"
           height="72"
-          loading="lazy"
           decoding="async"
         >
         <h3 class="about-how-we-govern__item-title">Responsible Innovation</h3>
@@ -2686,12 +4046,11 @@
           alt=""
           width="72"
           height="72"
-          loading="lazy"
           decoding="async"
         >
         <h3 class="about-how-we-govern__item-title">Independence of Thought</h3>
         <p class="about-how-we-govern__item-text">
-          We value direct, evidence-based advice and constructive challenge from leaders with diverse experience.
+          We value direct, evidence based advice and constructive challenge from leaders with diverse experience.
         </p>
       </article>
       <article class="about-how-we-govern__item">
@@ -2701,7 +4060,6 @@
           alt=""
           width="72"
           height="72"
-          loading="lazy"
           decoding="async"
         >
         <h3 class="about-how-we-govern__item-title">Long-Term Value</h3>
@@ -2724,22 +4082,41 @@
 
     <ul class="about-our-ecosystem__logos">
       <li>
-        <img src="/assets/about_page/pdeuiic.png" alt="PDEU IIC Innovation and Incubation Centre" width="160" height="48" loading="lazy" decoding="async" />
+        <img src="/assets/about_page/pdeuiic.png" alt="PDEU IIC Innovation and Incubation Centre" class="about-our-ecosystem__logo--pdeuiic" width="160" height="48" loading="lazy" decoding="async" />
       </li>
       <li>
-        <img src="/assets/about_page/nasscomt.svg" alt="NASSCOM" width="160" height="48" loading="lazy" decoding="async" />
+        <img src="/assets/about_page/nasscomt.svg" alt="NASSCOM" class="about-our-ecosystem__logo--nasscom" width="160" height="48" loading="lazy" decoding="async" />
       </li>
       <li>
-        <img src="/assets/about_page/ihubs.svg" alt="iHub" width="160" height="48" loading="lazy" decoding="async" />
+        <img src="/assets/about_page/ihubs.svg" alt="iHub" class="about-our-ecosystem__logo--ihub" width="160" height="48" loading="lazy" decoding="async" />
       </li>
       <li>
-        <img src="/assets/about_page/gtu_ventures.svg" alt="GTU Ventures" width="160" height="48" loading="lazy" decoding="async" />
+        <img src="/assets/about_page/gtu_ventures.svg" alt="GTU Ventures" class="about-our-ecosystem__logo--gtu" width="160" height="48" loading="lazy" decoding="async" />
       </li>
       <li>
-        <img src="/assets/about_page/nidhiprayas.png" alt="NIDHI PRAYAS" width="160" height="48" loading="lazy" decoding="async" />
+        <img src="/assets/about_page/nidhiprayas.png" alt="NIDHI PRAYAS" class="about-our-ecosystem__logo--nidhi" width="160" height="48" loading="lazy" decoding="async" />
       </li>
       <li>
-        <img src="/assets/about_page/VCUf.svg" alt="VCU" width="160" height="48" loading="lazy" decoding="async" />
+        <img src="/assets/about_page/VCUf.svg" alt="VCU da Vinci Center" class="about-our-ecosystem__logo--vcu" width="160" height="48" loading="lazy" decoding="async" />
+      </li>
+
+      <li>
+        <img src="/assets/about_page/startupindia.png" alt="Startup India" class="about-our-ecosystem__logo--startupindia" width="160" height="48" loading="lazy" decoding="async" />
+      </li>
+      <li>
+        <img src="/assets/about_page/meity-startup-hub.png" alt="MeitY Startup Hub" class="about-our-ecosystem__logo--meity" width="160" height="48" loading="lazy" decoding="async" />
+      </li>
+      <li>
+        <img src="/assets/about_page/gusec.jpeg" alt="GUSEC, Gujarat University Startup and Entrepreneurship Council" class="about-our-ecosystem__logo--gusec" width="160" height="48" loading="lazy" decoding="async" />
+      </li>
+      <li>
+        <img src="/assets/about_page/cfe-rku.png" alt="CFE (RKU), Centre for Entrepreneurship" class="about-our-ecosystem__logo--wide" width="160" height="48" loading="lazy" decoding="async" />
+      </li>
+      <li>
+        <img src="/assets/about_page/kspcfe-rku.png?v=4" alt="KSPCFE (RKU), K S Patel Centre for Entrepreneurship" class="about-our-ecosystem__logo--kspcfe" width="160" height="48" loading="lazy" decoding="async" />
+      </li>
+      <li>
+        <img src="/assets/about_page/makeinindia.png" alt="Make in India" class="about-our-ecosystem__logo--makeinindia" width="160" height="48" loading="lazy" decoding="async" />
       </li>
     </ul>
   </div>
@@ -2752,7 +4129,7 @@
     <p class="about-body-text">Atomo is building that future.</p>
 
     <div class="about-cta__actions">
-      <a href="/contact?interest=partnership"
+      <a href="#about-our-ecosystem"
          class="about-cta__btn--outline inline-flex items-center px-8 py-4 font-semibold rounded-2xl text-lg">
         Partner With Atomo
       </a>
@@ -2763,3 +4140,227 @@
     </div>
   </div>
 </section>
+
+<script>
+  (function () {
+    var modal = document.getElementById("board-bio-modal");
+    if (!modal) return;
+
+    var photoEl = document.getElementById("board-bio-modal-photo");
+    var photoWrapEl = document.getElementById("board-bio-modal-photo-wrap");
+    var nameEl = document.getElementById("board-bio-modal-name");
+    var roleEl = document.getElementById("board-bio-modal-role");
+    var bodyEl = document.getElementById("board-bio-modal-body");
+    var closeBtn = modal.querySelector(".board-bio-modal__close");
+    var layoutEl = modal.querySelector(".board-bio-modal__layout");
+    var lastTrigger = null;
+
+    function isMobileBioViewport() {
+      return window.matchMedia("(max-width: 767px)").matches;
+    }
+
+    function resetPhotoInlineSizing() {
+      photoEl.style.width = "";
+      photoEl.style.height = "";
+      photoEl.style.objectFit = "";
+      photoEl.style.objectPosition = "";
+      photoWrapEl.style.display = "";
+      photoWrapEl.style.aspectRatio = "";
+      photoWrapEl.style.height = "";
+    }
+
+    function applyPaulMobilePhotoSizing() {
+      if (!isMobileBioViewport()) return;
+      photoEl.removeAttribute("width");
+      photoEl.removeAttribute("height");
+      photoWrapEl.style.display = "block";
+      photoWrapEl.style.aspectRatio = "unset";
+      photoWrapEl.style.height = "auto";
+      photoEl.style.width = "100%";
+      photoEl.style.height = "auto";
+      photoEl.style.objectFit = "initial";
+      photoEl.style.objectPosition = "center center";
+    }
+
+    var bios = {
+      pratik: {
+        name: "Pratik Parmar",
+        role: "Founder &amp; CEO, Atomo Innovation Private Limited",
+        photo: "/content/company/PratikParmar.png",
+        photoClass: "board-bio-modal__photo--pratik",
+        photoWrapClass: "board-bio-modal__photo-wrap--pratik",
+        html: [
+          "<p>Pratik Parmar is a deeptech entrepreneur, electronics engineer, and innovation leader focused on building India&rsquo;s next generation of computing and artificial intelligence infrastructure.</p>",
+          "<p>He is the Founder and CEO of Atomo Innovation Private Limited, a Physical AI and edge computing company developing intelligent, secure, and energy-efficient computing systems for industries, smart infrastructure, healthcare, defence, and other real-world environments.</p>",
+          "<p>At Atomo, Pratik is leading the development of an integrated Edge AI ecosystem comprising the Atomo Processing Unit, AtomicOS, AI deployment tools, device management platforms, and industry-specific solutions. The company&rsquo;s technology enables AI models to process data directly on local devices, reducing cloud dependency, improving privacy, lowering latency, and enabling real-time decision-making even in limited-connectivity environments.</p>",
+          "<p>Under his leadership, Atomo has demonstrated its technology across demanding industrial and public infrastructure environments. Its systems have processed data from thousands of industrial sensors, operated multiple AI models simultaneously, and supported large-scale computer vision applications across extensive camera networks.</p>",
+          "<p>Pratik&rsquo;s long-term vision is to build one of the world&rsquo;s most influential computing companies from India&mdash;combining semiconductor design, edge computing, artificial intelligence, software, and intelligent hardware into a unified ecosystem.</p>",
+          "<p>An Electronics and Communication engineer by training, Pratik has spent more than a decade building technology ventures, innovation communities, and engineering-driven businesses. Before founding Atomo, he held leadership roles across multiple technology ventures, including Upeya Electronics LLP, Smart Logic, Crear Electronics Private Limited, and Maker Fest India.</p>",
+          "<p>His entrepreneurial journey has been shaped by hands-on experience in electronics, embedded systems, artificial intelligence, product development, manufacturing, business strategy, and global market development. This multidisciplinary background allows him to connect deep engineering with commercially viable products and large-scale societal applications.</p>",
+          "<p>Pratik was selected for the Rajeev Circle Fellowship in Silicon Valley, where he gained exposure to global innovation ecosystems, entrepreneurship, and technology-led business building. He has also participated in international entrepreneurship and innovation programs, including the Shelfie Program at the VCU da Vinci Center.</p>",
+          "<p>Under his leadership, Atomo has received recognition across India and global markets. The company was selected among the Top 10 AI startups at GITEX Global&rsquo;s Supernova Challenge in Dubai, ranked among the Top 3 startups at the GESIA Pitchathon, and was selected by Startup India to represent India at COMEUP in South Korea. Atomo has also been selected to participate in TechBeat Shizuoka in Japan.</p>",
+          "<p>Pratik has represented Atomo at leading technology and innovation platforms across India, the Middle East, Asia, Africa, and the United States. His work and entrepreneurial journey have been featured by national and international media platforms, including The Economic Times, Emirates Today, Divya Bhaskar, Seneweb Africa, and global technology publications.</p>",
+          "<p>He actively engages with startups, academic institutions, industry leaders, policymakers, investors, and engineering communities to advance the adoption of Edge AI, semiconductor innovation, and intelligent infrastructure.</p>",
+          "<p>Beyond building products, Pratik is passionate about creating an ecosystem where Indian engineers, researchers, startups, and enterprises can develop and deploy world-class AI technologies. He believes the future of artificial intelligence will not exist only in cloud data centres&mdash;it will operate inside factories, cities, hospitals, vehicles, machines, and intelligent devices at the edge.</p>",
+          "<p>Through Atomo, Pratik is working toward a future where computing is faster, more private, more accessible, and deeply integrated into the physical world.</p>",
+          "<p>His leadership philosophy is simple: build meaningful technology, solve difficult real-world problems, and create globally competitive innovation from India.</p>"
+        ].join("")
+      },
+      savitha: {
+        name: "Savitha Nayak",
+        role: "Board Member (Board Chair)",
+        photo: "/assets/about_page/board/savitha-nayak.jpeg?v=2",
+        photoClass: "",
+        html: [
+          "<p>Savitha Nayak is Chair of the Board of Atomo and a seasoned board and enterprise leader with nearly three decades of global experience scaling organisations across growth, transformation, and complexity.</p>",
+          "<p>She brings strong governance insight, strategic discipline, and deep expertise in organisational strategy, operating model transformation, people architecture, and leadership effectiveness.</p>",
+          "<p>With an engineering background and senior leadership experience at global companies including SUSE, Elastic, and Red Hat, Savitha also serves on the boards of AI-based companies and brings a disciplined, enterprise-grade approach to responsible AI adoption.</p>",
+          "<p>As Chair, she focuses on strategic clarity, execution rigor, and building the leadership and operating foundations required for scalable, sustainable value creation and long-term performance.</p>"
+        ].join("")
+      },
+      nitin: {
+        name: "Nitin Palande",
+        role: "Board Advisor",
+        photo: "/assets/about_page/board/nitin-palande.jpeg",
+        photoClass: "board-bio-modal__photo--nitin",
+        html: [
+          "<p>Nitin Palande is a member of the Advisory Board of Atomo. He is recognised as a commercially grounded, independently minded director with nineteen years of experience across digital payments, payment security, capital markets, and enterprise technology in APAC, MEA, and ANZ. He brings deep fluency in technology-driven business models, governance of regulated ecosystems, and capital deployment in high-growth markets, supported by operating experience that enables him to challenge management constructively rather than simply endorse decisions.</p>",
+          "<p>He is equipped to interrogate risk assumptions, stress-test strategy, and hold management accountable on AI, regulatory, ESG, and commercial governance. His governance credentials include the SMU-SID Directorship Programme, the SMU-SID AI Governance course (2026), Yale School of Management, and Oxford Sa&iuml;d Business School.</p>",
+          "<p>Beyond Atomo, he serves on additional Advisory Boards and is an Independent Director for a Singapore-incorporated company. He is also a Limited Partner and Mentor at Startupbootcamp&rsquo;s Singapore Sustainability Fund and the Founding Partner of The Boardroom Edge, a governance platform providing experience-based guidance for independent and non-executive directors on AI oversight, cyber-risk, ESG strategy, and board conduct.</p>"
+        ].join("")
+      },
+      paul: {
+        name: "Paul Meyers",
+        role: "Board Advisor",
+        photo: "/assets/about_page/board/paul-meyers.jpeg",
+        photoClass: "board-bio-modal__photo--paul",
+        photoWrapClass: "board-bio-modal__photo-wrap--paul",
+        html: [
+          "<p>Here's what I've noticed after 30 years of building, scaling and advising companies across Asia: most boardrooms and executive in the region are playing it dangerously safe.</p>",
+          "<p>Too conservative for the pace of change around them. Too comfortable protecting the status quo in strategy, in leadership, in who gets a seat at the table. And so exclusive in their thinking that they're quietly starving their own companies of the new ideas, perspectives, and decisions they actually need.</p>",
+          "<p>That's not a governance problem. It's a courage problem. And it's one I've spent my career on the other side of.</p>",
+          "<p>As an American who has spent three decades operating in Asia across startups, accelerators, venturebacked companies, and corporate innovation I bring something most boardrooms here don't have: a genuine outsider's perspective combined with deep regional operational experience. I know how growth actually happens in Southeast Asia.</p>",
+          "<p>I know where it breaks down. And I know what founders and executive teams need from a board versus what they usually get.</p>",
+          "<p>That intersection between the boardroom and the trenches is where I add the most value.</p>",
+          "<p>I currently serve on the Advisory Board of Aloi Global, a Nepalbased fintech focused on climate finance and financial inclusion; 3 Degrees, platform designed to make charitable donations easier for millenials and GenZ in SEAsia and as a Global Fellow at the Gyeonggi Center for Creative Economy &amp; Innovation (GCCEI) in South Korea.</p>",
+          "<p>Through Asia Founder Coaching, I've worked with founders, executives and accelerators across the region including designing and running programs with Plug and Play, TechStars, Seedstars, 500 Startups, SheLovesTech and more.</p>",
+          "<p>I'm actively pursuing board and advisory roles with companies navigating growth, market expansion, or digital transformation particularly those entering or scaling across ASEAN and those that understand a different voice in the room isn't a risk. It's an advantage.</p>",
+          "<p>As a keynote speaker, I address three areas where I believe the conversation isn't honest enough:</p>",
+          "<ul>",
+          "<li>Entering and expanding into ASEAN what the data and most boardrooms get wrong</li>",
+          "<li>Founder and executive resilience the performance and mental wellness conversations no one is having</li>",
+          "<li>Market entry and expansion strategy a framework that travels beyond any single region</li>",
+          "</ul>",
+          "<p>If you're building a board or looking for a voice that's serious about thinking differently let's talk.</p>"
+        ].join("")
+      },
+      kotaro: {
+        name: "Kotaro Nakamura",
+        role: "Business Executive, Serial Entrepreneur, and Speaker",
+        photo: "/assets/about_page/board/kotaro-nakamura.jpeg",
+        photoClass: "",
+        html: [
+          "<ul>",
+          "<li>Successfully built a business from scratch to over 80 locations within four years before selling the company.</li>",
+          "<li>Currently conducts marketing courses in Japan and serves as a marketing executive and external director for multiple companies.</li>",
+          "<li>Specializes in marketing and leadership education, working extensively with numerous startups.</li>",
+          "<li>Frequently featured in the media and highly sought after by international companies.</li>",
+          "<li>Has helped client companies expand by a cumulative total of over 2,000 locations.</li>",
+          "</ul>"
+        ].join("")
+      },
+      sung: {
+        name: "Sung Jung",
+        role: "Board Advisor &middot; Cross-Border M&amp;A &amp; International Expansion",
+        photo: "/assets/about_page/board/sung-jung.jpeg",
+        photoClass: "board-bio-modal__photo--sung",
+        html: [
+          "<p>Sung Mun Jung is an advisor specializing in the international expansion and cross-border M&amp;A of Korean mid-market companies. Operating from a &ldquo;Korea-as-hub&rdquo; model, he has built an advisory network connecting the Middle East, India, and Southeast Asia.</p>",
+          "<h4>Current Roles</h4>",
+          "<ul>",
+          "<li>Founder &amp; CEO, KBoard Partners, a B2B advisory matchmaking platform connecting Korean companies with global advisors</li>",
+          "<li>Advisor, IV Holdings, a Korea-focused M&amp;A and holding company acquiring businesses worth preserving through the AI transition</li>",
+          "<li>Advisory Board, Inkriv (Luxembourg)</li>",
+          "<li>Advisory Board, Fazzy Industrys (Italy)</li>",
+          "<li>Advisory Board, Satesoft (Africa)</li>",
+          "<li>Advisory Board, Love, Trust and Wealth Network (England)</li>",
+          "<li>Advisory Board, Atomo Innovation (India)</li>",
+          "</ul>",
+          "<h4>Areas of Expertise</h4>",
+          "<ul>",
+          "<li>Cross-border M&amp;A structuring and deal sourcing</li>",
+          "<li>Market-entry strategy for Korean companies (Middle East, India, Indonesia)</li>",
+          "<li>Global advisor network matchmaking and governance advisory</li>",
+          "<li>Succession and acquisition strategy using no-cash acquisition frameworks</li>",
+          "</ul>",
+          "<h4>Background</h4>",
+          "<p>Originally from Geoje Island, Sung brings deep familiarity with Korea&rsquo;s shipbuilding and heavy-industry ecosystem, with particular strength in globalizing manufacturing-based mid-market firms. He is actively engaged in Korea-China business connections and Indonesia-Korea trade flows, and is completing coaching certification with the Napoleon Hill Institute (NHI) to deepen his leadership and organizational advisory capabilities.</p>",
+          "<h4>What He Brings to a Board</h4>",
+          "<p>A second set of eyes at the top. Drawing on experience across different markets and different crises, he helps Korean companies see both the opportunities and the pitfalls that are invisible from the inside, validating direction without taking over the wheel.</p>",
+          "<p>KBoard Partners &middot; Seoul, Korea</p>"
+        ].join("")
+      }
+    };
+
+    function openBio(id, trigger) {
+      var data = bios[id];
+      if (!data) return;
+
+      lastTrigger = trigger || null;
+      resetPhotoInlineSizing();
+      photoEl.src = data.photo;
+      photoEl.alt = "Portrait of " + data.name;
+      photoEl.className = "board-bio-modal__photo" + (data.photoClass ? " " + data.photoClass : "");
+      photoWrapEl.className = "board-bio-modal__photo-wrap" + (data.photoWrapClass ? " " + data.photoWrapClass : "");
+      if (id !== "paul") {
+        photoEl.setAttribute("width", "480");
+        photoEl.setAttribute("height", "600");
+      }
+      if (id === "paul") {
+        applyPaulMobilePhotoSizing();
+      }
+      nameEl.textContent = data.name;
+      roleEl.innerHTML = data.role;
+      bodyEl.innerHTML = data.html;
+
+      if (layoutEl) layoutEl.scrollTop = 0;
+
+      modal.hidden = false;
+      modal.setAttribute("aria-hidden", "false");
+      modal.classList.add("is-open");
+      document.body.classList.add("board-bio-modal-open");
+      closeBtn.focus();
+    }
+
+    function closeBio() {
+      resetPhotoInlineSizing();
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("board-bio-modal-open");
+
+      window.setTimeout(function () {
+        if (!modal.classList.contains("is-open")) {
+          modal.hidden = true;
+          photoEl.removeAttribute("src");
+          bodyEl.innerHTML = "";
+        }
+      }, 280);
+
+      if (lastTrigger) lastTrigger.focus();
+    }
+
+    document.querySelectorAll("[data-board-bio]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openBio(btn.getAttribute("data-board-bio"), btn);
+      });
+    });
+
+    modal.querySelectorAll("[data-board-bio-close]").forEach(function (el) {
+      el.addEventListener("click", closeBio);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modal.classList.contains("is-open")) closeBio();
+    });
+  })();
+</script>

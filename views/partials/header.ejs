@@ -1,4 +1,4 @@
-<header id="site-header" class="site-header fixed inset-x-0 top-0 z-50" data-hero-video="<%= path === '/' || path === '/company/about' ? 'true' : 'false' %>">
+<header id="site-header" class="site-header fixed inset-x-0 top-0 z-50" data-page="<%= path %>" data-hero-video="<%= path === '/' || path === '/company/about' || path === '/platform/atomicos' ? 'true' : 'false' %>" data-hero-product="<%= typeof legacyProductLayout !== 'undefined' && legacyProductLayout ? 'true' : 'false' %>" data-hero-developer="<%= typeof loadDeveloperHeroAssets !== 'undefined' && loadDeveloperHeroAssets ? 'true' : 'false' %>">
   <div class="site-header__inner">
     <nav class="site-header__nav hidden lg:flex items-center" aria-label="Main navigation">
       <a href="/" class="site-header__logo-link" aria-label="Atomo home">
@@ -37,9 +37,8 @@
       <img src="/assets/brand/atomo-logo.png" alt="" width="108" height="28" class="site-header__logo-img brightness-0 invert" fetchpriority="high" decoding="async" />
     </a>
 
-    <button type="button" id="mobile-menu-toggle" class="site-header__toggle lg:hidden z-50 flex items-center justify-center p-0" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+    <button type="button" id="mobile-menu-toggle" class="site-header__toggle lg:hidden z-50 flex items-center justify-center p-0" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
       <svg class="menu-icon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg>
-      <svg class="close-icon hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
   </div>
 
@@ -86,7 +85,7 @@
 
 <div id="mobile-nav" class="mobile-nav fixed inset-0 z-40 flex flex-col lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden="true">
   <div class="mobile-nav__content container-site flex flex-1 flex-col overflow-y-auto pt-20 pb-8">
-    <nav class="mobile-nav__list space-y-2">
+    <nav class="mobile-nav__list">
       <% primaryNav.forEach(function(item, navIndex) { %>
       <div class="mobile-nav__item" data-mobile-nav-item style="--nav-stagger: <%= navIndex %>">
         <button
@@ -108,9 +107,8 @@
           hidden
         >
           <div class="mobile-nav__panel-inner">
-            <a href="<%= item.href %>" class="mobile-nav__link mobile-nav__link--overview" style="--nav-stagger: 0">Overview</a>
             <% if (item.children) { item.children.forEach(function(child, childIndex) { %>
-            <a href="<%= child.href %>" class="mobile-nav__link" style="--nav-stagger: <%= childIndex + 1 %>"><%= child.label %></a>
+            <a href="<%= child.href %>" class="mobile-nav__link" style="--nav-stagger: <%= childIndex %>"><%= child.label %></a>
             <% }); } %>
           </div>
         </div>

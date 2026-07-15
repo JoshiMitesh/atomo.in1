@@ -1,0 +1,111 @@
+<section class="developers-panel" aria-label="Technical support">
+  <header>
+    <p class="developers-kicker">Support</p>
+    <h2 class="developers-h2"><%= page.introTitle %></h2>
+    <p class="developers-lead"><%= page.introLead %></p>
+  </header>
+
+  <section class="developers-block" id="support-channels" aria-label="Support channels">
+    <div class="developers-block__head">
+      <p class="developers-kicker">Get help</p>
+      <h3 class="developers-h3">Choose the right support path</h3>
+    </div>
+    <div class="developers-feature-grid">
+      <% page.channels.forEach(function(channel) { %>
+        <article class="developers-feature-card developers-support-channel">
+          <h4 class="developers-feature-card__title"><%= channel.title %></h4>
+          <p class="developers-feature-card__text"><%= channel.text %></p>
+          <a class="developers-support-link" href="<%= channel.href %>">
+            <%= channel.label %>
+            <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="developers-block" id="what-we-help-with" aria-label="What we help with">
+    <div class="developers-block__head">
+      <p class="developers-kicker">Coverage</p>
+      <h3 class="developers-h3"><%= page.coverageTitle %></h3>
+      <p class="developers-lead"><%= page.coverageLead %></p>
+    </div>
+    <div class="developers-feature-grid">
+      <% page.coverage.forEach(function(item) { %>
+        <article class="developers-feature-card">
+          <h4 class="developers-feature-card__title"><%= item.title %></h4>
+          <p class="developers-feature-card__text"><%= item.text %></p>
+        </article>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="developers-block" id="how-support-works" aria-label="How support works">
+    <div class="developers-block__head">
+      <p class="developers-kicker">Process</p>
+      <h3 class="developers-h3"><%= page.processTitle %></h3>
+    </div>
+    <div class="developers-support-process">
+      <% page.process.forEach(function(item) { %>
+        <article class="developers-support-step">
+          <span class="developers-support-step__num" aria-hidden="true"><%= item.step %></span>
+          <h4 class="developers-support-step__title"><%= item.title %></h4>
+          <p class="developers-support-step__text"><%= item.text %></p>
+        </article>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="developers-block" id="before-you-contact" aria-label="Before you contact us">
+    <div class="developers-block__head">
+      <p class="developers-kicker">Prepare your request</p>
+      <h3 class="developers-h3">Information that speeds up resolution</h3>
+    </div>
+    <div class="developers-benefits-grid">
+      <% page.beforeYouContact.forEach(function(item) { %>
+        <div class="developers-benefit">
+          <span class="developers-benefit__mark" aria-hidden="true"></span>
+          <span><%= item %></span>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="developers-block" id="faq" aria-label="Frequently asked questions">
+    <div class="developers-block__head">
+      <p class="developers-kicker">FAQ</p>
+      <h3 class="developers-h3">Common support questions</h3>
+    </div>
+    <div class="developers-faq">
+      <% page.faqs.forEach(function(faq) { %>
+        <details class="developers-faq__item">
+          <summary class="developers-faq__question"><%= faq.question %></summary>
+          <p class="developers-faq__answer"><%= faq.answer %></p>
+        </details>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="developers-block" id="resources" aria-label="Support resources">
+    <div class="developers-block__head">
+      <p class="developers-kicker">Resources</p>
+      <h3 class="developers-h3">Helpful links while you build</h3>
+    </div>
+    <div class="developers-doc-grid">
+      <% page.resources.forEach(function(resource) { %>
+        <a class="developers-doc-card developers-support-resource" href="<%= resource.href %>">
+          <h3 class="developers-doc-card__title"><%= resource.title %></h3>
+          <p class="developers-feature-card__text"><%= resource.description %></p>
+        </a>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="developers-cta" aria-label="Contact support">
+    <p class="developers-lead">Need hands-on help? Submit a support request and our team will guide you through diagnosis and resolution.</p>
+    <a class="developers-cta__btn" href="/contact?interest=support">
+      Contact Support
+      <span aria-hidden="true">→</span>
+    </a>
+  </section>
+</section>

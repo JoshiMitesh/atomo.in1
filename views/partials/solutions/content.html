@@ -1,0 +1,246 @@
+<%
+  const industryIcons = {
+    manufacturing: "/assets/solutions/icons/manufacturing.png",
+    "smart-cities": "/assets/solutions/icons/smart-cities.png",
+    construction: "/assets/solutions/icons/construction.png",
+    "critical-infrastructure": "/assets/solutions/icons/critical-infrastructure.png",
+    transportation: "/assets/solutions/icons/transportation.png",
+    utilities: "/assets/solutions/icons/utilities.png",
+    "defence-aerospace": "/assets/solutions/icons/defence-aerospace.png",
+  };
+
+  const outcomesIcons = {
+    manufacturing: "/assets/solutions/icons/outcomes-manufacturing.png",
+    "smart-cities": "/assets/solutions/icons/outcomes-smart-cities.png",
+    construction: "/assets/solutions/icons/outcomes-construction.png",
+    "critical-infrastructure": "/assets/solutions/icons/outcomes-critical-infrastructure.png",
+    transportation: "/assets/solutions/icons/outcomes-transportation.png",
+    utilities: "/assets/solutions/icons/outcomes-utilities.png",
+    "defence-aerospace": "/assets/solutions/icons/outcomes-defence-aerospace.png",
+  };
+
+  const outcomesTitles = {
+    manufacturing: "Operational outcomes",
+    "smart-cities": "Deployment outcomes",
+    construction: "Project outcomes",
+    "critical-infrastructure": "Operational outcomes",
+    transportation: "Network outcomes",
+    utilities: "Operational outcomes",
+    "defence-aerospace": "Deployment outcomes",
+  };
+
+  const platformIconMap = {
+    "Edge Hardware": "/assets/solutions/icons/platform-edge-hardware.png",
+    AtomicOS: "/assets/solutions/icons/platform-atomicos.png",
+    "ASNN SDK": "/assets/solutions/icons/platform-asnn-sdk.png",
+    "Atomic Center": "/assets/solutions/icons/platform-atomic-center.png",
+  };
+
+  const platformDescriptions = {
+    "Edge Hardware": "Rugged on-site compute for cameras, sensors and industrial I/O.",
+    AtomicOS: "Edge-native operating environment for reliable local AI workloads.",
+    "ASNN SDK": "Optimize, deploy and run AI models directly at the edge.",
+    "Atomic Center": "Fleet deployment, monitoring and over-the-air updates.",
+  };
+
+  const productLinks = {
+    electron: { name: "Electron", href: "/products/electron" },
+    proton: { name: "Proton", href: "/products/proton" },
+    neutron: { name: "Neutron", href: "/products/neutron" },
+  };
+
+  const industryIcon = industryIcons[solution.slug] || "/assets/solutions/icons/manufacturing.png";
+  const outcomesIcon = outcomesIcons[solution.slug] || "/assets/solutions/icons/outcomes-manufacturing.png";
+  const outcomesTitle = outcomesTitles[solution.slug] || "Outcomes";
+%>
+
+<section class="solutions-panel">
+  <div class="solutions-intro">
+    <div class="solutions-intro__icon" aria-hidden="true">
+      <img src="<%= industryIcon %>" alt="" width="88" height="88" loading="lazy" decoding="async" />
+    </div>
+    <div class="solutions-intro__copy">
+      <p class="solutions-kicker">Challenge</p>
+      <h2 class="solutions-h2"><%= solution.headline %></h2>
+      <p class="solutions-lead"><%= solution.challenge %></p>
+    </div>
+  </div>
+
+  <div class="solutions-insights">
+    <article class="solutions-insight-card">
+      <div class="solutions-insight-card__icon" aria-hidden="true">
+        <img src="/assets/solutions/icons/cloud-limitation.png" alt="" width="64" height="64" loading="lazy" decoding="async" />
+      </div>
+      <div>
+        <h3 class="solutions-h3">Cloud limitation</h3>
+        <p class="solutions-text solutions-text--flush"><%= solution.cloudLimitation %></p>
+      </div>
+    </article>
+
+    <article class="solutions-insight-card solutions-insight-card--accent">
+      <div class="solutions-insight-card__icon" aria-hidden="true">
+        <img src="/assets/solutions/icons/edge-advantage.png" alt="" width="64" height="64" loading="lazy" decoding="async" />
+      </div>
+      <div>
+        <h3 class="solutions-h3">Edge advantage</h3>
+        <p class="solutions-text solutions-text--flush">
+          Atomo processes intelligence locally so <%= solution.name.toLowerCase() %> teams can act in real time, reduce cloud dependency, and keep sensitive data closer to the source.
+        </p>
+      </div>
+    </article>
+  </div>
+
+  <div class="solutions-section">
+    <div class="solutions-section__head">
+      <p class="solutions-kicker">Core capabilities</p>
+      <h3 class="solutions-h3 solutions-h3--large">What you can deploy on the edge</h3>
+    </div>
+    <div class="solutions-cap-grid">
+      <% solution.capabilities.forEach(function(item) { %>
+        <article class="solutions-cap-card">
+          <span class="solutions-cap-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </span>
+          <p><%= item %></p>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+
+  <div class="solutions-section">
+    <div class="solutions-section__head">
+      <p class="solutions-kicker">Use cases</p>
+      <h3 class="solutions-h3 solutions-h3--large">Built for production environments</h3>
+    </div>
+    <div class="solutions-badges" aria-label="Common use cases">
+      <% solution.useCases.forEach(function(tag) { %>
+        <span class="solutions-badge"><%= tag %></span>
+      <% }); %>
+    </div>
+  </div>
+
+  <% if (solution.deploymentSteps && solution.deploymentSteps.length) { %>
+  <div class="solutions-section">
+    <div class="solutions-section__head">
+      <p class="solutions-kicker">How it works</p>
+      <h3 class="solutions-h3 solutions-h3--large">From deployment to operation</h3>
+    </div>
+    <ol class="solutions-steps">
+      <% solution.deploymentSteps.forEach(function(step, index) { %>
+        <li class="solutions-step">
+          <span class="solutions-step__number" aria-hidden="true"><%= index + 1 %></span>
+          <div>
+            <h4 class="solutions-step__title"><%= step.title %></h4>
+            <p class="solutions-step__text"><%= step.text %></p>
+          </div>
+        </li>
+      <% }); %>
+    </ol>
+  </div>
+  <% } %>
+
+  <% if (solution.products && solution.products.length) { %>
+  <div class="solutions-section">
+    <div class="solutions-section__head">
+      <p class="solutions-kicker">Recommended hardware</p>
+      <h3 class="solutions-h3 solutions-h3--large">Products for <%= solution.name.toLowerCase() %></h3>
+    </div>
+    <div class="solutions-products">
+      <% solution.products.forEach(function(slug) {
+        const product = productLinks[slug];
+        if (!product) return;
+      %>
+        <a class="solutions-product-link" href="<%= product.href %>">
+          <span class="solutions-product-link__label"><%= product.name %></span>
+          <span class="solutions-product-link__arrow" aria-hidden="true">→</span>
+        </a>
+      <% }); %>
+      <a class="solutions-product-link solutions-product-link--muted" href="/products/compare">
+        <span class="solutions-product-link__label">Compare all products</span>
+        <span class="solutions-product-link__arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="solutions-bottom">
+    <section class="solutions-outcomes" aria-label="<%= outcomesTitle %>">
+      <div class="solutions-outcomes__head">
+        <div class="solutions-outcomes__icon" aria-hidden="true">
+          <img src="<%= outcomesIcon %>" alt="" width="64" height="64" loading="lazy" decoding="async" />
+        </div>
+        <div>
+          <p class="solutions-kicker">Outcomes</p>
+          <h3 class="solutions-h3 solutions-h3--large"><%= outcomesTitle %></h3>
+        </div>
+      </div>
+      <ul class="solutions-outcome-list">
+        <% solution.outcomes.forEach(function(outcome) { %>
+          <li class="solutions-outcome-item">
+            <span class="solutions-outcome-item__mark" aria-hidden="true"></span>
+            <span><%= outcome %></span>
+          </li>
+        <% }); %>
+      </ul>
+
+      <% if (solution.metrics && solution.metrics.length) { %>
+      <div class="solutions-metrics" aria-label="Key metrics">
+        <% solution.metrics.forEach(function(metric) { %>
+          <div class="solutions-metric">
+            <span class="solutions-metric__value"><%= metric.value %></span>
+            <span class="solutions-metric__label"><%= metric.label %></span>
+          </div>
+        <% }); %>
+      </div>
+      <% } %>
+
+      <% if (solution.deploymentHighlights && solution.deploymentHighlights.length) { %>
+      <div class="solutions-highlights">
+        <p class="solutions-kicker">Deployment highlights</p>
+        <ul class="solutions-highlight-list">
+          <% solution.deploymentHighlights.forEach(function(item) { %>
+            <li class="solutions-highlight-item">
+              <span class="solutions-highlight-item__mark" aria-hidden="true"></span>
+              <span><%= item %></span>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+      <% } %>
+    </section>
+
+    <aside class="solutions-aside" aria-label="Platform layers and contact">
+      <p class="solutions-kicker">Platform</p>
+      <h3 class="solutions-h3 solutions-h3--large">Atomo platform layers</h3>
+      <div class="solutions-platform-grid">
+        <% solution.platformLayers.forEach(function(layer) { %>
+          <div class="solutions-platform-item">
+            <span class="solutions-platform-item__icon" aria-hidden="true">
+              <img
+                src="<%= platformIconMap[layer] || '/assets/solutions/icons/platform-edge-hardware.png' %>"
+                alt=""
+                width="52"
+                height="52"
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+            <div class="solutions-platform-item__copy">
+              <span class="solutions-platform-item__label"><%= layer %></span>
+              <% if (platformDescriptions[layer]) { %>
+                <span class="solutions-platform-item__desc"><%= platformDescriptions[layer] %></span>
+              <% } %>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+      <a class="solutions-aside__cta" href="/contact?interest=enterprise">
+        Talk to our team
+        <span aria-hidden="true">→</span>
+      </a>
+    </aside>
+  </div>
+</section>

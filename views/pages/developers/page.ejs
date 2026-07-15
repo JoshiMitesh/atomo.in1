@@ -1,0 +1,18 @@
+<div class="developers-page">
+  <%- include('../../partials/developer-hero', { hero }) %>
+
+  <main class="developers-content" aria-label="<%= hero.eyebrow || 'Developers' %> content">
+    <% if (contentView === 'overview') { %>
+      <%- include('../../partials/developers/overview.html', { page: devPage }) %>
+      <%- include('../../partials/developers/programs.html', { programs: devPrograms }) %>
+    <% } else if (contentView === 'documentation') { %>
+      <%- include('../../partials/developers/documentation.html', { page: devPage }) %>
+    <% } else if (contentView === 'ai-engineer-program') { %>
+      <%- include('../../partials/developers/ai-engineer-program.html', { page: devPage }) %>
+    <% } else if (contentView === 'remote-access') { %>
+      <%- include('../../partials/developers/remote-access.html', { page: devPage }) %>
+    <% } else if (contentView === 'support') { %>
+      <%- include('../../partials/developers/support.html', { page: devPage }) %>
+    <% } %>
+  </main>
+</div>

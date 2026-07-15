@@ -1,0 +1,548 @@
+/* Compare page — Apple-style grid, homepage Inter typography */
+
+.compare-page {
+  --compare-accent: #f97316;
+  --compare-ink: #3c3c3c;
+  --compare-muted: #6b7280;
+  --compare-border: #e5e7eb;
+  --compare-surface: #ffffff;
+  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  background: var(--compare-surface);
+  color: var(--compare-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.compare-page__inner {
+  padding-top: 7rem;
+  padding-bottom: 5rem;
+}
+
+@media (min-width: 1024px) {
+  .compare-page__inner {
+    padding-top: 8rem;
+    padding-bottom: 6rem;
+  }
+}
+
+.compare-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  font-size: 0.875rem;
+  color: var(--compare-muted);
+}
+
+.compare-breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.compare-breadcrumb a:hover {
+  color: var(--compare-accent);
+}
+
+.compare-breadcrumb__current {
+  color: var(--compare-ink);
+  font-weight: 500;
+}
+
+.compare-intro {
+  max-width: 40rem;
+  margin-bottom: 3rem;
+}
+
+.compare-eyebrow {
+  display: inline-block;
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--compare-accent);
+}
+
+@media (min-width: 640px) {
+  .compare-eyebrow {
+    font-size: 0.9375rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (min-width: 1024px) {
+  .compare-eyebrow {
+    font-size: 1rem;
+  }
+}
+
+.compare-title {
+  margin: 0;
+  font-size: 1.3125rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.032em;
+  color: var(--compare-ink);
+}
+
+@media (min-width: 640px) {
+  .compare-title {
+    font-size: 2rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .compare-title {
+    font-size: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .compare-title {
+    font-size: 3rem;
+  }
+}
+
+.compare-lead {
+  margin: 1.25rem 0 0;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--compare-muted);
+  max-width: 43.75rem;
+}
+
+@media (min-width: 640px) {
+  .compare-lead {
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .compare-lead {
+    font-size: 1.25rem;
+    margin-top: 1.5rem;
+  }
+}
+
+.compare-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: min(100%, 42rem);
+  gap: 0;
+}
+
+@media (min-width: 768px) {
+  .compare-scroll {
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow-x: visible;
+  }
+
+  .compare-grid {
+    min-width: 0;
+    gap: 1.5rem 2rem;
+  }
+}
+
+/* Product hero row */
+.compare-products {
+  margin-bottom: 0;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--compare-border);
+}
+
+@media (min-width: 1024px) {
+  .compare-products {
+    padding-bottom: 2.5rem;
+  }
+}
+
+.compare-product {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 0.5rem;
+  height: 100%;
+}
+
+@media (min-width: 768px) {
+  .compare-product {
+    padding: 0;
+  }
+}
+
+.compare-product__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 20rem;
+  aspect-ratio: 4 / 5;
+  min-height: 14rem;
+  margin-bottom: 1.5rem;
+  border-radius: 1.25rem;
+  background: transparent;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .compare-product__visual {
+    max-width: none;
+    min-height: 18rem;
+    aspect-ratio: auto;
+    height: 20rem;
+    border-radius: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .compare-product__visual {
+    height: 22rem;
+  }
+}
+
+.compare-product__visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1.25rem;
+  transition: transform 0.25s ease;
+}
+
+@media (min-width: 768px) {
+  .compare-product__visual img {
+    padding: 1.75rem;
+  }
+}
+
+.compare-product:hover .compare-product__visual img {
+  transform: scale(1.03);
+}
+
+.compare-product__name {
+  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--compare-ink);
+}
+
+@media (min-width: 768px) {
+  .compare-product__name {
+    font-size: 1.5rem;
+  }
+}
+
+.compare-product__tagline {
+  margin: 0 0 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--compare-muted);
+  max-width: 14rem;
+}
+
+@media (min-width: 768px) {
+  .compare-product__tagline {
+    font-size: 0.875rem;
+    max-width: 16rem;
+    min-height: 2.625rem;
+  }
+}
+
+.compare-product__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  margin-top: auto;
+}
+
+.compare-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.35rem;
+  border-radius: 9999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.compare-btn--primary {
+  background: var(--compare-accent);
+  color: #ffffff;
+}
+
+.compare-btn--primary:hover {
+  background: #ea580c;
+}
+
+.compare-btn--text {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--compare-accent);
+  text-decoration: none;
+}
+
+.compare-btn--text:hover {
+  text-decoration: underline;
+}
+
+/* Spec comparison */
+.compare-specs {
+  padding-top: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .compare-specs {
+    padding-top: 1rem;
+  }
+}
+
+.compare-section {
+  margin-bottom: 2.5rem;
+}
+
+.compare-section__heading {
+  margin: 0 0 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--compare-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--compare-muted);
+}
+
+.compare-row {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--compare-border);
+}
+
+.compare-row:last-child {
+  border-bottom: none;
+}
+
+.compare-row__label {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--compare-muted);
+}
+
+@media (min-width: 768px) {
+  .compare-row__label {
+    font-size: 0.875rem;
+    margin-bottom: 1.25rem;
+  }
+}
+
+.compare-row__cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  min-width: min(100%, 42rem);
+}
+
+@media (min-width: 768px) {
+  .compare-row__cells {
+    min-width: 0;
+    gap: 1.5rem 2rem;
+  }
+}
+
+.compare-cell {
+  text-align: center;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--compare-ink);
+  padding: 0 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .compare-cell {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+}
+
+.compare-cell--muted {
+  color: var(--compare-muted);
+}
+
+.compare-cell--empty {
+  color: #9ca3af;
+}
+
+.compare-row--feature .compare-cell__value {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--compare-ink);
+}
+
+@media (min-width: 768px) {
+  .compare-row--feature .compare-cell__value {
+    font-size: 2.125rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .compare-row--feature .compare-cell__value {
+    font-size: 2.5rem;
+  }
+}
+
+.compare-row--feature .compare-cell__detail {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--compare-muted);
+}
+
+@media (min-width: 768px) {
+  .compare-row--feature .compare-cell__detail {
+    font-size: 0.875rem;
+  }
+}
+
+.compare-footnote {
+  margin-top: 2.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: #9ca3af;
+}
+
+.compare-footer-cta {
+  margin-top: 2rem;
+}
+
+.compare-footer-cta .compare-btn--primary {
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.5rem;
+}
+
+/* ── Phone polish: keep 3 aligned columns readable instead of cramped ── */
+@media (max-width: 600px) {
+  .compare-page__inner {
+    padding-top: 5.5rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .compare-intro {
+    margin-bottom: 2rem;
+  }
+
+  .compare-grid {
+    gap: 0 0.6rem;
+  }
+
+  .compare-row__cells {
+    gap: 0.5rem 0.6rem;
+  }
+
+  .compare-product {
+    padding: 0;
+  }
+
+  .compare-product__visual {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    margin-bottom: 0.85rem;
+    border-radius: 0.85rem;
+  }
+
+  .compare-product__visual img {
+    padding: 0.5rem;
+  }
+
+  .compare-product__name {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .compare-product__tagline {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    max-width: 100%;
+    margin-bottom: 0.9rem;
+  }
+
+  .compare-product__actions {
+    width: 100%;
+    gap: 0.45rem;
+  }
+
+  .compare-product__actions .compare-btn {
+    width: 100%;
+    min-height: 2.4rem;
+    padding: 0.5rem 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .compare-product__actions .compare-btn--text {
+    font-size: 0.7rem;
+  }
+
+  .compare-section {
+    margin-bottom: 2rem;
+  }
+
+  .compare-row {
+    padding: 1.15rem 0;
+  }
+
+  .compare-row__label {
+    font-size: 0.7rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .compare-cell {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    padding: 0;
+  }
+
+  .compare-row--feature .compare-cell__value {
+    font-size: 1.35rem;
+  }
+
+  .compare-row--feature .compare-cell__detail {
+    font-size: 0.6875rem;
+  }
+}
+
+/* Extra-small phones (≤360px): tighten a touch more */
+@media (max-width: 360px) {
+  .compare-product__name {
+    font-size: 0.9375rem;
+  }
+
+  .compare-cell {
+    font-size: 0.75rem;
+  }
+
+  .compare-row--feature .compare-cell__value {
+    font-size: 1.2rem;
+  }
+}

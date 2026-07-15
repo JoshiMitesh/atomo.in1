@@ -1,0 +1,30 @@
+<section class="developers-panel" id="documentation-hub" aria-label="Developer documentation">
+  <header>
+    <p class="developers-kicker">Documentation</p>
+    <h2 class="developers-h2"><%= page.introTitle %></h2>
+    <p class="developers-lead"><%= page.introLead %></p>
+  </header>
+
+  <div class="developers-doc-grid">
+    <% page.sections.forEach(function(section) { %>
+      <article class="developers-doc-card" id="<%= section.id %>">
+        <h3 class="developers-doc-card__title"><%= section.title %></h3>
+        <ul class="developers-doc-card__list">
+          <% section.items.forEach(function(item) { %>
+            <li>
+              <a class="developers-doc-card__link" href="<%= item.href %>"><%= item.label %></a>
+            </li>
+          <% }); %>
+        </ul>
+      </article>
+    <% }); %>
+  </div>
+
+  <section class="developers-cta" aria-label="Documentation support">
+    <p class="developers-lead">Need help getting started? Our team can guide your first device setup and deployment workflow.</p>
+    <a class="developers-cta__btn" href="/contact?interest=developers">
+      Talk to our team
+      <span aria-hidden="true">→</span>
+    </a>
+  </section>
+</section>

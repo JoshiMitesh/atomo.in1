@@ -1,1 +1,14 @@
-<%- include('../partials/solution-coming-soon', { solution, breadcrumbs }) %>
+<div class="solutions-page">
+  <header class="solutions-hero" style="--solutions-hero-image: url('<%= solution.image %>');">
+    <div class="solutions-hero__overlay" aria-hidden="true"></div>
+    <div class="solutions-hero__inner">
+      <p class="solutions-eyebrow">Solutions</p>
+      <h1 class="solutions-title"><%= solution.name %></h1>
+      <p class="solutions-lede"><%= solution.headline %></p>
+    </div>
+  </header>
+
+  <main class="solutions-content" aria-label="<%= solution.name %> solution content">
+    <%- include('../partials/solutions/content.html', { solution }) %>
+  </main>
+</div>

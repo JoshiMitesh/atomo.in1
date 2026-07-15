@@ -1,37 +1,112 @@
-<%- include('../partials/page-hero', { hero: { eyebrow: 'Products', headline: 'Compare Atomo Processing Units.', description: 'Side-by-side comparison of verified specifications for Electron, Proton and Neutron. Draft or unverified values are omitted.', breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Products', href: '/products' }, { label: 'Compare' }], cta: { type: 'product' } } }) %>
-<section class="section-light section-padding">
-  <div class="container-site container-editorial">
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[640px] border-collapse text-left text-base">
-        <caption class="sr-only">Comparison of Atomo Processing Units</caption>
-        <thead>
-          <tr class="border-b-2 border-[var(--color-border-light)]">
-            <th scope="col" class="py-4 pr-6 font-semibold text-dark-text">Specification</th>
-            <% productList.forEach(function(product) { %>
-            <th scope="col" class="py-4 px-4 font-semibold text-dark-text"><a href="/products/<%= product.slug %>" class="hover:text-cyan hover:underline"><%= product.name %></a></th>
-            <% }); %>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="border-b border-[var(--color-border-light)]">
-            <th scope="row" class="py-4 pr-6 font-medium text-dark-text">Positioning</th>
-            <% productList.forEach(function(product) { %><td class="py-4 px-4 text-dark-text/75"><%= product.positioning %></td><% }); %>
-          </tr>
-          <% specLabels.forEach(function(label) { %>
-          <tr class="border-b border-[var(--color-border-light)]">
-            <th scope="row" class="py-4 pr-6 font-medium text-dark-text"><%= label %></th>
-            <% productList.forEach(function(product) {
-              const spec = product.specs.find(function(s) { return s.label === label; });
-              const value = spec && spec.value.verificationStatus === 'approved' ? spec.value.value : null;
-            %>
-            <td class="py-4 px-4 text-dark-text/75"><%= value || '—' %></td>
-            <% }); %>
-          </tr>
-          <% }); %>
-        </tbody>
-      </table>
+<%
+  const highlightSpecs = ["CPU", "NPU"];
+  const specGroups = [
+    { title: "Performance", labels: ["CPU", "NPU", "RAM", "Storage"] },
+    { title: "Connectivity", labels: ["Power", "Ethernet", "Wi-Fi", "Bluetooth", "Thread"] },
+  ];
+
+  function approvedSpec(product, label) {
+    const spec = product.specs.find(function(s) { return s.label === label; });
+    if (!spec || !spec.value || spec.value.verificationStatus !== "approved") return null;
+    return spec.value.value;
+  }
+
+  function featureHeadline(value) {
+    if (!value) return { headline: "—", detail: "" };
+    const tops = value.match(/^([\d.]+\s*TOPS)/i);
+    if (tops) return { headline: tops[1], detail: value.replace(tops[1], "").trim() };
+    const ghz = value.match(/^([\d.]+\s*GHz)/i);
+    if (ghz) return { headline: ghz[1], detail: value.slice(ghz[0].length).trim() };
+    return { headline: value, detail: "" };
+  }
+
+  function isFeatureValue(value) {
+    return Boolean(value && !/not compatible/i.test(value));
+  }
+
+  // Device renders trimmed to their bounding box so all three display at an
+  // equal size (the original hero images have different amounts of padding).
+  const compareImages = {
+    electron: "/assets/products/electron/electron-compare.png",
+    proton: "/assets/products/proton/proton-compare.png",
+    neutron: "/neutron_page/neutron-compare.png",
+  };
+%>
+
+<section class="compare-page">
+  <div class="compare-page__inner container-site">
+   
+
+    <header class="compare-intro">
+      <span class="compare-eyebrow">Processing Units</span>
+      <h1 class="compare-title">Compare Electron, Proton and Neutron</h1>
+      <p class="compare-lead">
+        Side-by-side specifications for Atomo edge computers. Only verified values are shown.
+      </p>
+    </header>
+
+    <div class="compare-scroll compare-products" aria-label="Product overview">
+      <div class="compare-grid">
+        <% productList.forEach(function(product) { %>
+        <article class="compare-product">
+          <a href="/products/<%= product.slug %>" class="compare-product__visual" aria-label="View <%= product.name %>">
+            <img
+              src="<%= compareImages[product.slug] || product.heroImage %>"
+              alt="<%= product.name %>"
+              loading="eager"
+              decoding="async"
+            />
+          </a>
+          <h2 class="compare-product__name"><%= product.name %></h2>
+          <p class="compare-product__tagline"><%= product.headline %></p>
+          <div class="compare-product__actions">
+            <a href="/products/<%= product.slug %>" class="compare-btn compare-btn--primary">View product</a>
+            <a href="/contact?interest=<%= product.slug %>" class="compare-btn compare-btn--text">Discuss deployment</a>
+          </div>
+        </article>
+        <% }); %>
+      </div>
     </div>
-    <p class="mt-6 text-sm text-dark-text/60">Only specifications with approved verification status are displayed.</p>
-    <div class="mt-12"><a href="/contact?interest=product" class="btn-primary">Discuss Your Deployment</a></div>
+
+    <div class="compare-specs">
+      <% specGroups.forEach(function(group) {
+        const labels = group.labels.filter(function(label) { return specLabels.indexOf(label) !== -1; });
+        if (!labels.length) return;
+      %>
+      <div class="compare-section">
+        <h3 class="compare-section__heading"><%= group.title %></h3>
+
+        <% labels.forEach(function(label) {
+          const isFeature = highlightSpecs.indexOf(label) !== -1;
+        %>
+        <div class="compare-row<%= isFeature ? ' compare-row--feature' : '' %>">
+          <p class="compare-row__label"><%= label %></p>
+          <div class="compare-scroll">
+            <div class="compare-row__cells">
+              <% productList.forEach(function(product) {
+                const value = approvedSpec(product, label);
+                const showFeature = isFeature && isFeatureValue(value);
+              %>
+              <% if (showFeature) {
+                const parts = featureHeadline(value);
+              %>
+              <div class="compare-cell<%= value ? '' : ' compare-cell--empty' %>">
+                <span class="compare-cell__value"><%= parts.headline %></span>
+                <% if (parts.detail) { %><span class="compare-cell__detail"><%= parts.detail %></span><% } %>
+              </div>
+              <% } else { %>
+              <p class="compare-cell<%= value ? '' : ' compare-cell--empty' %>"><%= value || "—" %></p>
+              <% } %>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+      <% }); %>
+    </div>
+
+
+    </div>
   </div>
 </section>

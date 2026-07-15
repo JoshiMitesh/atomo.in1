@@ -1,0 +1,87 @@
+<div class="case-study-detail-page">
+  <header class="cs-detail-hero">
+    <div class="cs-detail-hero-inner">
+      <a href="/resources/case-studies" class="cs-back">← Back to Case Studies</a>
+      <span class="cs-detail-tag"><%= caseStudy.industry %></span>
+      <h1 class="cs-detail-title"><%= caseStudy.title %></h1>
+      <p class="cs-detail-customer"><%= caseStudy.customer %></p>
+    </div>
+  </header>
+
+  <div class="cs-detail-layout">
+    <aside class="cs-detail-sidebar" aria-label="Deployment summary">
+      <div class="cs-meta-card">
+        <h2 class="cs-meta-card-title">At a glance</h2>
+        <dl class="cs-meta-list">
+          <div class="cs-meta-item">
+            <dt>Industry</dt>
+            <dd><%= caseStudy.industry %></dd>
+          </div>
+          <div class="cs-meta-item">
+            <dt>Client</dt>
+            <dd><%= caseStudy.customer %></dd>
+          </div>
+          <% if (caseStudy.region) { %>
+          <div class="cs-meta-item">
+            <dt>Region</dt>
+            <dd><%= caseStudy.region %></dd>
+          </div>
+          <% } %>
+          <% if (caseStudy.scope) { %>
+          <div class="cs-meta-item">
+            <dt>Deployment scope</dt>
+            <dd><%= caseStudy.scope %></dd>
+          </div>
+          <% } %>
+        </dl>
+      </div>
+
+      <div class="cs-meta-card">
+        <h2 class="cs-meta-card-title">Platform stack</h2>
+        <div class="cs-platform-tags">
+          <% caseStudy.platform.forEach(function(tag) { %>
+          <span class="cs-platform-tag"><%= tag %></span>
+          <% }); %>
+        </div>
+        <a href="/solutions/<%= caseStudy.solutionSlug %>" class="cs-related-link">Explore <%= caseStudy.industry %> solutions →</a>
+      </div>
+    </aside>
+
+    <article class="cs-detail-body">
+      <p class="cs-detail-lead"><%= caseStudy.overview %></p>
+
+      <section class="cs-block">
+        <h2>What they had</h2>
+        <p><%= caseStudy.context %></p>
+      </section>
+
+      <section class="cs-block">
+        <h2>The challenge</h2>
+        <p><%= caseStudy.challenge %></p>
+      </section>
+
+      <section class="cs-block">
+        <h2>What we did</h2>
+        <p><%= caseStudy.approach %></p>
+      </section>
+
+      <section class="cs-block">
+        <h2>What we deployed</h2>
+        <ul class="cs-deployed-list">
+          <% caseStudy.deployed.forEach(function(item) { %>
+          <li><%= item %></li>
+          <% }); %>
+        </ul>
+      </section>
+
+      <section class="cs-block cs-block--outcomes">
+        <h2>Results &amp; outcomes</h2>
+        <ul class="cs-outcomes">
+          <% caseStudy.outcomes.forEach(function(outcome) { %>
+          <li><%= outcome %></li>
+          <% }); %>
+        </ul>
+      </section>
+    </article>
+  </div>
+</div>

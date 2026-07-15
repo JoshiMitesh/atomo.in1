@@ -30,8 +30,10 @@
     <div class="mt-10 flex flex-col gap-4 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
       <p class="text-sm text-silver">© <%= year %> <%= site.legalName %>. All rights reserved.</p>
       <div class="flex flex-wrap gap-4">
-        <a href="<%= site.social.linkedin %>" class="text-sm text-silver hover:text-cyan" rel="noopener noreferrer" target="_blank">LinkedIn</a>
-        <a href="<%= site.social.x %>" class="text-sm text-silver hover:text-cyan" rel="noopener noreferrer" target="_blank">X</a>
+        <a href="<%= site.social.linkedin %>" class="text-sm text-silver hover:text-cyan" rel="noopener noreferrer me" target="_blank">LinkedIn</a>
+        <a href="<%= site.social.x %>" class="text-sm text-silver hover:text-cyan" rel="noopener noreferrer me" target="_blank">X</a>
+        <a href="<%= site.social.facebook %>" class="text-sm text-silver hover:text-cyan" rel="noopener noreferrer me" target="_blank">Facebook</a>
+        <a href="<%= site.social.instagram %>" class="text-sm text-silver hover:text-cyan" rel="noopener noreferrer me" target="_blank">Instagram</a>
         <a href="mailto:<%= site.email %>" class="text-sm text-silver hover:text-cyan"><%= site.email %></a>
       </div>
     </div>

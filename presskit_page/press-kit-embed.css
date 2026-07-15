@@ -1,0 +1,295 @@
+.press-kit-page {
+  --paper: #ffffff;
+  --paper-dim: #f9fafb;
+  --ink: #3c3c3c;
+  --ink-soft: #374151;
+  --muted: #6b7280;
+  --line: #f3f4f6;
+  --border: #e5e7eb;
+  --copper: #f97316;
+  --copper-deep: #ea580c;
+  --copper-pale: #fff7ed;
+  --panel-dark: #111827;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --nav-height: 60px;
+  font-family: var(--sans);
+  background: #ffffff;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.press-kit-page *,
+.press-kit-page *::before,
+.press-kit-page *::after {
+  box-sizing: border-box;
+}
+
+.press-kit-page .wrap {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .press-kit-page .wrap {
+    padding: 0 3rem;
+  }
+}
+
+.press-kit-page h1,
+.press-kit-page h2,
+.press-kit-page h3,
+.press-kit-page h4 {
+  font-family: var(--sans);
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.press-kit-page .kicker {
+  display: inline-block;
+  font-size: 0.875rem;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--copper);
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 640px) {
+  .press-kit-page .kicker {
+    font-size: 0.9375rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* HERO */
+.press-kit-page .press-hero {
+  padding: calc(var(--nav-height) + 3rem) 0 3rem;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--copper-pale) 0%, #ffffff 70%);
+}
+
+.press-kit-page .press-hero h1 {
+  font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+  line-height: 1.08;
+  margin-bottom: 1.125rem;
+  max-width: 20ch;
+}
+
+.press-kit-page .press-hero h1 span {
+  color: var(--copper);
+}
+
+.press-kit-page .press-hero p {
+  font-size: 1.0625rem;
+  color: var(--muted);
+  max-width: 43.75rem;
+  line-height: 1.75;
+}
+
+@media (min-width: 640px) {
+  .press-kit-page .press-hero p {
+    font-size: 1.1875rem;
+  }
+}
+
+/* SECTIONS */
+.press-kit-page section {
+  padding: 3.5rem 0;
+  scroll-margin-top: calc(var(--nav-height) + 8px);
+}
+
+@media (min-width: 768px) {
+  .press-kit-page section {
+    padding: 4.5rem 0;
+  }
+}
+
+.press-kit-page .section-head {
+  max-width: 43.75rem;
+  margin-bottom: 2.5rem;
+}
+
+.press-kit-page .section-head h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  line-height: 1.12;
+  margin-bottom: 0.75rem;
+}
+
+.press-kit-page .section-head p {
+  font-size: 1.0625rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* PRESS ASSET GRID */
+.press-kit-page .press-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .press-kit-page .press-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .press-kit-page .press-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.press-kit-page .press-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 1.75rem 1.5rem;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.press-kit-page .press-item:hover {
+  transform: translateY(-3px);
+  border-color: #fed7aa;
+  box-shadow: 0 12px 30px rgba(17, 24, 39, 0.08);
+}
+
+.press-kit-page .press-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--copper-pale);
+  border: 1px solid #fed7aa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1.125rem;
+}
+
+.press-kit-page .press-icon img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.press-kit-page .press-item h3 {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+
+.press-kit-page .press-item p {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 0 1.25rem;
+}
+
+.press-kit-page .download-button {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.press-kit-page .download-button::after {
+  content: '↓';
+  font-weight: 700;
+  color: var(--copper);
+  transition: color 0.15s ease;
+}
+
+.press-kit-page .download-button:hover {
+  border-color: var(--copper);
+  color: var(--copper);
+  background: var(--copper-pale);
+}
+
+.press-kit-page .download-button:hover::after {
+  color: var(--copper);
+}
+
+/* POPUP */
+.press-kit-page .popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.55);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+}
+
+.press-kit-page .popup.active {
+  display: flex;
+}
+
+.press-kit-page .popup-content {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(17, 24, 39, 0.25);
+}
+
+.press-kit-page .popup-content h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.press-kit-page .popup-content p {
+  font-size: 1rem;
+  color: var(--muted);
+  margin: 0 0 1.25rem;
+}
+
+.press-kit-page .popup-content input[type="email"] {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  background: var(--paper-dim);
+}
+
+.press-kit-page .subscribe-button {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--copper);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.press-kit-page .subscribe-button:hover {
+  background: var(--copper-deep);
+}

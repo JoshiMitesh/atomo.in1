@@ -1,0 +1,75 @@
+<section class="developers-panel" aria-label="AI Engineer Program">
+  <header>
+    <p class="developers-kicker">AI Engineer Program</p>
+    <h2 class="developers-h2"><%= page.introTitle %></h2>
+    <p class="developers-lead"><%= page.introNote %></p>
+  </header>
+
+  <section class="developers-block" id="program-benefits" aria-label="Program benefits">
+    <div class="developers-block__head">
+      <p class="developers-kicker">Program benefits</p>
+      <h3 class="developers-h3">What members receive</h3>
+    </div>
+    <div class="developers-benefits-grid">
+      <% page.benefits.forEach(function(benefit) { %>
+        <div class="developers-benefit">
+          <span class="developers-benefit__mark" aria-hidden="true"></span>
+          <span><%= benefit %></span>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="developers-block" aria-label="Areas of development">
+    <div class="developers-block__head">
+      <p class="developers-kicker">Areas of development</p>
+      <h3 class="developers-h3">Build across AI disciplines</h3>
+    </div>
+    <div class="developers-area-grid">
+      <% page.areas.forEach(function(area) { %>
+        <article class="developers-area-card">
+          <h4 class="developers-area-card__title"><%= area.title %></h4>
+          <ul class="developers-area-card__list">
+            <% area.items.forEach(function(item) { %>
+              <li><%= item %></li>
+            <% }); %>
+          </ul>
+        </article>
+      <% }); %>
+    </div>
+  </section>
+
+  <div class="developers-split">
+    <section class="developers-block" id="available-ai-models" aria-label="Available AI models">
+      <div class="developers-block__head">
+        <p class="developers-kicker">Available AI models</p>
+        <h3 class="developers-h3">Supported frameworks and models</h3>
+      </div>
+      <div class="developers-badges">
+        <% page.models.forEach(function(model) { %>
+          <span class="developers-pill"><%= model %></span>
+        <% }); %>
+      </div>
+    </section>
+
+    <section class="developers-block" aria-label="Hardware acceleration">
+      <div class="developers-block__head">
+        <p class="developers-kicker">Hardware acceleration</p>
+        <h3 class="developers-h3">Optimized compute targets</h3>
+      </div>
+      <div class="developers-badges">
+        <% page.acceleration.forEach(function(item) { %>
+          <span class="developers-pill developers-pill--solid"><%= item %></span>
+        <% }); %>
+      </div>
+    </section>
+  </div>
+
+  <section class="developers-cta" aria-label="Apply to program">
+    <p class="developers-lead">Apply to get early access, mentoring, and deployment resources for your edge AI projects.</p>
+    <a class="developers-cta__btn" href="/contact?interest=ai-engineer-program">
+      Apply to Program
+      <span aria-hidden="true">→</span>
+    </a>
+  </section>
+</section>
