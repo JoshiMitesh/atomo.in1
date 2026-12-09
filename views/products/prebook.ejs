@@ -71,7 +71,15 @@
             <label class="prebook-label">Work email<input class="prebook-field" name="email" type="email" autocomplete="email" placeholder="name@company.com" required /></label>
             <label class="prebook-label">Phone number<input class="prebook-field" name="phone" type="tel" autocomplete="tel" placeholder="+91 00000 00000" required /></label>
             <label class="prebook-label">Company name (optional)<input class="prebook-field" name="company" placeholder="Your company" /></label>
-            <div class="prebook-note">Demo only: these fields are not submitted or stored. Do not enter real payment-card, UPI, or banking credentials.</div>
+            <label class="prebook-label">GSTIN (optional)<input class="prebook-field" name="gstin" placeholder="Enter GSTIN if applicable" /></label>
+            <h2 style="font-size:19px;font-weight:800;margin:30px 0 4px">Payment method</h2>
+            <p class="prebook-muted">Payment options are shown for layout preview only. They will become active after gateway integration.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+              <button class="prebook-btn prebook-outline" type="button" disabled aria-disabled="true">Credit / Debit Card</button>
+              <button class="prebook-btn prebook-outline" type="button" disabled aria-disabled="true">UPI</button>
+              <button class="prebook-btn prebook-outline" type="button" disabled aria-disabled="true">Net Banking</button>
+            </div>
+            <div class="prebook-note">Demo only: this form does not submit or store your details. Do not enter real payment-card, UPI, or banking credentials.</div>
             <div class="prebook-actions">
               <button class="prebook-btn prebook-primary" type="submit">Preview confirmation</button>
               <a class="prebook-btn prebook-outline" href="/products/<%= product.slug %>">Back to product</a>
@@ -81,6 +89,12 @@
         <aside class="prebook-card">
           <h2 style="font-size:20px;font-weight:800">Order summary</h2>
           <div class="prebook-muted" style="margin-top:14px"><%= product.name %> · Pre-booking</div>
+          <label class="prebook-label" for="prebook-quantity">Quantity</label>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+            <button class="prebook-btn prebook-outline" id="quantity-minus" type="button" aria-label="Decrease quantity" style="padding:8px 16px">−</button>
+            <output id="prebook-quantity" aria-live="polite" style="min-width:32px;text-align:center;font-weight:800">1</output>
+            <button class="prebook-btn prebook-outline" id="quantity-plus" type="button" aria-label="Increase quantity" style="padding:8px 16px">+</button>
+          </div>
           <div class="prebook-total"><span>Amount</span><span>To be announced</span></div>
           <p class="prebook-muted" style="margin-top:16px">Pricing, taxes, delivery estimates and payment options will appear here when commercial details and the payment gateway are finalized.</p>
           <div class="prebook-note">No order will be created in this UI phase.</div>
@@ -90,6 +104,12 @@
       <script>
         (function(){
           var form=document.getElementById('prebook-preview-form');
+          var quantity=1;
+          var output=document.getElementById('prebook-quantity');
+          var minus=document.getElementById('quantity-minus');
+          var plus=document.getElementById('quantity-plus');
+          if(minus)minus.addEventListener('click',function(){quantity=Math.max(1,quantity-1);output.textContent=quantity;});
+          if(plus)plus.addEventListener('click',function(){quantity=Math.min(99,quantity+1);output.textContent=quantity;});
           if(!form)return;
           form.addEventListener('submit',function(event){
             event.preventDefault();
