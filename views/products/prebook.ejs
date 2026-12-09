@@ -1,0 +1,103 @@
+<%
+  const stage = prebookStage || "cart";
+  const isDone = stage === "confirmed";
+  const isFailed = stage === "failed";
+  const title = isDone ? "Pre-booking preview" : isFailed ? "Unable to continue" : "Your pre-booking";
+%>
+<style>
+  .prebook-shell{background:#f7f7f8;color:#202124;min-height:calc(100vh - 70px);padding:48px 20px 72px}
+  .prebook-wrap{max-width:1080px;margin:0 auto}
+  .prebook-eyebrow{color:#e9681b;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  .prebook-title{font-size:clamp(30px,5vw,46px);line-height:1.1;font-weight:800;letter-spacing:-.04em;margin:12px 0}
+  .prebook-sub{color:#667085;max-width:650px;line-height:1.65}
+  .prebook-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:24px;margin-top:34px}
+  .prebook-card{background:#fff;border:1px solid #e6e7eb;border-radius:18px;padding:26px;box-shadow:0 8px 28px #2021240a}
+  .prebook-product{display:flex;gap:20px;align-items:center}
+  .prebook-product img{width:130px;height:130px;object-fit:contain;background:#f7f7f8;border-radius:12px;padding:12px}
+  .prebook-product h2{font-size:22px;font-weight:800;margin:0 0 8px}
+  .prebook-muted{color:#667085;font-size:14px;line-height:1.6}
+  .prebook-field{display:block;width:100%;border:1px solid #d8dbe1;border-radius:9px;padding:12px 14px;margin-top:7px;background:#fff;color:#202124}
+  .prebook-label{display:block;font-size:13px;font-weight:700;margin:18px 0 0}
+  .prebook-btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:14px 24px;font-weight:750;text-decoration:none;cursor:pointer;transition:.2s}
+  .prebook-primary{background:#f76b18;color:#fff;border:2px solid #f76b18}
+  .prebook-primary:hover{background:#e85e0c}
+  .prebook-outline{background:#fff;color:#ed6b1d;border:2px solid #ed6b1d}
+  .prebook-outline:hover{background:#fff4ed}
+  .prebook-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .prebook-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.55;margin-top:20px}
+  .prebook-step{display:flex;gap:12px;align-items:center;margin:20px 0;color:#667085;font-size:13px}
+  .prebook-step span{background:#f76b18;color:white;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+  .prebook-total{display:flex;justify-content:space-between;border-top:1px solid #e6e7eb;padding-top:18px;margin-top:18px;font-weight:800}
+  .prebook-status{text-align:center;padding:42px 20px}
+  .prebook-status-icon{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:0 auto 22px;background:#fff1e8;color:#e9681b;font-size:30px;font-weight:900}
+  @media(max-width:760px){.prebook-shell{padding:32px 14px 54px}.prebook-grid{grid-template-columns:1fr}.prebook-card{padding:20px}.prebook-product{align-items:flex-start}.prebook-product img{width:92px;height:92px}.prebook-actions .prebook-btn{width:100%}}
+</style>
+<section class="prebook-shell">
+  <div class="prebook-wrap">
+    <p class="prebook-eyebrow">Atomo · <%= product.name %></p>
+    <h1 class="prebook-title"><%= title %></h1>
+    <% if (isDone) { %>
+      <div class="prebook-card prebook-status">
+        <div class="prebook-status-icon">✓</div>
+        <h2 style="font-size:26px;font-weight:800;margin:0 0 10px">Your preview is ready</h2>
+        <p class="prebook-muted">This is a UI preview only. No pre-booking has been placed and no payment has been collected.</p>
+        <div class="prebook-actions" style="justify-content:center">
+          <a class="prebook-btn prebook-primary" href="/products/<%= product.slug %>">Back to <%= product.name %></a>
+          <a class="prebook-btn prebook-outline" href="/products/<%= product.slug %>/prebook">View checkout</a>
+        </div>
+      </div>
+    <% } else if (isFailed) { %>
+      <div class="prebook-card prebook-status">
+        <div class="prebook-status-icon">!</div>
+        <h2 style="font-size:26px;font-weight:800;margin:0 0 10px">Checkout is not connected yet</h2>
+        <p class="prebook-muted">The payment gateway will be integrated in a later phase. This screen is included to preview the failure state.</p>
+        <div class="prebook-actions" style="justify-content:center">
+          <a class="prebook-btn prebook-primary" href="/products/<%= product.slug %>/prebook">Return to checkout</a>
+          <a class="prebook-btn prebook-outline" href="/products/<%= product.slug %>">Back to product</a>
+        </div>
+      </div>
+    <% } else { %>
+      <p class="prebook-sub">Review your <%= product.name %> pre-booking details. Checkout is currently a front-end preview; payment processing will be added separately.</p>
+      <div class="prebook-step"><span>1</span> Product details <span>2</span> Contact details <span>3</span> Payment integration (coming later)</div>
+      <div class="prebook-grid">
+        <div class="prebook-card">
+          <div class="prebook-product">
+            <img src="<%= product.heroImage %>" alt="<%= product.name %>" />
+            <div><h2><%= product.name %></h2><p class="prebook-muted"><%= product.positioning %></p></div>
+          </div>
+          <h2 style="font-size:19px;font-weight:800;margin:30px 0 4px">Contact information</h2>
+          <form id="prebook-preview-form">
+            <label class="prebook-label">Full name<input class="prebook-field" name="name" autocomplete="name" placeholder="Enter your full name" required /></label>
+            <label class="prebook-label">Work email<input class="prebook-field" name="email" type="email" autocomplete="email" placeholder="name@company.com" required /></label>
+            <label class="prebook-label">Phone number<input class="prebook-field" name="phone" type="tel" autocomplete="tel" placeholder="+91 00000 00000" required /></label>
+            <label class="prebook-label">Company name (optional)<input class="prebook-field" name="company" placeholder="Your company" /></label>
+            <div class="prebook-note">Demo only: these fields are not submitted or stored. Do not enter real payment-card, UPI, or banking credentials.</div>
+            <div class="prebook-actions">
+              <button class="prebook-btn prebook-primary" type="submit">Preview confirmation</button>
+              <a class="prebook-btn prebook-outline" href="/products/<%= product.slug %>">Back to product</a>
+            </div>
+          </form>
+        </div>
+        <aside class="prebook-card">
+          <h2 style="font-size:20px;font-weight:800">Order summary</h2>
+          <div class="prebook-muted" style="margin-top:14px"><%= product.name %> · Pre-booking</div>
+          <div class="prebook-total"><span>Amount</span><span>To be announced</span></div>
+          <p class="prebook-muted" style="margin-top:16px">Pricing, taxes, delivery estimates and payment options will appear here when commercial details and the payment gateway are finalized.</p>
+          <div class="prebook-note">No order will be created in this UI phase.</div>
+          <a href="/products/<%= product.slug %>/prebook/payment-failed" style="display:inline-block;margin-top:20px;color:#b45309;font-size:13px;text-decoration:underline">Preview checkout-unavailable state</a>
+        </aside>
+      </div>
+      <script>
+        (function(){
+          var form=document.getElementById('prebook-preview-form');
+          if(!form)return;
+          form.addEventListener('submit',function(event){
+            event.preventDefault();
+            if(!form.reportValidity())return;
+            window.location.href='/products/<%= product.slug %>/prebook/confirmed';
+          });
+        })();
+      </script>
+    <% } %>
+  </div>
+</section>
