@@ -222,6 +222,39 @@ router.get("/products/compare", (req, res) => {
   });
 });
 
+router.get("/products/:slug/prebook", (req, res) => {
+  const product = getProduct(req.params.slug);
+  if (!product) return res.status(404).render("404", {
+    meta: createMetadata({ title: "Page Not Found | Atomo", description: "The page you requested could not be found.", path: req.path, noindex: true }),
+    path: req.path,
+  });
+  const meta = createMetadata({
+    title: "Pre-book " + product.name + " | Atomo",
+    description: "Preview the " + product.name + " pre-booking experience.",
+    path: req.path,
+    image: product.ogImage || product.heroImage,
+  });
+  renderPage(res, "products/prebook", { path: req.path, meta, product, prebookStage: "cart" });
+});
+
+router.get("/products/:slug/prebook/:stage", (req, res) => {
+  const product = getProduct(req.params.slug);
+  const stageMap = { confirmed: "confirmed", "payment-failed": "failed" };
+  const prebookStage = stageMap[req.params.stage];
+  if (!product || !prebookStage) return res.status(404).render("404", {
+    meta: createMetadata({ title: "Page Not Found | Atomo", description: "The page you requested could not be found.", path: req.path, noindex: true }),
+    path: req.path,
+  });
+  const meta = createMetadata({
+    title: (prebookStage === "confirmed" ? "Pre-booking Preview" : "Checkout Unavailable") + " | " + product.name + " | Atomo",
+    description: "Preview the " + product.name + " pre-booking UI.",
+    path: req.path,
+    image: product.ogImage || product.heroImage,
+    noindex: true,
+  });
+  renderPage(res, "products/prebook", { path: req.path, meta, product, prebookStage });
+});
+
 router.get("/products/:slug", (req, res) => {
   const product = getProduct(req.params.slug);
   if (!product) {
