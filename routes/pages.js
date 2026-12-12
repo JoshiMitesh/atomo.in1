@@ -231,7 +231,7 @@ router.get("/products/:slug/prebook", (req, res) => {
   });
   const meta = createMetadata({
     title: "Pre-book " + product.name + " | Atomo",
-    description: "Preview the " + product.name + " pre-booking experience.",
+    description: "Reserve " + product.name + " with a USD 99 advance payment credited toward the final invoice.",
     path: req.path,
     image: product.ogImage || product.heroImage,
   });
