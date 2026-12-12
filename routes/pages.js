@@ -26,6 +26,7 @@ const { getGoogleContactScriptUrl } = require("../lib/integrations/google-sheets
 const { developerHeroPages, developerHeroPathSet } = require("../content/developers/heroes");
 const devPages = require("../content/developers/pages");
 const { loadLegacyProductPage, isLegacyProductSlug } = require("../lib/legacy-product-pages");
+const { getPrebookingPaymentDetails } = require("../lib/payments/prebooking");
 
 const router = express.Router();
 
@@ -234,7 +235,13 @@ router.get("/products/:slug/prebook", (req, res) => {
     path: req.path,
     image: product.ogImage || product.heroImage,
   });
-  renderPage(res, "products/prebook", { path: req.path, meta, product, prebookStage: "cart" });
+  renderPage(res, "products/prebook", {
+    path: req.path,
+    meta,
+    product,
+    prebookStage: "cart",
+    prebookingPayment: getPrebookingPaymentDetails(),
+  });
 });
 
 router.get("/products/:slug/prebook/:stage", (req, res) => {
@@ -252,7 +259,13 @@ router.get("/products/:slug/prebook/:stage", (req, res) => {
     image: product.ogImage || product.heroImage,
     noindex: true,
   });
-  renderPage(res, "products/prebook", { path: req.path, meta, product, prebookStage });
+  renderPage(res, "products/prebook", {
+    path: req.path,
+    meta,
+    product,
+    prebookStage,
+    prebookingPayment: getPrebookingPaymentDetails(),
+  });
 });
 
 router.get("/products/:slug", (req, res) => {
