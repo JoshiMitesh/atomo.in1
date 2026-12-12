@@ -1,4 +1,6 @@
 <%
+  const advancePayment = prebookingPayment || { advancePaymentCentsPerUnit: 9900, currency: "USD" };
+  const advancePerUnit = (advancePayment.advancePaymentCentsPerUnit / 100).toFixed(2);
   const stage = prebookStage || "cart";
   const isDone = stage === "confirmed";
   const isFailed = stage === "failed";
@@ -57,7 +59,7 @@
         </div>
       </div>
     <% } else { %>
-      <p class="prebook-sub">Review your <%= product.name %> pre-booking details. Checkout is currently a front-end preview; payment processing will be added separately.</p>
+      <p class="prebook-sub">Reserve your <%= product.name %> with a USD 99 advance payment per unit. This is not the full product price. The advance will be credited toward your final invoice; the remaining balance is payable later.</p>
       <div class="prebook-step"><span>1</span> Product details <span>2</span> Contact details <span>3</span> Payment integration (coming later)</div>
       <div class="prebook-grid">
         <div class="prebook-card">
@@ -95,9 +97,9 @@
             <output id="prebook-quantity" aria-live="polite" style="min-width:32px;text-align:center;font-weight:800">1</output>
             <button class="prebook-btn prebook-outline" id="quantity-plus" type="button" aria-label="Increase quantity" style="padding:8px 16px">+</button>
           </div>
-          <div class="prebook-total"><span>Amount</span><span>To be announced</span></div>
-          <p class="prebook-muted" style="margin-top:16px">Pricing, taxes, delivery estimates and payment options will appear here when commercial details and the payment gateway are finalized.</p>
-          <div class="prebook-note">No order will be created in this UI phase.</div>
+          <div class="prebook-total"><span>Advance payment</span><span id="prebook-total">$<%= advancePerUnit %> USD</span></div>
+          <p class="prebook-muted" style="margin-top:16px">$<%= advancePerUnit %> USD per unit. This advance is credited toward the final product invoice. It is not the full product price; the remaining balance will be payable later.</p>
+          <div class="prebook-note">Checkout is a preview only. No order is created and no payment is collected until the HDFC payment integration is completed and enabled.</div>
           <a href="/products/<%= product.slug %>/prebook/payment-failed" style="display:inline-block;margin-top:20px;color:#b45309;font-size:13px;text-decoration:underline">Preview checkout-unavailable state</a>
         </aside>
       </div>
@@ -106,6 +108,25 @@
           var form=document.getElementById('prebook-preview-form');
           var quantity=1;
           var output=document.getElementById('prebook-quantity');
+          var total=document.getElementById('prebook-total');
+          var advancePerUnit=<%= Number(advancePayment.advancePaymentCentsPerUnit) / 100 %>;
+          function updateTotal(){if(total)total.textContent='
+          var minus=document.getElementById('quantity-minus');
+          var plus=document.getElementById('quantity-plus');
+          if(minus)minus.addEventListener('click',function(){quantity=Math.max(1,quantity-1);output.textContent=quantity;updateTotal();});
+          if(plus)plus.addEventListener('click',function(){quantity=Math.min(99,quantity+1);output.textContent=quantity;updateTotal();});
+          if(!form)return;
+          form.addEventListener('submit',function(event){
+            event.preventDefault();
+            if(!form.reportValidity())return;
+            window.location.href='/products/<%= product.slug %>/prebook/confirmed';
+          });
+        })();
+      </script>
+    <% } %>
+  </div>
+</section>
++(advancePerUnit*quantity).toFixed(2)+' USD';}
           var minus=document.getElementById('quantity-minus');
           var plus=document.getElementById('quantity-plus');
           if(minus)minus.addEventListener('click',function(){quantity=Math.max(1,quantity-1);output.textContent=quantity;});
