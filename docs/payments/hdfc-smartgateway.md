@@ -49,7 +49,7 @@ Generate a 2048-bit RSA key pair on a secure server or use HDFC dashboard key-ge
 ## Important blockers before enabling payment
 
 1. HDFC merchant onboarding and sandbox access are not yet complete.
-2. Atomo product prices, tax treatment, shipping charges, and supported currencies are not defined in current product content. The pre-booking UI currently says “To be announced”. Amounts must be configured and calculated server-side; do not accept amounts from the browser.
+2. The approved pre-booking advance is USD 99 per unit for Electron, Proton, and Neutron. It is an advance only (not the full product price) and must be credited against the customer's final invoice. The final product prices, tax treatment, shipping charges, and HDFC merchant support for USD/international cards still require confirmation. Amounts must be configured and calculated server-side; do not accept amounts from the browser.
 3. The repository currently has no durable order/payment database. A database-backed order record and idempotency strategy are required before creating gateway sessions.
 4. Confirm the exact Node.js SDK version and HDFC-provided configuration with the bank. HDFC sample documents the Node.js `expresscheckout-nodejs` SDK and the `Juspay` constructor with JWE keys. Pin and audit the SDK version before adding it to production dependencies.
 5. Configure an HTTPS return URL and, preferably, HDFC webhooks. Treat webhooks as notifications and verify final status server-to-server.
@@ -58,7 +58,8 @@ Generate a 2048-bit RSA key pair on a secure server or use HDFC dashboard key-ge
 
 - [x] Inspect Atomo Express routes, product data, pre-booking view, and environment loader.
 - [x] Add a server-side HDFC configuration/readiness helper (payment stays disabled by default).
-- [ ] Decide product prices, taxes, currencies, and shipping policy.
+- [x] Set the pre-booking advance to USD 99 per unit for Electron, Proton, and Neutron; credit it toward the final invoice.
+- [ ] Confirm final product prices, tax treatment, shipping policy, and HDFC merchant support for USD/international cards.
 - [ ] Add durable order and payment tables with unique order IDs and idempotency.
 - [ ] Confirm HDFC sandbox credentials, key UUID, public/private key handling, and SDK version.
 - [ ] Implement session creation and return/status verification.
