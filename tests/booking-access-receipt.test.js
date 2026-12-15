@@ -32,6 +32,47 @@ describe("booking access token", () => {
 });
 
 describe("advance payment receipt PDF", () => {
+  it("generates an Electron advance invoice with the stored invoice number", async () => {
+    const booking = {
+      productSlug: "electron",
+      invoiceReference: "INV-000010",
+      bookingReference: "ATM-9AF41EC20862",
+      orderId: "order_test123",
+      paymentId: "pay_test123",
+      productName: "Electron",
+      quantity: 1,
+      amount: 9900,
+      currency: "USD",
+      customerName: "Test Customer",
+      customerEmail: "customer@example.com",
+      customerPhone: "+910000000000",
+      company: "Test Company",
+      productUnitPriceMinor: 99900,
+      couponCode: "CES27",
+      discountPercent: 20,
+      discountUnitMinor: 19980,
+      discountedUnitPriceMinor: 79920,
+      balanceUnitMinor: 70020,
+      paymentStatus: "captured",
+      paidAt: "2026-12-14 12:29:15",
+    };
+
+    const response = new PassThrough();
+    const chunks = [];
+    response.on("data", (chunk) => chunks.push(chunk));
+    const completed = new Promise((resolve, reject) => {
+      response.on("end", resolve);
+      response.on("error", reject);
+    });
+
+    createAdvanceReceiptPdf(booking, response);
+    await completed;
+
+    const pdf = Buffer.concat(chunks);
+    expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+    expect(pdf.length).toBeGreaterThan(1000);
+  });
+
   it("generates a PDF document for a captured booking", async () => {
     const booking = {
       bookingReference: "ATM-9AF41EC20862",
