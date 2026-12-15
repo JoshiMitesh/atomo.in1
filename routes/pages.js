@@ -30,7 +30,7 @@ const { getPrebookingPaymentDetails } = require("../lib/payments/prebooking");
 const { getPublicRazorpayConfig } = require("../lib/payments/razorpay");
 
 const { getRazorpayConfig } = require("../lib/payments/razorpay");
-const { getBookingByReference } = require("../lib/payments/booking-store");
+const { getBookingByReference, getOrCreateInvoiceReference } = require("../lib/payments/booking-store");
 const { isValidBookingAccessToken } = require("../lib/payments/booking-access");
 const { createAdvanceReceiptPdf } = require("../lib/payments/advance-receipt");
 
@@ -338,6 +338,11 @@ router.get("/products/:slug/prebook/receipt", (req, res) => {
     "Content-Disposition":
       `attachment; filename="Atomo-Advance-Receipt-${booking.bookingReference}.pdf"`,
   });
+
+  if (booking.productSlug === "electron") {
+    const invoiceReference = getOrCreateInvoiceReference(booking.bookingReference);
+    return createAdvanceReceiptPdf({ ...booking, invoiceReference }, res);
+  }
 
   return createAdvanceReceiptPdf(booking, res);
 });
