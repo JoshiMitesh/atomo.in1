@@ -8,11 +8,11 @@
 %>
 <style>
   .prebook-shell{background:#f7f7f8;color:#202124;min-height:calc(100vh - 70px);padding:48px 20px 72px}
-  .prebook-wrap{max-width:1080px;margin:0 auto}
+  .prebook-wrap{max-width:1240px;margin:0 auto}
   .prebook-eyebrow{color:#e9681b;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
   .prebook-title{font-size:clamp(30px,5vw,46px);line-height:1.1;font-weight:800;letter-spacing:-.04em;margin:12px 0}
   .prebook-sub{color:#667085;max-width:650px;line-height:1.65}
-  .prebook-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:24px;margin-top:34px}
+  .prebook-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(400px,.85fr);gap:28px;margin-top:34px;align-items:start}
   .prebook-card{background:#fff;border:1px solid #e6e7eb;border-radius:18px;padding:26px;box-shadow:0 8px 28px #2021240a}
   .prebook-product{display:flex;gap:20px;align-items:center}
   .prebook-product img{width:130px;height:130px;object-fit:contain;background:#f7f7f8;border-radius:12px;padding:12px}
@@ -29,7 +29,30 @@
   .prebook-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.55;margin-top:20px}
   .prebook-step{display:flex;gap:12px;align-items:center;margin:20px 0;color:#667085;font-size:13px}
   .prebook-step span{background:#f76b18;color:white;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800}
-  .prebook-total{display:flex;justify-content:space-between;border-top:1px solid #e6e7eb;padding-top:18px;margin-top:18px;font-weight:800}
+  .prebook-total{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:16px;margin-top:24px;padding:20px;background:#fff4ed;border:1px solid #fed7aa;border-radius:14px;font-weight:800;line-height:1.4}.prebook-total span:first-child{font-size:17px;color:#7c2d12}.prebook-total span:last-child{font-size:21px;color:#c2410c;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .prebook-price-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:20px;margin-top:16px;font-size:15px;color:#475467;line-height:1.5}
+  .prebook-price-row strong{color:#202124;text-align:right;white-space:nowrap;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+  .prebook-price-row.prebook-price-final{border-top:1px solid #e6e7eb;padding-top:18px;margin-top:20px;font-weight:800;font-size:16px}.prebook-price-row.prebook-price-final strong{font-size:16px}
+  .prebook-coupon{display:flex;gap:10px;margin-top:10px}.prebook-coupon input{font-size:15px;min-height:48px}.prebook-coupon button{min-height:48px;padding:0 24px;font-size:15px}
+  .prebook-coupon input{min-width:0;flex:1;border:1px solid #d8dbe1;border-radius:9px;padding:11px 12px;text-transform:uppercase}
+  .prebook-coupon button{border:0;border-radius:9px;padding:0 16px;background:#202124;color:#fff;font-weight:700;cursor:pointer}
+  .prebook-coupon-message{font-size:12px;margin-top:8px;min-height:18px}
+
+  @media(min-width:1000px){
+    .prebook-summary{padding:32px}
+    .prebook-summary h2{font-size:23px!important;margin-bottom:6px}
+    .prebook-summary .prebook-muted{font-size:14px}
+    .prebook-summary .prebook-label{font-size:14px;margin-top:22px}
+    .prebook-summary #prebook-quantity{font-size:19px;min-width:42px}
+    .prebook-summary #quantity-minus,
+    .prebook-summary #quantity-plus{width:48px;height:48px;padding:0!important;font-size:22px}
+    .prebook-summary .prebook-price-row{margin-top:18px}
+    .prebook-summary .prebook-price-final{margin-top:22px}
+    .prebook-summary .prebook-total{margin-top:26px}
+    .prebook-summary #prebook-pay-button{min-height:58px;font-size:17px}
+    .prebook-summary .prebook-note{font-size:13px;padding:16px}
+  }
+
   .prebook-status{text-align:center;padding:42px 20px}
   .prebook-status-icon{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:0 auto 22px;background:#fff1e8;color:#e9681b;font-size:30px;font-weight:900}
   @media(max-width:760px){.prebook-shell{padding:32px 14px 54px}.prebook-grid{grid-template-columns:1fr}.prebook-card{padding:20px}.prebook-product{align-items:flex-start}.prebook-product img{width:92px;height:92px}.prebook-actions .prebook-btn{width:100%}}
@@ -60,7 +83,7 @@
       </div>
     <% } else { %>
       <p class="prebook-sub">Reserve your <%= product.name %> with a USD 99 advance payment per unit. This is not the full product price. The advance will be credited toward your final invoice; the remaining balance is payable later.</p>
-      <div class="prebook-step"><span>1</span> Product details <span>2</span> Contact details <span>3</span> Payment integration (coming later)</div>
+      <div class="prebook-step"><span>1</span> Product details <span>2</span> Contact details <span>3</span> Secure Razorpay checkout</div>
       <div class="prebook-grid">
         <div class="prebook-card">
           <div class="prebook-product">
@@ -73,20 +96,13 @@
             <label class="prebook-label">Work email<input class="prebook-field" name="email" type="email" autocomplete="email" placeholder="name@company.com" required /></label>
             <label class="prebook-label">Phone number<input class="prebook-field" name="phone" type="tel" autocomplete="tel" placeholder="+91 00000 00000" required /></label>
             <label class="prebook-label">Company name (optional)<input class="prebook-field" name="company" placeholder="Your company" /></label>
-            <label class="prebook-label">GSTIN (optional)<input class="prebook-field" name="gstin" placeholder="Enter GSTIN if applicable" /></label>
-            <h2 style="font-size:19px;font-weight:800;margin:30px 0 4px">Payment method</h2>
-            <p class="prebook-muted">USD card payment through HDFC SmartGateway will be available after merchant onboarding and integration.</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-              <button class="prebook-btn prebook-outline" type="button" disabled aria-disabled="true">International credit / debit card (coming soon)</button>
-            </div>
-            <div class="prebook-note">Demo only: this form does not submit or store your details. Do not enter real payment-card, UPI, or banking credentials.</div>
+            <div id="prebook-payment-message" class="prebook-note" role="status" aria-live="polite" hidden></div>
             <div class="prebook-actions">
-              <button class="prebook-btn prebook-primary" type="submit">Preview confirmation</button>
               <a class="prebook-btn prebook-outline" href="/products/<%= product.slug %>">Back to product</a>
             </div>
           </form>
         </div>
-        <aside class="prebook-card">
+        <aside class="prebook-card prebook-summary">
           <h2 style="font-size:20px;font-weight:800">Order summary</h2>
           <div class="prebook-muted" style="margin-top:14px"><%= product.name %> · Pre-booking</div>
           <label class="prebook-label" for="prebook-quantity">Quantity</label>
@@ -95,45 +111,248 @@
             <output id="prebook-quantity" aria-live="polite" style="min-width:32px;text-align:center;font-weight:800">1</output>
             <button class="prebook-btn prebook-outline" id="quantity-plus" type="button" aria-label="Increase quantity" style="padding:8px 16px">+</button>
           </div>
-          <div class="prebook-total"><span>Advance payment</span><span id="prebook-total">$<%= advancePerUnit %> USD</span></div>
-          <p class="prebook-muted" style="margin-top:16px">$<%= advancePerUnit %> USD per unit. This advance is credited toward the final product invoice. It is not the full product price; the remaining balance will be payable later.</p>
-          <div class="prebook-note">Checkout is a preview only. No order is created and no payment is collected until the HDFC payment integration is completed and enabled.</div>
-          <a href="/products/<%= product.slug %>/prebook/payment-failed" style="display:inline-block;margin-top:20px;color:#b45309;font-size:13px;text-decoration:underline">Preview checkout-unavailable state</a>
+          <div style="margin-top:22px">
+            <label class="prebook-label" for="prebook-coupon">Coupon code</label>
+            <div class="prebook-coupon">
+              <input id="prebook-coupon" type="text" placeholder="Enter coupon code" autocomplete="off" maxlength="32" />
+              <button id="prebook-apply-coupon" type="button">Apply</button>
+            </div>
+            <p id="prebook-coupon-message" class="prebook-coupon-message" role="status" aria-live="polite"></p>
+          </div>
+          <div class="prebook-price-row"><span>Product subtotal</span><strong id="prebook-product-subtotal">$999.00 USD</strong></div>
+          <div class="prebook-price-row"><span>Coupon discount</span><strong id="prebook-discount">−$0.00 USD</strong></div>
+          <div class="prebook-price-row prebook-price-final"><span>Discounted product total</span><strong id="prebook-discounted-total">$999.00 USD</strong></div>
+          <div class="prebook-total"><span>Advance payment due now</span><span id="prebook-total">$<%= advancePerUnit %> USD</span></div>
+          <div class="prebook-price-row"><span>Estimated balance after advance</span><strong id="prebook-balance">$900.00 USD</strong></div>
+          <button
+            class="prebook-btn prebook-primary"
+            id="prebook-pay-button"
+            type="submit"
+            form="prebook-preview-form"
+            style="width:100%;margin-top:20px"
+            <%= razorpayConfig && razorpayConfig.enabled ? "" : "disabled aria-disabled='true'" %>>
+            <%= razorpayConfig && razorpayConfig.enabled ? "Proceed to Checkout — $" + advancePerUnit + " USD" : "Checkout temporarily unavailable" %>
+          </button>
+          <p class="prebook-muted" style="margin-top:16px">The $99.00 USD advance per unit is charged now and credited toward the final product invoice. It is not the full product price.</p>
         </aside>
       </div>
+      <% if (razorpayConfig && razorpayConfig.enabled) { %>
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+      <% } %>
       <script>
         (function(){
-          var form=document.getElementById('prebook-preview-form');
-          var quantity=1;
-          var output=document.getElementById('prebook-quantity');
-          var total=document.getElementById('prebook-total');
-          var advancePerUnit=<%= Number(advancePayment.advancePaymentCentsPerUnit) / 100 %>;
-          function updateTotal(){if(total)total.textContent='
-          var minus=document.getElementById('quantity-minus');
-          var plus=document.getElementById('quantity-plus');
-          if(minus)minus.addEventListener('click',function(){quantity=Math.max(1,quantity-1);output.textContent=quantity;updateTotal();});
-          if(plus)plus.addEventListener('click',function(){quantity=Math.min(99,quantity+1);output.textContent=quantity;updateTotal();});
-          if(!form)return;
-          form.addEventListener('submit',function(event){
+          var form = document.getElementById('prebook-preview-form');
+          var quantity = 1;
+          var output = document.getElementById('prebook-quantity');
+          var total = document.getElementById('prebook-total');
+          var advancePerUnit = <%= Number(advancePayment.advancePaymentCentsPerUnit) / 100 %>;
+          var productPricePerUnit = 999;
+          var couponInput = document.getElementById('prebook-coupon');
+          var applyCouponButton = document.getElementById('prebook-apply-coupon');
+          var couponMessage = document.getElementById('prebook-coupon-message');
+          var appliedCoupon = '';
+          var payButton = document.getElementById('prebook-pay-button');
+          var message = document.getElementById('prebook-payment-message');
+          var razorpayEnabled = <%- JSON.stringify(Boolean(razorpayConfig && razorpayConfig.enabled)) %>;
+          var razorpayKeyId = <%- JSON.stringify(razorpayConfig ? razorpayConfig.keyId : "") %>;
+          var productSlug = <%- JSON.stringify(product.slug) %>;
+
+          function formatUsd(amount) {
+            return '$' + amount.toFixed(2) + ' USD';
+          }
+
+          function updateTotal() {
+            var subtotal = productPricePerUnit * quantity;
+            var discount = appliedCoupon === 'CES27' ? Math.round(subtotal * 20) / 100 : 0;
+            var discountedTotal = subtotal - discount;
+            var advance = advancePerUnit * quantity;
+            var balance = discountedTotal - advance;
+
+            var subtotalElement = document.getElementById('prebook-product-subtotal');
+            var discountElement = document.getElementById('prebook-discount');
+            var discountedElement = document.getElementById('prebook-discounted-total');
+            var balanceElement = document.getElementById('prebook-balance');
+
+            if (subtotalElement) subtotalElement.textContent = formatUsd(subtotal);
+            if (discountElement) discountElement.textContent = '−' + formatUsd(discount);
+            if (discountedElement) discountedElement.textContent = formatUsd(discountedTotal);
+            if (total) total.textContent = formatUsd(advance);
+            if (balanceElement) balanceElement.textContent = formatUsd(balance);
+
+            if (payButton && razorpayEnabled) {
+              payButton.textContent = 'Proceed to Checkout — ' + formatUsd(advance);
+            }
+          }
+
+          if (applyCouponButton) {
+            applyCouponButton.addEventListener('click', function() {
+              var enteredCode = String(couponInput ? couponInput.value : '').trim().toUpperCase();
+
+              if (!enteredCode) {
+                appliedCoupon = '';
+                if (couponMessage) {
+                  couponMessage.textContent = 'Enter a coupon code or leave it blank.';
+                  couponMessage.style.color = '#667085';
+                }
+              } else if (enteredCode === 'CES27') {
+                appliedCoupon = 'CES27';
+                if (couponInput) couponInput.value = appliedCoupon;
+                if (couponMessage) {
+                  couponMessage.textContent = 'CES27 applied — 20% discount on the Electron product price.';
+                  couponMessage.style.color = '#15803d';
+                }
+              } else {
+                appliedCoupon = '';
+                if (couponMessage) {
+                  couponMessage.textContent = 'Invalid coupon code. Please check and try again.';
+                  couponMessage.style.color = '#b42318';
+                }
+              }
+
+              updateTotal();
+            });
+          }
+
+          if (couponInput) {
+            couponInput.addEventListener('input', function() {
+              appliedCoupon = '';
+              if (couponMessage) couponMessage.textContent = '';
+              updateTotal();
+            });
+          }
+
+          updateTotal();
+
+          var minus = document.getElementById('quantity-minus');
+          var plus = document.getElementById('quantity-plus');
+
+          if (minus) {
+            minus.addEventListener('click', function() {
+              quantity = Math.max(1, quantity - 1);
+              if (output) output.textContent = quantity;
+              updateTotal();
+            });
+          }
+
+          if (plus) {
+            plus.addEventListener('click', function() {
+              quantity = Math.min(99, quantity + 1);
+              if (output) output.textContent = quantity;
+              updateTotal();
+            });
+          }
+
+          if (!form) return;
+
+          function showMessage(text) {
+            if (message) {
+              message.textContent = text;
+              message.hidden = false;
+            }
+          }
+
+          async function postJson(url, payload) {
+            var response = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            var data = await response.json().catch(function() { return {}; });
+            if (!response.ok) {
+              throw new Error(data.error || 'The request could not be completed.');
+            }
+            return data;
+          }
+
+          form.addEventListener('submit', async function(event) {
             event.preventDefault();
-            if(!form.reportValidity())return;
-            window.location.href='/products/<%= product.slug %>/prebook/confirmed';
-          });
-        })();
-      </script>
-    <% } %>
-  </div>
-</section>
-+(advancePerUnit*quantity).toFixed(2)+' USD';}
-          var minus=document.getElementById('quantity-minus');
-          var plus=document.getElementById('quantity-plus');
-          if(minus)minus.addEventListener('click',function(){quantity=Math.max(1,quantity-1);output.textContent=quantity;});
-          if(plus)plus.addEventListener('click',function(){quantity=Math.min(99,quantity+1);output.textContent=quantity;});
-          if(!form)return;
-          form.addEventListener('submit',function(event){
-            event.preventDefault();
-            if(!form.reportValidity())return;
-            window.location.href='/products/<%= product.slug %>/prebook/confirmed';
+            if (!form.reportValidity()) return;
+            if (!razorpayEnabled) {
+              showMessage('Online checkout is currently disabled.');
+              return;
+            }
+            if (!window.Razorpay) {
+              showMessage('Razorpay Checkout could not load. Please refresh and try again.');
+              return;
+            }
+
+            var fields = new FormData(form);
+            var customer = {
+              name: String(fields.get('name') || ''),
+              email: String(fields.get('email') || ''),
+              contact: String(fields.get('phone') || '')
+            };
+
+            payButton.disabled = true;
+            showMessage('Creating your secure checkout order...');
+
+            try {
+              var order = await postJson('/api/create-order', {
+                product_slug: productSlug,
+                quantity: quantity,
+                coupon_code: appliedCoupon,
+                customer: {
+                  name: customer.name,
+                  email: customer.email,
+                  contact: customer.contact,
+                  company: String(fields.get('company') || ''),
+                  gstin: String(fields.get('gstin') || '')
+                }
+              });
+
+              var checkout = new window.Razorpay({
+                key: razorpayKeyId,
+                amount: order.amount,
+                currency: order.currency,
+                name: 'Atomo',
+                description: order.product_name + ' pre-booking advance',
+                order_id: order.order_id,
+                prefill: customer,
+                theme: { color: '#f76b18' },
+                modal: {
+                  ondismiss: function() {
+                    payButton.disabled = false;
+                    showMessage('Checkout was closed. No successful payment was confirmed.');
+                  }
+                },
+                handler: async function(paymentResponse) {
+                  showMessage('Payment received by Razorpay. Verifying payment...');
+                  try {
+                    var result = await postJson('/api/verify-payment', {
+                      razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                      razorpay_order_id: paymentResponse.razorpay_order_id,
+                      razorpay_signature: paymentResponse.razorpay_signature
+                    });
+
+                    if (!result.verified) {
+                      throw new Error('Payment verification was not successful.');
+                    }
+
+                    if (!result.success_url) {
+                      throw new Error(
+                        "Payment was verified, but the confirmation page link is unavailable. " +
+                        "Please contact Atomo with booking reference: " + result.booking_reference
+                      );
+                    }
+
+                    window.location.assign(result.success_url);
+                  } catch (error) {
+                    showMessage(error.message + ' If money was deducted, contact Atomo before retrying.');
+                    payButton.disabled = false;
+                  }
+                }
+              });
+
+              checkout.on('payment.failed', function() {
+                showMessage('Razorpay could not complete the payment. Please try again or contact Atomo if money was deducted.');
+                payButton.disabled = false;
+              });
+
+              checkout.open();
+            } catch (error) {
+              showMessage(error.message);
+              payButton.disabled = false;
+            }
           });
         })();
       </script>

@@ -22,3 +22,6 @@ yarn-error.log*
 
 # env files
 .env*
+
+# Local pre-booking database (customer/payment records)
+/.local-data/

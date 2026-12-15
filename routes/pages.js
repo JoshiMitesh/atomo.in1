@@ -27,6 +27,13 @@ const { developerHeroPages, developerHeroPathSet } = require("../content/develop
 const devPages = require("../content/developers/pages");
 const { loadLegacyProductPage, isLegacyProductSlug } = require("../lib/legacy-product-pages");
 const { getPrebookingPaymentDetails } = require("../lib/payments/prebooking");
+const { getPublicRazorpayConfig } = require("../lib/payments/razorpay");
+
+const { getRazorpayConfig } = require("../lib/payments/razorpay");
+const { getBookingByReference } = require("../lib/payments/booking-store");
+const { isValidBookingAccessToken } = require("../lib/payments/booking-access");
+const { createAdvanceReceiptPdf } = require("../lib/payments/advance-receipt");
+
 
 const router = express.Router();
 
@@ -41,6 +48,7 @@ function renderPage(res, view, { path, meta, ...locals }) {
       meta,
       path,
       site: siteConfig,
+      disableAnalytics: locals.disableAnalytics,
       year: new Date().getFullYear(),
       orgJsonLd: organizationJsonLd(),
       websiteJsonLd: locals.websiteJsonLd,
@@ -225,7 +233,7 @@ router.get("/products/compare", (req, res) => {
 
 router.get("/products/:slug/prebook", (req, res) => {
   const product = getProduct(req.params.slug);
-  if (!product) return res.status(404).render("404", {
+  if (!product || product.slug !== "electron") return res.status(404).render("404", {
     meta: createMetadata({ title: "Page Not Found | Atomo", description: "The page you requested could not be found.", path: req.path, noindex: true }),
     path: req.path,
   });
@@ -241,14 +249,104 @@ router.get("/products/:slug/prebook", (req, res) => {
     product,
     prebookStage: "cart",
     prebookingPayment: getPrebookingPaymentDetails(),
+    razorpayConfig: getPublicRazorpayConfig(),
   });
+});
+
+
+function findAuthorizedPrebooking(req, product) {
+  const reference = String(req.query.reference || "");
+  const token = String(req.query.token || "");
+
+  if (!/^ATM-[A-F0-9]{12}$/.test(reference)) return null;
+
+  let config;
+  try {
+    config = getRazorpayConfig();
+  } catch {
+    return null;
+  }
+
+  if (!isValidBookingAccessToken(reference, token, config.keySecret)) {
+    return null;
+  }
+
+  const booking = getBookingByReference(reference);
+
+  if (
+    !booking ||
+    booking.productSlug !== product.slug ||
+    booking.paymentStatus !== "captured" ||
+    booking.bookingStatus !== "payment_received_pending_confirmation" ||
+    booking.currency !== "USD"
+  ) {
+    return null;
+  }
+
+  return booking;
+}
+
+router.get("/products/:slug/prebook/success", (req, res) => {
+  const product = getProduct(req.params.slug);
+  if (!product) return res.sendStatus(404);
+
+  const booking = findAuthorizedPrebooking(req, product);
+  if (!booking) return res.sendStatus(404);
+
+  res.set({
+    "Cache-Control": "no-store, private",
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex, nofollow",
+  });
+
+  const token = String(req.query.token);
+  const reference = booking.bookingReference;
+  const receiptUrl =
+    `/products/${encodeURIComponent(product.slug)}/prebook/receipt` +
+    `?reference=${encodeURIComponent(reference)}` +
+    `&token=${encodeURIComponent(token)}`;
+
+  const meta = createMetadata({
+    title: "Pre-booking Payment Confirmed | " + product.name + " | Atomo",
+    description: "Your advance payment has been verified.",
+    path: req.path,
+    noindex: true,
+  });
+
+  return renderPage(res, "products/prebook-success", {
+    path: req.path,
+    meta,
+    product,
+    booking,
+    receiptUrl,
+    disableAnalytics: true,
+  });
+});
+
+router.get("/products/:slug/prebook/receipt", (req, res) => {
+  const product = getProduct(req.params.slug);
+  if (!product) return res.sendStatus(404);
+
+  const booking = findAuthorizedPrebooking(req, product);
+  if (!booking) return res.sendStatus(404);
+
+  res.set({
+    "Cache-Control": "no-store, private",
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex, nofollow",
+    "Content-Type": "application/pdf",
+    "Content-Disposition":
+      `attachment; filename="Atomo-Advance-Receipt-${booking.bookingReference}.pdf"`,
+  });
+
+  return createAdvanceReceiptPdf(booking, res);
 });
 
 router.get("/products/:slug/prebook/:stage", (req, res) => {
   const product = getProduct(req.params.slug);
-  const stageMap = { confirmed: "confirmed", "payment-failed": "failed" };
+  const stageMap = { "payment-failed": "failed" };
   const prebookStage = stageMap[req.params.stage];
-  if (!product || !prebookStage) return res.status(404).render("404", {
+  if (!product || product.slug !== "electron" || !prebookStage) return res.status(404).render("404", {
     meta: createMetadata({ title: "Page Not Found | Atomo", description: "The page you requested could not be found.", path: req.path, noindex: true }),
     path: req.path,
   });
@@ -265,6 +363,7 @@ router.get("/products/:slug/prebook/:stage", (req, res) => {
     product,
     prebookStage,
     prebookingPayment: getPrebookingPaymentDetails(),
+    razorpayConfig: getPublicRazorpayConfig(),
   });
 });
 

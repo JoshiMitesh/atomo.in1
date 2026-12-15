@@ -1,0 +1,109 @@
+<style>
+  .prebook-shell{padding:54px 20px 76px;background:#f8fafc}
+  .prebook-wrap{margin:0 auto;width:100%;max-width:760px}
+  .prebook-card{background:#fff;border:1px solid #e6e7eb;border-radius:18px;padding:28px;box-shadow:0 8px 30px rgba(15,23,42,.05)}
+  .prebook-status{text-align:center;padding:38px 24px}
+  .prebook-status-icon{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:0 auto 20px;background:#fff1e8;color:#e9681b;font-size:30px;font-weight:900}
+  .prebook-eyebrow{color:#e9681b;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .prebook-title{font-size:32px;line-height:1.2;font-weight:850;color:#20242c;margin:12px 0}
+  .prebook-muted{color:#667085;font-size:14px;line-height:1.65}
+  .prebook-total{display:flex;justify-content:space-between;gap:18px;border-top:1px solid #e6e7eb;padding:15px 0;color:#475467;font-size:14px}
+  .prebook-total strong{color:#20242c;text-align:right;overflow-wrap:anywhere}
+  .prebook-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.6;margin-top:20px}
+  .prebook-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .prebook-btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:10px;font-size:14px;font-weight:750;text-decoration:none}
+  .prebook-primary{background:#f76b18;color:#fff;border:2px solid #f76b18}
+  .prebook-outline{background:#fff;color:#ed6b1d;border:2px solid #ed6b1d}
+  @media(max-width:600px){.prebook-shell{padding:28px 14px 48px}.prebook-card{padding:20px}.prebook-title{font-size:27px}.prebook-actions .prebook-btn{width:100%}.prebook-total{font-size:13px}}
+</style>
+<section class="prebook-shell">
+  <div class="prebook-wrap" style="max-width:760px">
+    <div class="prebook-card prebook-status">
+      <div class="prebook-status-icon">✓</div>
+      <p class="prebook-eyebrow">Atomo · <%= product.name %></p>
+      <h1 class="prebook-title">Payment Successful</h1>
+      <h2 style="font-size:20px;font-weight:800;margin:14px 0">
+        Your advance payment has been verified.
+      </h2>
+      <p class="prebook-muted">
+        Razorpay confirmed your payment. Your pre-booking is recorded and
+        Atomo confirmation is pending.
+      </p>
+    </div>
+
+    <div class="prebook-card" style="margin-top:20px">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:18px">
+        Payment details
+      </h2>
+
+      <div class="prebook-total">
+        <span>Booking reference</span>
+        <strong><%= booking.bookingReference %></strong>
+      </div>
+      <div class="prebook-total">
+        <span>Product</span>
+        <strong><%= booking.productName %></strong>
+      </div>
+      <div class="prebook-total">
+        <span>Quantity</span>
+        <strong><%= booking.quantity %></strong>
+      </div>
+
+      <% if (booking.productUnitPriceMinor != null) { %>
+        <div class="prebook-total">
+          <span>Product unit price</span>
+          <strong>$<%= (booking.productUnitPriceMinor / 100).toFixed(2) %> USD</strong>
+        </div>
+        <div class="prebook-total">
+          <span>Coupon code</span>
+          <strong><%= booking.couponCode || "No coupon" %></strong>
+        </div>
+        <div class="prebook-total">
+          <span>Discount</span>
+          <strong><%= booking.discountPercent %>% ($<%= (booking.discountUnitMinor * booking.quantity / 100).toFixed(2) %> USD)</strong>
+        </div>
+        <div class="prebook-total">
+          <span>Discounted product total</span>
+          <strong>$<%= (booking.discountedUnitPriceMinor * booking.quantity / 100).toFixed(2) %> USD</strong>
+        </div>
+        <div class="prebook-total">
+          <span>Remaining balance after advance</span>
+          <strong>$<%= (booking.balanceUnitMinor * booking.quantity / 100).toFixed(2) %> USD</strong>
+        </div>
+      <% } %>
+
+      <div class="prebook-total">
+        <span>Amount received</span>
+        <strong>$<%= (booking.amount / 100).toFixed(2) %> USD</strong>
+      </div>
+      <div class="prebook-total">
+        <span>Payment status</span>
+        <strong>Captured</strong>
+      </div>
+      <div class="prebook-total">
+        <span>Razorpay payment ID</span>
+        <strong style="overflow-wrap:anywhere"><%= booking.paymentId %></strong>
+      </div>
+      <div class="prebook-total">
+        <span>Advance credit status</span>
+        <strong>Pending allocation</strong>
+      </div>
+
+      <div class="prebook-note">
+        This is an advance payment only, not the full product price.
+        The advance has been received but has not yet been applied to a
+        final invoice. Atomo confirmation is pending.
+      </div>
+
+      <div class="prebook-actions">
+        <a class="prebook-btn prebook-primary" href="<%= receiptUrl %>">
+          Download Advance Payment Receipt (PDF)
+        </a>
+        <a class="prebook-btn prebook-outline"
+           href="/products/<%= product.slug %>">
+          Back to product
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -47,11 +47,7 @@ router.get("/blogs/:slugOrId", (req, res) => {
 const { contactApiSchema } = require("../lib/validation/contact");
 const { appendContactToGoogleSheet } = require("../lib/integrations/google-sheets-contact");
 
-function getClientIp(req) {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (forwarded) return String(forwarded).split(",")[0].trim();
-  return req.headers["x-real-ip"] || req.ip || "unknown";
-}
+const { getClientIp } = require("../lib/security/client-ip");
 
 router.post("/contact", async (req, res) => {
   const ip = getClientIp(req);
@@ -85,6 +81,459 @@ router.post("/contact", async (req, res) => {
     return res.status(503).json({
       error: error.message || "Unable to send message. Please try again in a few minutes.",
       hint: "Update Google Apps Script from scripts/google-apps-script/contact-form.gs, then Deploy → New deployment.",
+    });
+  }
+});
+
+
+const { getProduct } = require("../content/products");
+const {
+  calculateAmount,
+  getRazorpayClient,
+  isValidPaymentSignature,
+  isValidWebhookSignature,
+  createReceipt,
+  validateQuantity,
+} = require("../lib/payments/razorpay");
+
+const { createBookingAccessToken } = require("../lib/payments/booking-access");
+const { getElectronPricing } = require("../lib/payments/product-pricing");
+
+const {
+  createPendingBooking,
+  getBookingByOrderId,
+  recordCapturedPayment,
+  processCapturedWebhook,
+} = require("../lib/payments/booking-store");
+
+function paymentFeatureEnabled() {
+  return String(process.env.RAZORPAY_ENABLED || "false").toLowerCase() === "true";
+}
+
+function paymentRateLimit(req, action, limit) {
+  const result = rateLimit({
+    key: `razorpay:${action}:${getClientIp(req)}`,
+    limit,
+    windowMs: 15 * 60 * 1000,
+  });
+  return result;
+}
+
+router.post("/create-order", async (req, res) => {
+  const limit = paymentRateLimit(req, "create", 10);
+  if (!limit.success) {
+    return res.status(429).json({ error: "Too many checkout attempts. Please try again later." });
+  }
+
+  if (!paymentFeatureEnabled()) {
+    return res.status(503).json({ error: "Online pre-booking is not enabled yet." });
+  }
+
+  const productSlug = String(req.body?.product_slug || "").trim().toLowerCase();
+  const product = getProduct(productSlug);
+  if (!product) {
+    return res.status(400).json({ error: "Please select a valid Atomo product." });
+  }
+
+  if (product.slug !== "electron") {
+    return res.status(403).json({
+      error: "Pre-booking is currently available only for Electron.",
+    });
+  }
+
+  const customer = {
+    customerName: String(req.body?.customer?.name || "").trim(),
+    customerEmail: String(req.body?.customer?.email || "").trim().toLowerCase(),
+    customerPhone: String(req.body?.customer?.contact || "").trim(),
+    company: String(req.body?.customer?.company || "").trim(),
+    gstin: String(req.body?.customer?.gstin || "").trim().toUpperCase(),
+  };
+
+  if (
+    customer.customerName.length < 2 ||
+    customer.customerName.length > 120 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.customerEmail) ||
+    customer.customerEmail.length > 254 ||
+    customer.customerPhone.length < 7 ||
+    customer.customerPhone.length > 25 ||
+    customer.company.length > 160 ||
+    customer.gstin.length > 20
+  ) {
+    return res.status(400).json({ error: "Please provide valid contact details." });
+  }
+
+  let quantity;
+  let amount;
+  let pricing;
+
+  try {
+    quantity = validateQuantity(req.body?.quantity);
+
+    // Coupon and product pricing are always calculated on the server.
+    pricing = getElectronPricing(req.body?.coupon_code || "", quantity);
+
+    // Keep the Razorpay charge limited to the $99 advance per device.
+    amount = calculateAmount(quantity);
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+
+  try {
+    const { client, config } = getRazorpayClient();
+    const order = await client.orders.create({
+      amount,
+      currency: config.currency,
+      receipt: createReceipt(),
+      notes: {
+        purpose: "atomo_prebooking",
+        product_slug: product.slug,
+        product_name: product.name,
+        quantity: String(quantity),
+        advance_per_unit: String(calculateAmount(1)),
+      },
+    });
+
+    let booking;
+    try {
+      booking = createPendingBooking({
+        orderId: order.id,
+        productSlug: product.slug,
+        productName: product.name,
+        quantity,
+        amount,
+        currency: config.currency,
+        pricing,
+        ...customer,
+      });
+    } catch (storageError) {
+      console.error("[prebooking] Unable to save pending booking:", storageError.message);
+      return res.status(503).json({
+        error: "We could not save your booking details. Checkout has not been started. Please try again.",
+      });
+    }
+
+    return res.status(201).json({
+      order_id: order.id,
+      booking_reference: booking.bookingReference,
+      amount: order.amount,
+      currency: order.currency,
+      key_id: config.keyId,
+      product_name: product.name,
+      quantity,
+      advance_per_unit: calculateAmount(1),
+      product_pricing: {
+        product_unit_price_minor: pricing.productUnitPriceMinor,
+        coupon_code: pricing.couponCode,
+        discount_percent: pricing.discountPercent,
+        discount_unit_minor: pricing.discountUnitMinor,
+        discounted_unit_price_minor: pricing.discountedUnitPriceMinor,
+        balance_unit_minor: pricing.balanceUnitMinor,
+        product_total_minor: pricing.productTotalMinor,
+        discount_total_minor: pricing.discountTotalMinor,
+        discounted_total_minor: pricing.discountedTotalMinor,
+        advance_total_minor: pricing.advanceTotalMinor,
+        balance_total_minor: pricing.balanceTotalMinor,
+      },
+    });
+  } catch (error) {
+    console.error("[razorpay] Order creation failed:", error.message);
+    return res.status(502).json({ error: "Unable to start checkout. Please try again." });
+  }
+});
+
+router.post("/verify-payment", async (req, res) => {
+  const limit = paymentRateLimit(req, "verify", 20);
+  if (!limit.success) {
+    return res.status(429).json({ error: "Too many verification attempts. Please try again later." });
+  }
+
+  if (!paymentFeatureEnabled()) {
+    return res.status(503).json({ error: "Online pre-booking is not enabled yet." });
+  }
+
+  const orderId = String(req.body?.razorpay_order_id || "");
+  const paymentId = String(req.body?.razorpay_payment_id || "");
+  const signature = String(req.body?.razorpay_signature || "");
+
+  if (
+    !/^order_[A-Za-z0-9]+$/.test(orderId) ||
+    !/^pay_[A-Za-z0-9]+$/.test(paymentId) ||
+    !/^[a-f0-9]{64}$/i.test(signature)
+  ) {
+    return res.status(400).json({ error: "Invalid payment verification details." });
+  }
+
+  try {
+    const { client, config } = getRazorpayClient();
+
+    if (!isValidPaymentSignature({
+      orderId,
+      paymentId,
+      signature,
+      secret: config.keySecret,
+    })) {
+      return res.status(400).json({ error: "Payment signature verification failed." });
+    }
+
+    // Fetch both records from Razorpay; never trust browser-supplied amounts.
+    const order = await client.orders.fetch(orderId);
+    const payment = await client.payments.fetch(paymentId);
+
+    const notes = order.notes || {};
+    const product = getProduct(String(notes.product_slug || ""));
+    const quantity = Number(notes.quantity);
+    const expectedAmount = product ? calculateAmount(quantity) : 0;
+
+    if (
+      order.id !== orderId ||
+      payment.id !== paymentId ||
+      !product ||
+      product.slug !== "electron" ||
+      notes.purpose !== "atomo_prebooking" ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 99 ||
+      order.amount !== expectedAmount ||
+      order.currency !== config.currency ||
+      payment.order_id !== orderId ||
+      payment.amount !== expectedAmount ||
+      payment.currency !== config.currency
+    ) {
+      return res.status(400).json({ error: "The payment does not match this pre-booking order." });
+    }
+
+    if (payment.status !== "captured" || order.status !== "paid") {
+      return res.status(409).json({
+        verified: false,
+        payment_status: payment.status,
+        error: "Payment has not been captured yet. Please contact Atomo if money was deducted.",
+      });
+    }
+
+    const booking = getBookingByOrderId(orderId);
+    if (
+      !booking ||
+      booking.productSlug !== product.slug ||
+      booking.productName !== product.name ||
+      booking.quantity !== quantity ||
+      booking.amount !== expectedAmount ||
+      booking.currency !== config.currency
+    ) {
+      return res.status(409).json({
+        verified: false,
+        error: "No matching saved booking was found. Please contact Atomo before retrying.",
+      });
+    }
+
+    const savedPayment = recordCapturedPayment({
+      orderId,
+      paymentId,
+      amount: payment.amount,
+      currency: payment.currency,
+    });
+
+    const accessToken = createBookingAccessToken(
+      savedPayment.bookingReference,
+      config.keySecret
+    );
+    const successUrl =
+      `/products/${encodeURIComponent(product.slug)}/prebook/success` +
+      `?reference=${encodeURIComponent(savedPayment.bookingReference)}` +
+      `&token=${encodeURIComponent(accessToken)}`;
+
+    return res.json({
+      verified: true,
+      success_url: successUrl,
+      payment_status: "captured",
+      payment_id: payment.id,
+      order_id: order.id,
+      booking_reference: savedPayment.bookingReference,
+      booking_status: savedPayment.bookingStatus,
+      advance_credit_status: savedPayment.advanceCreditStatus,
+      product: product.name,
+      quantity,
+      amount: expectedAmount,
+      currency: config.currency,
+      message: "Payment verified and booking recorded. Atomo confirmation is pending.",
+    });
+  } catch (error) {
+    console.error("[razorpay] Payment verification failed:", error.message);
+    return res.status(502).json({
+      error: "Unable to verify payment with Razorpay. Please contact Atomo before retrying.",
+    });
+  }
+});
+
+
+// Razorpay server-to-server payment webhook.
+router.post("/razorpay/webhook", async (req, res) => {
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  const signature = req.headers["x-razorpay-signature"];
+  const eventId = req.headers["x-razorpay-event-id"];
+
+  console.log("[razorpay] Webhook received:", {
+    hasRawBody: Buffer.isBuffer(req.rawBody),
+    rawBodyLength: req.rawBody?.length || 0,
+    hasSignature: typeof signature === "string",
+    hasEventId: typeof eventId === "string",
+  });
+
+  if (!webhookSecret) {
+    console.error("[razorpay] Webhook secret is not configured.");
+    return res.status(503).json({ error: "Webhook is not configured." });
+  }
+
+  if (
+    !Buffer.isBuffer(req.rawBody) ||
+    !isValidWebhookSignature({
+      rawBody: req.rawBody,
+      signature,
+      secret: webhookSecret,
+    })
+  ) {
+    console.error("[razorpay] Webhook rejected: signature validation failed.");
+    return res.status(400).json({ error: "Invalid webhook signature." });
+  }
+
+  if (
+    typeof eventId !== "string" ||
+    !/^[A-Za-z0-9_-]{1,128}$/.test(eventId)
+  ) {
+    console.error("[razorpay] Webhook rejected: invalid event ID.");
+    return res.status(400).json({ error: "Invalid webhook event ID." });
+  }
+
+  let event;
+  try {
+    event = JSON.parse(req.rawBody.toString("utf8"));
+  } catch {
+    return res.status(400).json({ error: "Invalid webhook payload." });
+  }
+
+  const eventType = event?.event;
+
+  // Acknowledge valid but unrelated events without processing them.
+  if (!["payment.captured", "order.paid"].includes(eventType)) {
+    return res.json({ received: true, ignored: true });
+  }
+
+  const paymentEntity = event?.payload?.payment?.entity;
+  const paymentId = paymentEntity?.id;
+  const orderId = paymentEntity?.order_id;
+
+  if (
+    typeof paymentId !== "string" ||
+    !/^pay_[A-Za-z0-9]+$/.test(paymentId) ||
+    typeof orderId !== "string" ||
+    !/^order_[A-Za-z0-9]+$/.test(orderId)
+  ) {
+    return res.status(400).json({ error: "Invalid payment event details." });
+  }
+
+  try {
+    if (!paymentFeatureEnabled()) {
+      return res.status(503).json({ error: "Payment processing is disabled." });
+    }
+
+    const { client, config } = getRazorpayClient();
+
+    // Fetch authoritative records from Razorpay, not just the webhook payload.
+    const [order, payment] = await Promise.all([
+      client.orders.fetch(orderId),
+      client.payments.fetch(paymentId),
+    ]);
+
+    const notes = order.notes || {};
+    const product = getProduct(String(notes.product_slug || ""));
+    const quantity = Number(notes.quantity);
+    const expectedAmount = product ? calculateAmount(quantity) : 0;
+
+    if (
+      order.id !== orderId ||
+      payment.id !== paymentId ||
+      payment.order_id !== orderId ||
+      !product ||
+      product.slug !== "electron" ||
+      notes.purpose !== "atomo_prebooking" ||
+      notes.product_name !== product.name ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 99 ||
+      order.amount !== expectedAmount ||
+      payment.amount !== expectedAmount ||
+      order.currency !== config.currency ||
+      payment.currency !== config.currency
+    ) {
+      console.error("[razorpay] Webhook payment does not match its order.");
+      return res.status(400).json({
+        error: "Payment does not match the pre-booking order.",
+      });
+    }
+
+    if (payment.status !== "captured" || order.status !== "paid") {
+      // Acknowledge the event; a later captured/paid event can update the booking.
+      return res.json({
+        received: true,
+        ignored: true,
+        reason: "Payment is not yet captured and paid.",
+      });
+    }
+
+    const booking = getBookingByOrderId(orderId);
+
+    if (
+      !booking ||
+      booking.productSlug !== product.slug ||
+      booking.productName !== product.name ||
+      booking.quantity !== quantity ||
+      booking.amount !== expectedAmount ||
+      booking.currency !== config.currency
+    ) {
+      console.error("[razorpay] No matching saved booking for webhook order.");
+      // Return a server error so Razorpay can retry delivery.
+      return res.status(500).json({
+        error: "Matching booking is not available yet.",
+      });
+    }
+
+    const result = processCapturedWebhook({
+      eventId,
+      eventType,
+      orderId,
+      paymentId,
+      amount: payment.amount,
+      currency: payment.currency,
+      productSlug: product.slug,
+      productName: product.name,
+      quantity,
+    });
+
+    return res.json({
+      received: true,
+      duplicate: result.duplicate,
+      booking_reference: result.bookingReference,
+      payment_status: result.paymentStatus,
+    });
+  } catch (error) {
+    const safeFields = (value) => {
+      if (!value || typeof value !== "object") return value;
+      const result = {};
+      for (const key of ["code", "description", "source", "step", "reason", "field", "statusCode"]) {
+        if (value[key] !== undefined) result[key] = value[key];
+      }
+      return result;
+    };
+
+    console.error("[razorpay] Webhook processing failed:", {
+      errorType: typeof error,
+      errorName: error?.name,
+      errorMessage: error?.message,
+      errorKeys: error && typeof error === "object" ? Object.keys(error) : [],
+      errorDetails: safeFields(error),
+      nestedError: safeFields(error?.error),
+    });
+    return res.status(500).json({
+      error: "Unable to process payment webhook. Please retry delivery.",
     });
   }
 });

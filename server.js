@@ -38,7 +38,13 @@ app.locals.assetVersion = assetVersion;
 app.locals.getCta = require("./lib/cta").getCta;
 
 app.use(compression());
-app.use(express.json());
+app.use(express.json({
+  verify(req, res, buf) {
+    if (req.originalUrl === "/api/razorpay/webhook") {
+      req.rawBody = Buffer.from(buf);
+    }
+  },
+}));
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/health", (req, res) => {

@@ -47,7 +47,7 @@
   <meta name="twitter:description" content="<%= meta.description %>" />
   <meta name="twitter:image" content="<%= meta.ogImage %>" />
   <meta name="twitter:image:alt" content="<%= meta.ogImageAlt || meta.title %>" />
-  <% if (site.googleAnalyticsId) { %>
+  <% if (site.googleAnalyticsId && !disableAnalytics) { %>
   <script async src="https://www.googletagmanager.com/gtag/js?id=<%= site.googleAnalyticsId %>"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
