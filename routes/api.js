@@ -98,6 +98,7 @@ const {
 
 const { createBookingAccessToken } = require("../lib/payments/booking-access");
 const { getElectronPricing } = require("../lib/payments/product-pricing");
+const { sendAdvanceInvoiceEmail } = require("../lib/payments/resend-invoice");
 
 const {
   createPendingBooking,
@@ -332,6 +333,13 @@ router.post("/verify-payment", async (req, res) => {
       currency: payment.currency,
     });
 
+    // Payment is already verified and persisted. Email failure must not undo checkout.
+    try {
+      await sendAdvanceInvoiceEmail(savedPayment.bookingReference);
+    } catch (emailError) {
+      console.error("[invoice-email] Unable to send verified invoice:", emailError.message);
+    }
+
     const accessToken = createBookingAccessToken(
       savedPayment.bookingReference,
       config.keySecret
@@ -507,6 +515,12 @@ router.post("/razorpay/webhook", async (req, res) => {
       productName: product.name,
       quantity,
     });
+
+    try {
+      await sendAdvanceInvoiceEmail(result.bookingReference || booking.bookingReference);
+    } catch (emailError) {
+      console.error("[invoice-email] Unable to send verified invoice from webhook:", emailError.message);
+    }
 
     return res.json({
       received: true,
