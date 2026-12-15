@@ -336,7 +336,7 @@ router.get("/products/:slug/prebook/receipt", (req, res) => {
     "X-Robots-Tag": "noindex, nofollow",
     "Content-Type": "application/pdf",
     "Content-Disposition":
-      `attachment; filename="Atomo-Advance-Receipt-${booking.bookingReference}.pdf"`,
+      `attachment; filename="Atomo-${booking.productSlug === "electron" ? "Advance-Invoice" : "Advance-Receipt"}-${booking.bookingReference}.pdf"`,
   });
 
   if (booking.productSlug === "electron") {
