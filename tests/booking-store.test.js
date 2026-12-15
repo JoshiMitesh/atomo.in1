@@ -6,6 +6,7 @@ import path from "node:path";
 const {
   createPendingBooking,
   getBookingByOrderId,
+  getOrCreateInvoiceReference,
   recordCapturedPayment,
   processCapturedWebhook,
 } = require("../lib/payments/booking-store");
@@ -50,6 +51,19 @@ describe("pre-booking store", () => {
   afterEach(() => {
     delete process.env.PREBOOKING_DB_PATH;
     fs.rmSync(tempDirectory, { recursive: true, force: true });
+  });
+
+  it("assigns one persistent invoice number per booking", () => {
+    const first = createBooking();
+    const second = createBooking("order_TEST456");
+
+    const firstInvoice = getOrCreateInvoiceReference(first.bookingReference);
+    const retryInvoice = getOrCreateInvoiceReference(first.bookingReference);
+    const secondInvoice = getOrCreateInvoiceReference(second.bookingReference);
+
+    expect(firstInvoice).toBe("INV-000010");
+    expect(retryInvoice).toBe(firstInvoice);
+    expect(secondInvoice).toBe("INV-000011");
   });
 
   it("creates and retrieves a pending booking", () => {
