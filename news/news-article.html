@@ -401,7 +401,7 @@
 
             try {
                 // Fetch news article - Update this URL based on your setup
-                const response = await fetch(`https://atomo.in:3007/api/news/${newsId}`);
+                const response = await fetch(`/api/news/${newsId}`);
 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
