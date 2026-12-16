@@ -33,7 +33,7 @@ const { getRazorpayConfig } = require("../lib/payments/razorpay");
 const { getBookingByReference, getOrCreateInvoiceReference } = require("../lib/payments/booking-store");
 const { isValidBookingAccessToken } = require("../lib/payments/booking-access");
 const { createAdvanceReceiptPdf } = require("../lib/payments/advance-receipt");
-const { readTeamMembers, readPressKitItems } = require("../lib/publishers/content-store");
+const { readTeamMembers, readPressKitItems, getPressKitDownload } = require("../lib/publishers/content-store");
 
 
 const router = express.Router();
@@ -1020,6 +1020,8 @@ router.get("/newsroom/article", (req, res) => {
     }),
   });
 });
+
+router.get("/press-kit/download/:id", (req, res) => { const file = getPressKitDownload(req.params.id); if (!file) return res.sendStatus(404); res.download(file.path, file.fileName); });
 
 router.get("/press-kit", (req, res) => {
   const breadcrumbs = [
