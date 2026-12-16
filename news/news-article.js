@@ -129,6 +129,11 @@
 
       articleHtml += `
         <div class="article-content">${formatArticleContent(newsItem.content)}</div>
+      `;
+      if (newsItem.linkedinEmbedUrl && /^https:\/\/www\\.linkedin\\.com\/embed\/feed\/update\/urn:li:(activity|share):\\d+$/.test(newsItem.linkedinEmbedUrl)) {
+        articleHtml += `<div class="linkedin-post-embed" style="margin:32px 0"><iframe title="Original LinkedIn post" src="${newsItem.linkedinEmbedUrl}" width="100%" height="620" frameborder="0" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p style="text-align:center;font-size:13px"><a href="${escapeHtml(newsItem.linkedinUrl)}" target="_blank" rel="noopener noreferrer">View original post on LinkedIn</a></p></div>`;
+      }
+      articleHtml += `
         <div class="article-navigation">
           <a href="/newsroom" class="back-link">← Back to Newsroom</a>
         </div>
