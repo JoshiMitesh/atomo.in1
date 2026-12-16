@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     imageSource = "fallback";
     try {
-      const data = await fetchJson(`https://atomo.in:3001/api/blogs?_=${Date.now()}`, 15000);
+      const data = await fetchJson(`/api/blogs?_=${Date.now()}`, 15000);
       if (Array.isArray(data) && data.length) {
         return data.map(({ content, ...rest }) => rest);
       }

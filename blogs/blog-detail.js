@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
       const blog = await fetchJson(
-        `https://atomo.in:3001/api/blogs/${encodeURIComponent(slugOrId)}?_=${Date.now()}`,
+        `/api/blogs/${encodeURIComponent(slugOrId)}?_=${Date.now()}`,
         15000,
       );
       if (blog && blog.title) return { blog, imageSource: "fallback" };
