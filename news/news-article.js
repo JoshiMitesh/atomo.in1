@@ -134,7 +134,7 @@
 
       const articleImages = Array.isArray(newsItem.images) && newsItem.images.length ? newsItem.images : (newsItem.image ? [newsItem.image] : []);
       if (articleImages.length) {
-        articleHtml += `<div class="article-image-gallery">${articleImages.map((src,index)=>`<img src="${escapeHtml(src)}" alt="${escapeHtml(newsItem.title)} photo ${index+1}" loading="lazy">`).join("")}</div>`;
+        articleHtml += `<div class="article-image-gallery" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%;margin:24px 0 30px;align-items:start">${articleImages.map((src,index)=>`<img src="${escapeHtml(src)}" alt="${escapeHtml(newsItem.title)} photo ${index+1}" loading="lazy" style="display:block!important;width:100%!important;height:220px!important;max-width:100%!important;object-fit:cover!important;border-radius:10px">`).join("")}</div>`;
       }
 
       articleHtml += `
