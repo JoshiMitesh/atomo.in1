@@ -574,6 +574,12 @@ const teamMembers = [
     linkedin: "https://www.linkedin.com/in/anjalee-shaniyara/",
   },
   {
+    name: "Savan Patel",
+    role: "AI/ML Developer",
+    image: "/assets/team/savan-patel.png",
+    linkedin: "",
+  },
+  {
     name: "Neha Pal",
     role: "Python & AI Developer",
     image: "/assets/team/neha-pal.png",
@@ -587,7 +593,7 @@ const teamMembers = [
   },
   {
     name: "Krish Prajapati",
-    role: "AI Developer",
+    role: "AI/ML Developer",
     image: "/assets/team/krish-prajapati.png",
     linkedin: "https://www.linkedin.com/in/krish-prajapati-498851264/",
   },
