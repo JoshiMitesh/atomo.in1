@@ -96,6 +96,10 @@ async function main() {
   }
   await getSecretValue();
   console.log("[startup] Production credentials loaded from AWS Secrets Manager.");
+  if (process.env.ATOMO_SECRETS_CHECK_ONLY === "1") {
+    console.log("[startup] Secrets check passed; website was not started.");
+    return;
+  }
 
   const child = spawn(process.execPath, ["server.js"], {
     cwd: process.cwd(), env: process.env, stdio: "inherit",
