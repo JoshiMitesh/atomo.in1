@@ -9,6 +9,7 @@ const { siteConfig, organizationJsonLd, createMetadata } = require("./lib/seo/me
 
 const pagesRouter = require("./routes/pages");
 const apiRouter = require("./routes/api");
+const adminRouter = require("./lib/publishers/router");
 
 const app = express();
 const HOST = process.env.HOST || "0.0.0.0";
@@ -38,14 +39,19 @@ app.locals.assetVersion = assetVersion;
 app.locals.getCta = require("./lib/cta").getCta;
 
 app.use(compression());
-app.use(express.json({
+app.use(express.json({ limit: "8mb",
   verify(req, res, buf) {
     if (req.originalUrl === "/api/razorpay/webhook") {
       req.rawBody = Buffer.from(buf);
     }
   },
 }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
+// Unified first-party admin and local publisher assets.
+app.use("/admin", adminRouter);
+app.use("/uploads/blogs", express.static(path.join(__dirname, "public", "uploads", "blogs"), staticCache));
+app.use("/uploads/news", express.static(path.join(__dirname, "public", "uploads", "news"), staticCache));
 
 app.get("/health", (req, res) => {
   res.status(200).type("text/plain").send("ok");
