@@ -8,14 +8,14 @@
     "export:live": "node scripts/export-live.js",
     "sync:blogs": "node scripts/sync-blogs.js",
     "sync:news": "node scripts/sync-news.js",
-    "start": "NODE_ENV=production npm run build:css && node server.js",
+    "start": "NODE_ENV=production npm run build:css && NODE_ENV=production node scripts/start-production.js",
     "build:css": "tailwindcss -i ./public/css/input.css -o ./public/css/styles.css --minify",
     "build": "npm run build:css",
     "deploy:aws": "bash scripts/deploy-aws.sh",
     "deploy:live": "DEPLOY_TARGET=live bash scripts/deploy-aws.sh",
     "deploy:staging": "DEPLOY_TARGET=staging bash scripts/deploy-aws.sh",
     "test": "vitest run",
-    "start:all": "NODE_ENV=production npm run build:css && node server.js",
+    "start:all": "NODE_ENV=production npm run build:css && NODE_ENV=production node scripts/start-production.js",
     "admin:check": "node scripts/check-admin.js",
     "migrate:publishers": "node scripts/migrate-publishers-local.js"
   },
@@ -27,7 +27,8 @@
     "nodemailer": "^10.6.7",
     "pdfkit": "^0.17.2",
     "razorpay": "^2.9.8",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@aws-sdk/client-secrets-manager": "^3.800.0"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.1",
