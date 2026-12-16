@@ -2,7 +2,7 @@
   const NEWS_LIST_ENDPOINTS = [
     "/news/pub_news.json",
     `/api/news?_=${Date.now()}`,
-    `https://atomo.in:3007/api/news?_=${Date.now()}`,
+
   ];
   let displayedNewsCount = 0;
   let allNewsData = [];
