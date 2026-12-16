@@ -54,7 +54,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <div class="field full"><label>Author image</label><input name="image" type="file" accept="image/*"></div>
 </div><label class="checkline"><input name="featured" type="checkbox"> Feature this blog</label><button class="action" type="submit">Publish blog ↗</button></form>
 <div class="list-heading"><h3>Existing blogs</h3><span>Manage published stories</span></div><div id="blogRows" class="rows"></div></section>
-<section id="news-panel" class="panel"><h2 class="panel-title">Publish a news update</h2><p class="panel-desc">Keep your audience informed with the latest from Atomo.</p><form id="newsForm"><div class="form-grid">
+<section id="news-panel" class="panel"><h2 class="panel-title">Publish a news update</h2><p class="panel-desc">Keep your audience informed with the latest from Atomo.</p><form id="newsForm"><div class="field full" style="padding:16px;background:#fff8f2;border:1px solid #ffe0c7;border-radius:10px;margin-bottom:20px"><label for="linkedinPostUrl">Import a public LinkedIn post (free)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linkedinPostUrl" name="linkedinUrl" type="url" placeholder="Paste Atomo LinkedIn post URL" style="flex:1;min-width:220px;border:1px solid #dfe2e7;border-radius:8px;padding:11px" /><button class="action" id="previewLinkedIn" type="button">Preview post</button></div><p style="font-size:11px;color:#777d87;margin:8px 0 0">Only public posts with an available LinkedIn embed are supported. The original post stays hosted by LinkedIn.</p><div id="linkedinPreview" style="display:none;margin-top:14px;max-width:560px"></div></div><div class="form-grid">
 <div class="field full"><label>Title</label><input name="title" required maxlength="200" placeholder="News headline"></div>
 <div class="field"><label>Subtitle</label><input name="subtitle" placeholder="Short summary"></div>
 <div class="field"><label>Date</label><input name="date" type="date"></div>
@@ -72,6 +72,23 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 async function api(url,options={}){const r=await fetch(url,{credentials:"same-origin",...options});if(r.status===401){location.href="/admin/login";throw Error("Please sign in again.");}const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed");return data;}
 async function imageData(file){if(!file)return null;if(file.size>5*1024*1024)throw Error("Image must be 5 MB or smaller.");return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function linkedinEmbedFromUrl(value){
+  let u; try { u=new URL(value); } catch { return null; }
+  if (!["linkedin.com","www.linkedin.com","lnkd.in"].includes(u.hostname.toLowerCase())) return null;
+  const p=decodeURIComponent(u.pathname);
+  let m=p.match(/urn:li:(activity|share):(\d+)/i);
+  if(!m) m=p.match(/(activity|share)-(\d+)/i);
+  if(!m) return null;
+  const urn=m[0].startsWith("urn:")?m[0]:"urn:li:"+m[1].toLowerCase()+":"+m[2];
+  return "https://www.linkedin.com/embed/feed/update/"+urn;
+}
+$("previewLinkedIn").addEventListener("click",()=>{
+  const embed=linkedinEmbedFromUrl($("linkedinPostUrl").value.trim()), preview=$("linkedinPreview");
+  preview.style.display="block";
+  if(!embed){preview.textContent="Unsupported LinkedIn post URL. Use a public individual post URL.";return;}
+  const frame=document.createElement("iframe"); frame.title="LinkedIn post preview"; frame.src=embed; frame.width="100%"; frame.height="560"; frame.loading="lazy"; frame.setAttribute("frameborder","0"); frame.allowFullscreen=true; frame.style.border="0"; frame.style.borderRadius="8px";
+  preview.replaceChildren(frame);
+});
 async function refresh(){const [summary,bookings,blogs,news]=await Promise.all([api("/admin/api/summary"),api("/admin/api/bookings"),api("/admin/api/blogs"),api("/admin/api/news")]);$("bookings").textContent=summary.bookings;$("paid").textContent=summary.paidBookings;$("blogs").textContent=summary.blogs;$("news").textContent=summary.news;
 $("bookingRows").innerHTML=bookings.map(b=>'<tr><td>'+esc(b.bookingReference)+'</td><td>'+esc(b.customerName)+'<br>'+esc(b.customerEmail)+'</td><td>'+esc(b.productName)+' × '+esc(b.quantity)+'</td><td>$'+(Number(b.amount)/100).toFixed(2)+' '+esc(b.currency)+'</td><td>'+esc(b.paymentStatus)+'</td><td>'+esc(b.bookingStatus)+'</td><td>'+esc(b.createdAt)+'</td></tr>').join("")||'<tr><td colspan="7" class="empty">No bookings yet.</td></tr>';
 $("blogRows").innerHTML=blogs.map(b=>'<p>'+esc(b.title)+' <button data-delete-blog="'+esc(b.id)+'">Delete</button></p>').join("")||'<p class="empty">No blogs yet.</p>';
