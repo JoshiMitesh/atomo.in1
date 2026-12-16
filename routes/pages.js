@@ -562,10 +562,10 @@ router.get("/company/careers", (req, res) => {
 
 const teamMembers = [
   {
-    name: "Mitesh Joshi",
-    role: "IoT & AI Developer",
-    image: "/assets/team/mitesh-joshi.jpeg",
-    linkedin: "https://www.linkedin.com/in/mitesh-joshi-155754349/",
+    name: "Anjalee Shaniyara",
+    role: "Team Member",
+    image: "/assets/team/anjalee-shaniyara.png",
+    linkedin: "https://www.linkedin.com/in/anjalee-shaniyara/",
   },
   {
     name: "Neha Pal",
@@ -574,17 +574,10 @@ const teamMembers = [
     linkedin: "https://www.linkedin.com/in/neha-pal-9a8243289/",
   },
   {
-    name: "Rajat Kuchara",
-    role: "Software Developer",
-    image: "/assets/team/rajat-kuchara.jpeg",
-    linkedin: "https://www.linkedin.com/in/rajat9988/",
-  },
-  {
-    name: "Mihir Solanki",
-    role: "Software Developer",
-    image: "/assets/team/mihir-solanki.png",
-    imageStyle: "object-position: center top; transform: scale(1.1);",
-    linkedin: "https://www.linkedin.com/in/mihir-solanki-863644335/",
+    name: "Mahi Patel",
+    role: "Team Member",
+    image: "/assets/team/mahi-patel.png",
+    linkedin: "https://www.linkedin.com/in/mahi-patel-4466812b0/",
   },
   {
     name: "Krish Prajapati",
