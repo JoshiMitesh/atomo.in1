@@ -35,47 +35,39 @@
 
   function formatArticleContent(content, isLinkedIn) {
     if (!content) return "<p>No content available.</p>";
-    const escape = (value) => escapeHtml(value).replace(/\\r?\\n/g, "<br>");
+    const escape = (value) => escapeHtml(value).replace(/\r?\n/g, "<br>");
     if (isLinkedIn) {
-      let text = String(content).replace(/\\s+/g, " ").trim();
+      let text = String(content).replace(/\r\n?/g, "\n").replace(/\bhashtag#([a-z0-9_]+)/gi, "#$1").trim();
       let hashtags = "";
-      const hashtagMatch = text.match(/((?:\\s*#[\\p{L}\\p{N}_]+)+)\\s*$/u);
+      const hashtagMatch = text.match(/((?:\s*#[\p{L}\p{N}_]+)+)\s*$/u);
       if (hashtagMatch) {
         hashtags = hashtagMatch[1].trim();
         text = text.slice(0, hashtagMatch.index).trim();
       }
 
-      let affiliations = "";
-      const affiliationMatch = text.match(/\\s((?:GTU Ventures|i-Hub Gujarat|PDEU Innovation|GUSEC|TiE Ahmedabad|RK University|Gujarat State Electronics Mission)[\\s\\S]*)$/i);
-      if (affiliationMatch) {
-        affiliations = affiliationMatch[1].trim();
-        text = text.slice(0, affiliationMatch.index).trim();
-      }
-
-      const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
-      const paragraphs = [];
-      let current = [];
-      let length = 0;
-      for (const raw of sentences) {
-        const sentence = raw.trim();
-        if (!sentence) continue;
-        if (current.length && (current.length >= 2 || length + sentence.length > 260)) {
-          paragraphs.push(current.join(" "));
-          current = [];
-          length = 0;
+      let paragraphs = text.split(/\n\s*\n+/).map((part) => part.replace(/[ \t]*\n[ \t]*/g, " ").trim()).filter(Boolean);
+      if (paragraphs.length <= 1) {
+        const sentences = (paragraphs[0] || text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+        paragraphs = [];
+        let current = [];
+        for (const raw of sentences) {
+          const sentence = raw.trim();
+          if (!sentence) continue;
+          if (current.length >= 2) {
+            paragraphs.push(current.join(" "));
+            current = [];
+          }
+          current.push(sentence);
         }
-        current.push(sentence);
-        length += sentence.length;
+        if (current.length) paragraphs.push(current.join(" "));
       }
-      if (current.length) paragraphs.push(current.join(" "));
 
       let html = paragraphs.map((part) => "<p>" + escape(part) + "</p>").join("");
-      if (affiliations) html += '<p class="linkedin-affiliations">' + escape(affiliations) + "</p>";
       if (hashtags) html += '<p class="linkedin-hashtags">' + escape(hashtags) + "</p>";
       return html;
     }
 
-    const blocks = String(content).split(/\\r?\\n\\r?\\n+/).map((part) => part.trim()).filter(Boolean);
+    const blocks = String(content).split(/\r?\n\r?\n+/).map((part) => part.trim()).filter(Boolean);
     return blocks.map((block) => "<p>" + escape(block) + "</p>").join("");
   }
 
