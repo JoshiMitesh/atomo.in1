@@ -26,7 +26,7 @@
         <div class="press-icon"><img alt="" decoding="async" loading="lazy" src="/presskit_page/press_icons/<%= slot.icon %>?v=2.1" /></div>
         <h3><%= slot.title %></h3><p><%= slot.description %></p>
         <% if (item && item.url) { %>
-          <a class="download-button" href="<%= item.url %>" download="<%= item.fileName %>">Download<%= slot.zip ? " Zip" : "" %></a>
+          <a class="download-button" href="/press-kit/download/<%= item.id %>">Download<%= slot.zip ? " Zip" : "" %></a>
         <% } else { %><button class="download-button" type="button" disabled aria-disabled="true">Coming Soon</button><% } %>
       </article>
       <% }); %>
