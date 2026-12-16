@@ -569,7 +569,7 @@ const teamMembers = [
   },
   {
     name: "Anjalee Shaniyara",
-    role: "Team Member",
+    role: "Founder Office Associate",
     image: "/assets/team/anjalee-shaniyara.png",
     linkedin: "https://www.linkedin.com/in/anjalee-shaniyara/",
   },
@@ -581,7 +581,7 @@ const teamMembers = [
   },
   {
     name: "Mahi Patel",
-    role: "Team Member",
+    role: "BDE",
     image: "/assets/team/mahi-patel.png",
     linkedin: "https://www.linkedin.com/in/mahi-patel-4466812b0/",
   },
