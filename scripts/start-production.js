@@ -13,10 +13,7 @@ const REQUIRED_KEYS = [
 ];
 
 async function fetchText(url, options = {}) {
-  const response = await fetch(url, {
-    ...options,
-    signal: AbortSignal.timeout(5000),
-  });
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
   const body = await response.text();
   if (!response.ok) throw new Error("Request failed (" + response.status + ").");
   return body;
@@ -47,23 +44,22 @@ async function getSecretValue() {
   const host = "secretsmanager." + REGION + ".amazonaws.com";
   const target = "secretsmanager.GetSecretValue";
   const payload = JSON.stringify({ SecretId: SECRET_ID });
-  const now = new Date();
-  const amzDate = now.toISOString().replace(/[:-]|\\.\\d{3}/g, "") ;
+  const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
   const date = amzDate.slice(0, 8);
   const payloadHash = crypto.createHash("sha256").update(payload).digest("hex");
   const canonicalHeaders =
-    "content-type:application/x-amz-json-1.1\\n" +
-    "host:" + host + "\\n" +
-    "x-amz-date:" + amzDate + "\\n" +
-    "x-amz-security-token:" + credentials.Token + "\\n" +
-    "x-amz-target:" + target + "\\n";
+    "content-type:application/x-amz-json-1.1\n" +
+    "host:" + host + "\n" +
+    "x-amz-date:" + amzDate + "\n" +
+    "x-amz-security-token:" + credentials.Token + "\n" +
+    "x-amz-target:" + target + "\n";
   const signedHeaders = "content-type;host;x-amz-date;x-amz-security-token;x-amz-target";
-  const canonicalRequest = ["POST", "/", "", canonicalHeaders, signedHeaders, payloadHash].join("\\n");
+  const canonicalRequest = ["POST", "/", "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
   const scope = date + "/" + REGION + "/secretsmanager/aws4_request";
   const stringToSign = [
     "AWS4-HMAC-SHA256", amzDate, scope,
     crypto.createHash("sha256").update(canonicalRequest).digest("hex"),
-  ].join("\\n");
+  ].join("\n");
   const kDate = hmac("AWS4" + credentials.SecretAccessKey, date);
   const kRegion = hmac(kDate, REGION);
   const kService = hmac(kRegion, "secretsmanager");
@@ -79,7 +75,7 @@ async function getSecretValue() {
       "x-amz-date": amzDate,
       "x-amz-security-token": credentials.Token,
       "x-amz-target": target,
-      "authorization": authorization,
+      authorization,
     },
     body: payload,
   });
@@ -104,7 +100,9 @@ async function main() {
   const child = spawn(process.execPath, ["server.js"], {
     cwd: process.cwd(), env: process.env, stdio: "inherit",
   });
-  const forward = signal => { if (child.exitCode === null && child.signalCode === null) child.kill(signal); };
+  const forward = signal => {
+    if (child.exitCode === null && child.signalCode === null) child.kill(signal);
+  };
   process.on("SIGTERM", () => forward("SIGTERM"));
   process.on("SIGINT", () => forward("SIGINT"));
   child.on("error", error => {
