@@ -33,6 +33,7 @@ const { getRazorpayConfig } = require("../lib/payments/razorpay");
 const { getBookingByReference, getOrCreateInvoiceReference } = require("../lib/payments/booking-store");
 const { isValidBookingAccessToken } = require("../lib/payments/booking-access");
 const { createAdvanceReceiptPdf } = require("../lib/payments/advance-receipt");
+const { readTeamMembers, readPressKitItems } = require("../lib/publishers/content-store");
 
 
 const router = express.Router();
@@ -560,45 +561,6 @@ router.get("/company/careers", (req, res) => {
   });
 });
 
-const teamMembers = [
-  {
-    name: "Santosh Ahire",
-    role: "CTO",
-    image: "/assets/team/santosh-ahire.png",
-    linkedin: "https://www.linkedin.com/in/ssahire3/",
-  },
-  {
-    name: "Anjalee Shaniyara",
-    role: "Founder Office Associate",
-    image: "/assets/team/anjalee-shaniyara.png",
-    linkedin: "https://www.linkedin.com/in/anjalee-shaniyara/",
-  },
-  {
-    name: "Savan Patel",
-    role: "AI/ML Developer",
-    image: "/assets/team/savan-patel.png",
-    linkedin: "",
-  },
-  {
-    name: "Neha Pal",
-    role: "Python & AI Developer",
-    image: "/assets/team/neha-pal.png",
-    linkedin: "https://www.linkedin.com/in/neha-pal-9a8243289/",
-  },
-  {
-    name: "Mahi Patel",
-    role: "BDE",
-    image: "/assets/team/mahi-patel.png",
-    linkedin: "https://www.linkedin.com/in/mahi-patel-4466812b0/",
-  },
-  {
-    name: "Krish Prajapati",
-    role: "AI/ML Developer",
-    image: "/assets/team/krish-prajapati.png",
-    linkedin: "https://www.linkedin.com/in/krish-prajapati-498851264/",
-  },
-];
-
 router.get("/company/team", (req, res) => {
   const breadcrumbs = [
     { label: "Home", href: "/" },
@@ -614,7 +576,7 @@ router.get("/company/team", (req, res) => {
   renderPage(res, "company/team.html", {
     path: "/company/team",
     meta,
-    teamMembers,
+    teamMembers: readTeamMembers(),
     jsonLd: buildPageJsonLd({
       title: meta.title,
       description: meta.description,
@@ -1075,6 +1037,7 @@ router.get("/press-kit", (req, res) => {
     path: "/press-kit",
     meta,
     loadPressKitAssets: true,
+    pressKitItems: readPressKitItems(),
     jsonLd: [
       ...buildPageJsonLd({
         title: meta.title,
