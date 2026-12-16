@@ -564,7 +564,7 @@ const teamMembers = [
   {
     name: "Santosh Ahire",
     role: "CTO",
-    image: "https://media.licdn.com/dms/image/v2/D4D03AQFgTjpaMLJckg/profile-displayphoto-crop_800_800/B4DZ8_yo_IJsAI-/0/1783481668967?e=1799280000&v=beta&t=G1eexLmf-8me7RYFaZkAMt2jTDZ8ETB2_PMG02PaEog",
+    image: "/assets/team/santosh-ahire.jpg",
     linkedin: "https://www.linkedin.com/in/ssahire3/",
   },
   {
