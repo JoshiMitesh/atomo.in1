@@ -19,10 +19,11 @@
         <p>Download logos, brand guidelines, founder and team assets, and product material for editorial use.</p>
       </div>
       <div class="press-grid">
-        <div class="press-item">
-          <div class="press-icon">
-            <img alt="About Atomo Icon" decoding="async" loading="lazy" src="/presskit_page/press_icons/icon.svg?v=2.1" />
-          </div>
+        <% (pressKitItems || []).forEach(function(item) { %>
+        <article class="press-item"><div class="press-icon"><img alt="" src="/presskit_page/press_icons/icon.svg?v=2.1" /></div><h3><%= item.title %></h3><p><%= item.description || item.fileName %></p><a class="download-button" href="<%= item.url %>" download="<%= item.fileName %>">Download</a></article>
+        <% }); %>
+        <% if (!(pressKitItems || []).length) { %><p>Media resources will be added soon.</p><% } %>
+      </div>
           <h3>About Atomo</h3>
           <p>Company overview and background information.</p>
           <button class="download-button" type="button">Download Zip</button>
