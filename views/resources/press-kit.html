@@ -1,107 +1,40 @@
 <div class="press-kit-page">
-  <!-- HERO -->
-  <section class="press-hero">
-    <div class="wrap">
-      <p class="kicker">Atomo Innovation · Press &amp; Media</p>
-      <h1>Everything you need to tell the <span>Atomo</span> story.</h1>
-      <p>
-        All press-kit materials for Atomo, including team and product details, are available here. Please
-        consult the Atomo brand guidelines to ensure proper and effective usage.
-      </p>
+  <section class="press-hero"><div class="wrap">
+    <p class="kicker">Atomo Innovation · Press &amp; Media</p>
+    <h1>Everything you need to tell the <span>Atomo</span> story.</h1>
+    <p>All press-kit materials for Atomo, including team and product details, are available here. Please
+      consult the Atomo brand guidelines to ensure proper and effective usage.</p>
+  </div></section>
+  <section id="media-assets"><div class="wrap">
+    <div class="section-head"><h2>Media resources</h2>
+      <p>Download logos, brand guidelines, founder and team assets, and product material for editorial use.</p>
     </div>
-  </section>
-
-  <!-- MEDIA ASSETS -->
-  <section id="media-assets">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Media resources</h2>
-        <p>Download logos, brand guidelines, founder and team assets, and product material for editorial use.</p>
-      </div>
-      <div class="press-grid">
-        <% (pressKitItems || []).forEach(function(item) { %>
-        <article class="press-item"><div class="press-icon"><img alt="" src="/presskit_page/press_icons/icon.svg?v=2.1" /></div><h3><%= item.title %></h3><p><%= item.description || item.fileName %></p><a class="download-button" href="<%= item.url %>" download="<%= item.fileName %>">Download</a></article>
-        <% }); %>
-        <% if (!(pressKitItems || []).length) { %><p>Media resources will be added soon.</p><% } %>
-      </div>
-          <h3>About Atomo</h3>
-          <p>Company overview and background information.</p>
-          <button class="download-button" type="button">Download Zip</button>
-        </div>
-        <div class="press-item">
-          <div class="press-icon">
-            <img alt="Atomo Logo Icon" decoding="async" loading="lazy" src="/presskit_page/press_icons/icon2.svg?v=2.1" />
-          </div>
-          <h3>Atomo Logo</h3>
-          <p>Primary and alternate logos in multiple formats.</p>
-          <button class="download-button" type="button">Download Zip</button>
-        </div>
-        <div class="press-item">
-          <div class="press-icon">
-            <img alt="Founder's Profile Icon" decoding="async" loading="lazy" src="/presskit_page/press_icons/icon3.svg?v=2.1" />
-          </div>
-          <h3>Founder's Profile</h3>
-          <p>Biography and background of the founder.</p>
-          <button class="download-button" type="button">Download</button>
-        </div>
-        <div class="press-item">
-          <div class="press-icon">
-            <img alt="Founder's Pictures Icon" decoding="async" loading="lazy" src="/presskit_page/press_icons/icon4.svg?v=2.1" />
-          </div>
-          <h3>Founder's Pictures</h3>
-          <p>High-resolution founder photography.</p>
-          <button class="download-button" type="button">Download</button>
-        </div>
-        <div class="press-item">
-          <div class="press-icon">
-            <img alt="Atomo Team Pictures Icon" decoding="async" loading="lazy" src="/presskit_page/press_icons/icon5.svg?v=2.1" />
-          </div>
-          <h3>Atomo Team Pictures</h3>
-          <p>Team and workplace imagery for features.</p>
-          <button class="download-button" type="button">Download</button>
-        </div>
-        <div class="press-item">
-          <div class="press-icon">
-            <img alt="Atomo Brand Guidelines Icon" decoding="async" loading="lazy" src="/presskit_page/press_icons/icon6.svg?v=2.1" />
-          </div>
-          <h3>Atomo Brand Guidelines</h3>
-          <p>Rules for correct logo, color, and type usage.</p>
-          <button class="download-button" type="button">Download Zip</button>
-        </div>
-        <div class="press-item">
-          <div class="press-icon">
-            <img alt="Product Photos Icon" decoding="async" loading="lazy" src="/presskit_page/press_icons/icon7.svg?v=2.1" />
-          </div>
-          <h3>Product Photos</h3>
-          <p>High-resolution imagery of Atomo products.</p>
-          <button class="download-button" type="button">Download</button>
-        </div>
-        <div class="press-item">
-          <div class="press-icon">
-            <img alt="Company Profile Icon" decoding="async" loading="lazy" src="/presskit_page/press_icons/icon8.svg?v=2.1" />
-          </div>
-          <h3>Company Profile</h3>
-          <p>Detailed profile covering mission and products.</p>
-          <button class="download-button" type="button">Download</button>
-        </div>
-        <div class="press-item">
-          <div class="press-icon">
-            <img alt="Atomo Product Card Icon" decoding="async" loading="lazy" src="/presskit_page/press_icons/icon9.svg?v=2.1" />
-          </div>
-          <h3>Atomo Product Card</h3>
-          <p>Quick-reference product specification card.</p>
-          <button class="download-button" type="button">Download</button>
-        </div>
-      </div>
+    <% const pressSlots = [
+      {id:"about-atomo",title:"About Atomo",description:"Company overview and background information.",icon:"icon.svg",zip:true},
+      {id:"atomo-logo",title:"Atomo Logo",description:"Primary and alternate logos in multiple formats.",icon:"icon2.svg",zip:true},
+      {id:"founders-profile",title:"Founder's Profile",description:"Biography and background of the founder.",icon:"icon3.svg"},
+      {id:"founders-pictures",title:"Founder's Pictures",description:"High-resolution founder photography.",icon:"icon4.svg"},
+      {id:"team-pictures",title:"Atomo Team Pictures",description:"Team and workplace imagery for features.",icon:"icon5.svg"},
+      {id:"brand-guidelines",title:"Atomo Brand Guidelines",description:"Rules for correct logo, color, and type usage.",icon:"icon6.svg",zip:true},
+      {id:"product-photos",title:"Product Photos",description:"High-resolution imagery of Atomo products.",icon:"icon7.svg"},
+      {id:"company-profile",title:"Company Profile",description:"Detailed profile covering mission and products.",icon:"icon8.svg"},
+      {id:"product-card",title:"Atomo Product Card",description:"Quick-reference product specification card.",icon:"icon9.svg"}
+    ]; %>
+    <div class="press-grid">
+      <% pressSlots.forEach(function(slot) { const item=(pressKitItems || []).find(function(x){return x.slot===slot.id;}); %>
+      <article class="press-item">
+        <div class="press-icon"><img alt="" decoding="async" loading="lazy" src="/presskit_page/press_icons/<%= slot.icon %>?v=2.1" /></div>
+        <h3><%= slot.title %></h3><p><%= slot.description %></p>
+        <% if (item && item.url) { %>
+          <a class="download-button" href="<%= item.url %>" download="<%= item.fileName %>">Download<%= slot.zip ? " Zip" : "" %></a>
+        <% } else { %><button class="download-button" type="button" disabled aria-disabled="true">Coming Soon</button><% } %>
+      </article>
+      <% }); %>
     </div>
-  </section>
-
-  <div class="popup" id="subscription-popup">
-    <div class="popup-content">
-      <h2>Coming Soon !</h2>
-      <p>Subscribe For Updates</p>
-      <input aria-label="Email input for subscription" id="email-input" placeholder="Email" type="email" />
-      <button class="subscribe-button" id="subscribe-button" type="button">Subscribe</button>
-    </div>
-  </div>
+  </div></section>
+  <div class="popup" id="subscription-popup"><div class="popup-content">
+    <h2>Coming Soon !</h2><p>Subscribe For Updates</p>
+    <input aria-label="Email input for subscription" id="email-input" placeholder="Email" type="email" />
+    <button class="subscribe-button" id="subscribe-button" type="button">Subscribe</button>
+  </div></div>
 </div>
