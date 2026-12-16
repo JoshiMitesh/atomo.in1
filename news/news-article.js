@@ -49,7 +49,7 @@
       }
       if (paragraph) blocks.push(paragraph);
     }
-    return blocks.map((block) => \`<p>\${escapeHtml(block).replace(/\r?\n/g, "<br>")}</p>\`).join("");
+    return blocks.map((block) => `<p>${escapeHtml(block).replace(/\r?\n/g, "<br>")}</p>`).join("");
   }
 
   async function fetchJson(url, timeoutMs = 8000) {
