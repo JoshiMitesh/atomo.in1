@@ -20,7 +20,7 @@ async function fetchText(url, options = {}) {
     try {
       const error = JSON.parse(body);
       detail = [error.__type, error.code, error.message, error.Message]
-        .filter(Boolean).join(": ").replace(/https?:\\/\\/[^ ]+/g, "[redacted]").slice(0, 300);
+        .filter(Boolean).join(": ").slice(0, 300);
     } catch {
       detail = body.replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, 200);
     }
