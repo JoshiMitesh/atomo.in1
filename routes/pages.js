@@ -562,6 +562,12 @@ router.get("/company/careers", (req, res) => {
 
 const teamMembers = [
   {
+    name: "Santosh Ahire",
+    role: "CTO",
+    image: "/assets/team/CTO.jpeg",
+    linkedin: "https://www.linkedin.com/in/ssahire3/",
+  },
+  {
     name: "Anjalee Shaniyara",
     role: "Team Member",
     image: "/assets/team/anjalee-shaniyara.png",
