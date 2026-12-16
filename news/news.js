@@ -175,9 +175,10 @@
 
       if (featuredElement) {
         const featured = news[0];
-        const imageUrl = featured.image || "";
+        const featuredImages = Array.isArray(featured.images) && featured.images.length ? featured.images : (featured.image ? [featured.image] : []);
+        const imageUrl = featuredImages[0] || "";
         const excerpt =
-          featured.subtitle ||
+          (featured.linkedinUrl ? "" : featured.subtitle) ||
           (featured.content ? `${String(featured.content).substring(0, 200)}...` : "No content available");
 
         featuredElement.innerHTML = `
@@ -194,6 +195,15 @@
             </div>
           </div>
         `;
+        const featuredGallery = featuredElement.querySelector(".featured-image");
+        if (featuredGallery && featuredImages.length > 1) {
+          featuredGallery.style.backgroundImage = "none";
+          featuredGallery.style.display = "grid";
+          featuredGallery.style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
+          featuredGallery.style.gap = "4px";
+          featuredGallery.replaceChildren();
+          featuredImages.slice(0,4).forEach((src) => { const img=document.createElement("img"); img.src=src; img.alt=""; img.loading="lazy"; img.style.cssText="width:100%;height:100%;min-height:0;aspect-ratio:1;object-fit:cover"; featuredGallery.appendChild(img); });
+        }
       }
 
       if (gridElement) {
