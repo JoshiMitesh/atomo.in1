@@ -15,7 +15,17 @@ const REQUIRED_KEYS = [
 async function fetchText(url, options = {}) {
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
   const body = await response.text();
-  if (!response.ok) throw new Error("Request failed (" + response.status + ").");
+  if (!response.ok) {
+    let detail = "";
+    try {
+      const error = JSON.parse(body);
+      detail = [error.__type, error.code, error.message, error.Message]
+        .filter(Boolean).join(": ").replace(/https?:\\/\\/[^ ]+/g, "[redacted]").slice(0, 300);
+    } catch {
+      detail = body.replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, 200);
+    }
+    throw new Error("Request failed (" + response.status + ")" + (detail ? ": " + detail : "."));
+  }
   return body;
 }
 
