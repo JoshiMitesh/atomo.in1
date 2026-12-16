@@ -39,7 +39,7 @@ app.locals.assetVersion = assetVersion;
 app.locals.getCta = require("./lib/cta").getCta;
 
 app.use(compression());
-app.use(express.json({ limit: "8mb",
+app.use(express.json({ limit: "20mb",
   verify(req, res, buf) {
     if (req.originalUrl === "/api/razorpay/webhook") {
       req.rawBody = Buffer.from(buf);
