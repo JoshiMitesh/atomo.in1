@@ -83,9 +83,10 @@
     newsItems.forEach((item) => {
       const card = document.createElement("div");
       card.className = "news-card";
-      const imageUrl = item.image || "";
+      const imageUrls = Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : []);
+      const imageUrl = imageUrls[0] || "";
       const excerpt =
-        item.subtitle ||
+        (item.linkedinUrl ? "" : item.subtitle) ||
         (item.content ? `${String(item.content).substring(0, 120)}...` : "No content available");
 
       card.innerHTML = `
@@ -99,6 +100,15 @@
           <a href="/newsroom/article?id=${encodeURIComponent(item.id)}" class="news-read-more">Read More →</a>
         </div>
       `;
+      const gallery = card.querySelector(".news-image");
+      if (gallery && imageUrls.length > 1) {
+        gallery.style.backgroundImage = "none";
+        gallery.style.display = "grid";
+        gallery.style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
+        gallery.style.gap = "4px";
+        gallery.replaceChildren();
+        imageUrls.slice(0,4).forEach((src) => { const img=document.createElement("img"); img.src=src; img.alt=""; img.loading="lazy"; img.style.cssText="width:100%;height:100%;min-height:0;aspect-ratio:1;object-fit:cover"; gallery.appendChild(img); });
+      }
       container.appendChild(card);
     });
   }
