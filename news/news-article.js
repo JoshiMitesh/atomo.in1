@@ -33,14 +33,23 @@
     }
   }
 
-  function formatArticleContent(content) {
+  function formatArticleContent(content, isLinkedIn) {
     if (!content) return "<p>No content available.</p>";
-    return String(content)
-      .split(/\r?\n\r?\n+/)
-      .map((block) => block.trim())
-      .filter(Boolean)
-      .map((block) => `<p>${escapeHtml(block).replace(/\r?\n/g, "<br>")}</p>`)
-      .join("");
+    let blocks = String(content).split(/\r?\n\r?\n+/).map((part) => part.trim()).filter(Boolean);
+    if (isLinkedIn && blocks.length === 1) {
+      const sentences = blocks[0].split(/(?<=[.!?])\s+/);
+      blocks = [];
+      let paragraph = "";
+      for (const sentence of sentences) {
+        if (paragraph && paragraph.length + sentence.length > 360) {
+          blocks.push(paragraph);
+          paragraph = "";
+        }
+        paragraph += (paragraph ? " " : "") + sentence;
+      }
+      if (paragraph) blocks.push(paragraph);
+    }
+    return blocks.map((block) => \`<p>\${escapeHtml(block).replace(/\r?\n/g, "<br>")}</p>\`).join("");
   }
 
   async function fetchJson(url, timeoutMs = 8000) {
@@ -117,20 +126,20 @@
           <h1 class="article-title">${escapeHtml(newsItem.title)}</h1>
       `;
 
-      if (newsItem.subtitle) {
+      if (newsItem.subtitle && !newsItem.linkedinUrl) {
         articleHtml += `<p class="article-subtitle">${escapeHtml(newsItem.subtitle)}</p>`;
       }
 
       articleHtml += "</div>";
 
       if (newsItem.image) {
-        articleHtml += `<img src="${newsItem.image}" alt="${escapeHtml(newsItem.title)}" class="article-image">`;
+        articleHtml += `<img src="${newsItem.image}" alt="${escapeHtml(newsItem.title)}" class="article-image" style="object-fit:contain;max-height:none;height:auto;box-shadow:none">`;
       }
 
       articleHtml += `
-        <div class="article-content">${formatArticleContent(newsItem.content)}</div>
+        <div class="article-content">${formatArticleContent(newsItem.content, Boolean(newsItem.linkedinUrl))}</div>
       `;
-      if (newsItem.linkedinEmbedUrl && /^https:\/\/www\\.linkedin\\.com\/embed\/feed\/update\/urn:li:(activity|share|ugcPost):\\d+$/.test(newsItem.linkedinEmbedUrl)) {
+      if (newsItem.linkedinEmbedUrl && /^https:\/\/www\.linkedin\.com\/embed\/feed\/update\/urn:li:(activity|share|ugcPost):\d+$/.test(newsItem.linkedinEmbedUrl)) {
         articleHtml += `<div class="linkedin-post-embed" style="margin:32px 0"><iframe title="Original LinkedIn post" src="${newsItem.linkedinEmbedUrl}" width="100%" height="620" frameborder="0" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p style="text-align:center;font-size:13px"><a href="${escapeHtml(newsItem.linkedinUrl)}" target="_blank" rel="noopener noreferrer">View original post on LinkedIn</a></p></div>`;
       }
       articleHtml += `
