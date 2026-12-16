@@ -801,11 +801,8 @@ const pressKitWebPageJsonLd = {
     { "@type": "MediaObject", name: "Atomo Logo", url: "https://atomo.in/presskit_page/press_icons/icon2.svg" },
     { "@type": "MediaObject", name: "Founder's Profile", url: "https://atomo.in/presskit_page/press_icons/icon3.svg" },
     { "@type": "MediaObject", name: "Founder's Pictures", url: "https://atomo.in/presskit_page/press_icons/icon4.svg" },
-    { "@type": "MediaObject", name: "Atomo Team Pictures", url: "https://atomo.in/presskit_page/press_icons/icon5.svg" },
     { "@type": "MediaObject", name: "Atomo Brand Guidelines", url: "https://atomo.in/presskit_page/press_icons/icon6.svg" },
     { "@type": "MediaObject", name: "Product Photos", url: "https://atomo.in/presskit_page/press_icons/icon7.svg" },
-    { "@type": "MediaObject", name: "Company Profile", url: "https://atomo.in/presskit_page/press_icons/icon8.svg" },
-    { "@type": "MediaObject", name: "Atomo Product Card", url: "https://atomo.in/presskit_page/press_icons/icon9.svg" },
   ],
 };
 
