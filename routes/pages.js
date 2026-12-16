@@ -564,7 +564,7 @@ const teamMembers = [
   {
     name: "Santosh Ahire",
     role: "CTO",
-    image: "/assets/team/santosh-ahire.jpg",
+    image: "/assets/team/santosh-ahire.png",
     linkedin: "https://www.linkedin.com/in/ssahire3/",
   },
   {
