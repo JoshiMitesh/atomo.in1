@@ -28,7 +28,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <nav class="tabs" aria-label="Admin sections">
 <button class="active" data-tab="bookings"><span class="nav-icon">▦</span>Bookings</button>
 <button data-tab="blogs"><span class="nav-icon">▤</span>Blog Publisher</button>
-<button data-tab="news"><span class="nav-icon">◈</span>News Publisher</button>
+<button data-tab="news"><span class="nav-icon">◈</span>News Publisher</button><button data-tab="team">Team</button><button data-tab="press">Press Kit Media</button>
 </nav><div class="sidebar-bottom"><span class="online"></span>All systems operational<br><span style="display:block;margin:9px 0 0 14px">ATOMO ADMIN WORKSPACE</span></div></aside>
 <div class="main">
 <header class="topbar"><div class="crumb">Atomo <span style="padding:0 7px;color:#c5c8ce">/</span> <strong>Admin workspace</strong></div><div class="top-right"><div class="avatar">A</div><form method="post" action="/admin/logout"><button class="logout" type="submit">Sign out ↗</button></form></div></header>
@@ -62,11 +62,21 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <div class="field full"><label>News image</label><input name="image" type="file" accept="image/*"></div>
 </div><button class="action" type="submit">Publish news ↗</button></form>
 <div class="list-heading"><h3>Existing news</h3><span>Manage published updates</span></div><div id="newsRows" class="rows"></div></section>
+<section id="team-panel" class="panel"><h2 class="panel-title">Team management</h2><p class="panel-desc">Add and edit the public team list.</p>
+<form id="teamForm"><input type="hidden" name="id"><div class="form-grid">
+<div class="field"><label>Name</label><input name="name" required maxlength="100"></div><div class="field"><label>Designation</label><input name="role" required maxlength="100"></div>
+<div class="field full"><label>LinkedIn URL</label><input name="linkedin" type="url"></div><div class="field full"><label>Photo (max 5 MB)</label><input name="photo" type="file" accept="image/*"></div></div>
+<button class="action" type="submit">Save member</button> <button class="logout" id="clearTeam" type="button">Clear</button></form>
+<div class="list-heading"><h3>Current team</h3></div><div id="teamRows" class="rows"></div></section>
+<section id="press-panel" class="panel"><h2 class="panel-title">Press kit media</h2><p class="panel-desc">Upload images, PDFs or ZIP files for the public Press Kit page.</p>
+<form id="pressForm"><div class="form-grid"><div class="field"><label>Title</label><input name="title" required maxlength="120"></div><div class="field"><label>Description</label><input name="description" maxlength="300"></div>
+<div class="field full"><label>File (max 12 MB)</label><input name="file" type="file" accept="image/*,application/pdf,application/zip,.zip" required></div></div><button class="action" type="submit">Add resource</button></form>
+<div class="list-heading"><h3>Published resources</h3></div><div id="pressRows" class="rows"></div></section>
 </section>
 </main></div></div><div class="toast" id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
-const tabCopy={bookings:["Bookings overview","Review customer pre-bookings and payment status."],blogs:["Blog Publisher","Create and manage stories for the Atomo website."],news:["News Publisher","Create and manage company news updates."]};
+const tabCopy={bookings:["Bookings overview","Review customer pre-bookings and payment status."],blogs:["Blog Publisher","Create and manage stories for the Atomo website."],news:["News Publisher","Create and manage company news updates."],team:["Team Management","Manage the public Team page."],press:["Press Kit Media","Manage downloadable press resources."]};
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2800);}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab+"-panel"));$("workspaceTitle").textContent=tabCopy[b.dataset.tab][0];$("workspaceSubtitle").textContent=tabCopy[b.dataset.tab][1];}));
 async function api(url,options={}){const r=await fetch(url,{credentials:"same-origin",...options});if(r.status===401){location.href="/admin/login";throw Error("Please sign in again.");}const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed");return data;}
@@ -113,4 +123,12 @@ $("blogForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.curr
 $("newsForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"news");});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-delete-blog],[data-delete-news]");if(!b)return;const kind=b.dataset.deleteBlog?"blogs":"news",id=b.dataset.deleteBlog||b.dataset.deleteNews;if(!confirm("Delete this item?"))return;try{await api("/admin/api/"+kind+"/"+encodeURIComponent(id),{method:"DELETE"});await refresh();toast("Item deleted.");}catch(err){toast(err.message);}});
 refresh().catch(e=>toast(e.message));
+async function uploadData(file,max){if(!file)return null;if(file.size>max)throw Error("File too large.");return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file);});}
+async function refreshContent(){const [team,press]=await Promise.all([api("/admin/api/team"),api("/admin/api/press-kit")]);window.adminTeam=team;$("teamRows").innerHTML=team.map(m=>'<p>'+esc(m.name)+' — '+esc(m.role)+' <button data-edit-team="'+esc(m.id)+'">Edit</button> <button data-delete-team="'+esc(m.id)+'">Delete</button></p>').join("")||'<p class="empty">No team members.</p>';$("pressRows").innerHTML=press.map(x=>'<p>'+esc(x.title)+' <button data-delete-press="'+esc(x.id)+'">Delete</button></p>').join("")||'<p class="empty">No media resources.</p>';}
+$("teamForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;try{const v={id:f.elements.id.value||undefined,name:f.elements.name.value,role:f.elements.role.value,linkedin:f.elements.linkedin.value,imageData:await uploadData(f.elements.photo.files[0],5*1024*1024)};await api("/admin/api/team",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});f.reset();await refreshContent();toast("Team member saved.");}catch(x){toast(x.message);}});
+$("clearTeam").addEventListener("click",()=>$("teamForm").reset());
+$("pressForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;try{const file=f.elements.file.files[0];const v={title:f.elements.title.value,description:f.elements.description.value,fileName:file.name,fileData:await uploadData(file,12*1024*1024)};await api("/admin/api/press-kit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});f.reset();await refreshContent();toast("Press resource added.");}catch(x){toast(x.message);}});
+document.addEventListener("click",async e=>{const edit=e.target.closest("[data-edit-team]");if(edit){const m=(window.adminTeam||[]).find(x=>x.id===edit.dataset.editTeam);if(m){const f=$("teamForm");f.elements.id.value=m.id;f.elements.name.value=m.name;f.elements.role.value=m.role;f.elements.linkedin.value=m.linkedin||"";f.scrollIntoView({behavior:"smooth",block:"center"});}return;}const del=e.target.closest("[data-delete-team],[data-delete-press]");if(!del)return;if(!confirm("Delete this item?"))return;try{const url=del.dataset.deleteTeam?"/admin/api/team/"+encodeURIComponent(del.dataset.deleteTeam):"/admin/api/press-kit/"+encodeURIComponent(del.dataset.deletePress);await api(url,{method:"DELETE"});await refreshContent();toast("Deleted.");}catch(x){toast(x.message);}});
+refreshContent().catch(x=>toast(x.message));
+
 </script></body></html>
