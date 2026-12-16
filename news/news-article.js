@@ -1,7 +1,7 @@
 (function () {
   const NEWS_DETAIL_ENDPOINTS = (id) => [
     `/api/news/${encodeURIComponent(id)}`,
-    `https://atomo.in:3007/api/news/${encodeURIComponent(id)}`,
+
   ];
 
   function getNewsIdFromUrl() {
@@ -56,7 +56,7 @@
   }
 
   async function fetchNewsFromStaticList(id) {
-    const sources = ["/news/pub_news.json", `https://atomo.in:3007/api/news?_=${Date.now()}`];
+    const sources = ["/news/pub_news.json", "/api/news"];
     for (const url of sources) {
       try {
         const data = await fetchJson(url, url.includes("3007") ? 15000 : 8000);
