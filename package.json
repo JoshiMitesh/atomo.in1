@@ -14,7 +14,9 @@
     "deploy:aws": "bash scripts/deploy-aws.sh",
     "deploy:live": "DEPLOY_TARGET=live bash scripts/deploy-aws.sh",
     "deploy:staging": "DEPLOY_TARGET=staging bash scripts/deploy-aws.sh",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start:all": "NODE_ENV=production npm run build:css && node server.js",
+    "admin:check": "node scripts/check-admin.js"
   },
   "dependencies": {
     "better-sqlite3": "^11.10.0",
