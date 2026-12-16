@@ -54,7 +54,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <div class="field full"><label>Author image</label><input name="image" type="file" accept="image/*"></div>
 </div><label class="checkline"><input name="featured" type="checkbox"> Feature this blog</label><button class="action" type="submit">Publish blog ↗</button></form>
 <div class="list-heading"><h3>Existing blogs</h3><span>Manage published stories</span></div><div id="blogRows" class="rows"></div></section>
-<section id="news-panel" class="panel"><h2 class="panel-title">Publish a news update</h2><p class="panel-desc">Keep your audience informed with the latest from Atomo.</p><form id="newsForm"><div class="field full" style="padding:16px;background:#fff8f2;border:1px solid #ffe0c7;border-radius:10px;margin-bottom:20px"><label for="linkedinPostUrl">Import a public LinkedIn post (free)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linkedinPostUrl" name="linkedinUrl" type="url" placeholder="Paste Atomo LinkedIn post URL" style="flex:1;min-width:220px;border:1px solid #dfe2e7;border-radius:8px;padding:11px" /><button class="action" id="previewLinkedIn" type="button">Preview post</button></div><p style="font-size:11px;color:#777d87;margin:8px 0 0">Only public posts with an available LinkedIn embed are supported. The original post stays hosted by LinkedIn.</p><div id="linkedinPreview" style="display:none;margin-top:14px;max-width:560px"></div></div><div class="form-grid">
+<section id="news-panel" class="panel"><h2 class="panel-title">Publish a news update</h2><p class="panel-desc">Keep your audience informed with the latest from Atomo.</p><form id="newsForm"><div class="field full" style="padding:16px;background:#fff8f2;border:1px solid #ffe0c7;border-radius:10px;margin-bottom:20px"><label for="linkedinPostUrl">Import a public LinkedIn post (free)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linkedinPostUrl" name="linkedinUrl" type="url" placeholder="Paste Atomo LinkedIn post URL" style="flex:1;min-width:220px;border:1px solid #dfe2e7;border-radius:8px;padding:11px" /><button class="action" id="previewLinkedIn" type="button">Fetch post</button></div><p style="font-size:11px;color:#777d87;margin:8px 0 0">Only public posts with an available LinkedIn embed are supported. The original post stays hosted by LinkedIn.</p><div id="linkedinPreview" style="display:none;margin-top:14px;max-width:560px"></div></div><div class="form-grid">
 <div class="field full"><label>Title</label><input name="title" required maxlength="200" placeholder="News headline"></div>
 <div class="field"><label>Subtitle</label><input name="subtitle" placeholder="Short summary"></div>
 <div class="field"><label>Date</label><input name="date" type="date"></div>
@@ -82,19 +82,32 @@ function linkedinEmbedFromUrl(value){
   const urn=m[0].startsWith("urn:")?m[0]:"urn:li:"+m[1].toLowerCase()+":"+m[2];
   return "https://www.linkedin.com/embed/feed/update/"+urn;
 }
-$("previewLinkedIn").addEventListener("click",()=>{
-  const embed=linkedinEmbedFromUrl($("linkedinPostUrl").value.trim()), preview=$("linkedinPreview");
-  preview.style.display="block";
-  if(!embed){preview.textContent="Unsupported LinkedIn post URL. Use a public individual post URL.";return;}
-  const frame=document.createElement("iframe"); frame.title="LinkedIn post preview"; frame.src=embed; frame.width="100%"; frame.height="560"; frame.loading="lazy"; frame.setAttribute("frameborder","0"); frame.allowFullscreen=true; frame.style.border="0"; frame.style.borderRadius="8px";
-  preview.replaceChildren(frame);
+$("previewLinkedIn").addEventListener("click",async()=>{
+  const button=$("previewLinkedIn"), url=$("linkedinPostUrl").value.trim(), preview=$("linkedinPreview");
+  if(!url){toast("Paste a LinkedIn post URL first.");return;}
+  button.disabled=true;button.textContent="Fetching…";
+  try{
+    const data=await api("/admin/api/linkedin-preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});
+    const form=$("newsForm");
+    form.elements.title.value=data.title||"";
+    form.elements.subtitle.value=data.subtitle||"";
+    form.elements.date.value=data.date||new Date().toISOString().slice(0,10);
+    form.elements.content.value=data.content||"";
+    form.dataset.linkedinImageData=data.imageData||"";
+    form.elements.linkedinUrl.value=url;
+    const embed=linkedinEmbedFromUrl(url);
+    preview.style.display="block";preview.replaceChildren();
+    if(embed){const frame=document.createElement("iframe");frame.title="LinkedIn post preview";frame.src=embed;frame.width="100%";frame.height="420";frame.loading="lazy";frame.setAttribute("frameborder","0");frame.allowFullscreen=true;frame.style.border="0";frame.style.borderRadius="8px";preview.append(frame);}
+    toast(data.imageData?"Post details and image imported. Review and publish.":"Post details imported. Review and publish.");
+  }catch(e){toast(e.message);}
+  finally{button.disabled=false;button.textContent="Fetch post";}
 });
 async function refresh(){const [summary,bookings,blogs,news]=await Promise.all([api("/admin/api/summary"),api("/admin/api/bookings"),api("/admin/api/blogs"),api("/admin/api/news")]);$("bookings").textContent=summary.bookings;$("paid").textContent=summary.paidBookings;$("blogs").textContent=summary.blogs;$("news").textContent=summary.news;
 $("bookingRows").innerHTML=bookings.map(b=>'<tr><td>'+esc(b.bookingReference)+'</td><td>'+esc(b.customerName)+'<br>'+esc(b.customerEmail)+'</td><td>'+esc(b.productName)+' × '+esc(b.quantity)+'</td><td>$'+(Number(b.amount)/100).toFixed(2)+' '+esc(b.currency)+'</td><td>'+esc(b.paymentStatus)+'</td><td>'+esc(b.bookingStatus)+'</td><td>'+esc(b.createdAt)+'</td></tr>').join("")||'<tr><td colspan="7" class="empty">No bookings yet.</td></tr>';
 $("blogRows").innerHTML=blogs.map(b=>'<p>'+esc(b.title)+' <button data-delete-blog="'+esc(b.id)+'">Delete</button></p>').join("")||'<p class="empty">No blogs yet.</p>';
 $("newsRows").innerHTML=news.map(n=>'<p>'+esc(n.title)+' <button data-delete-news="'+esc(n.id)+'">Delete</button></p>').join("")||'<p class="empty">No news yet.</p>';
 }
-async function submitForm(form,kind){try{const f=new FormData(form),data=Object.fromEntries(f.entries());data.imageData=await imageData(form.elements.image.files[0]);data.featured=form.elements.featured?.checked||false;await api("/admin/api/"+kind,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});form.reset();await refresh();toast("Published successfully.");}catch(e){toast(e.message);}}
+async function submitForm(form,kind){try{const f=new FormData(form),data=Object.fromEntries(f.entries());data.imageData=form.dataset.linkedinImageData||await imageData(form.elements.image.files[0]);data.featured=form.elements.featured?.checked||false;await api("/admin/api/"+kind,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});form.reset();await refresh();toast("Published successfully.");}catch(e){toast(e.message);}}
 $("blogForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"blogs");});
 $("newsForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"news");});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-delete-blog],[data-delete-news]");if(!b)return;const kind=b.dataset.deleteBlog?"blogs":"news",id=b.dataset.deleteBlog||b.dataset.deleteNews;if(!confirm("Delete this item?"))return;try{await api("/admin/api/"+kind+"/"+encodeURIComponent(id),{method:"DELETE"});await refresh();toast("Item deleted.");}catch(err){toast(err.message);}});
