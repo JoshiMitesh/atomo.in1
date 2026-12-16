@@ -98,7 +98,7 @@ const {
 
 const { createBookingAccessToken } = require("../lib/payments/booking-access");
 const { getElectronPricing } = require("../lib/payments/product-pricing");
-const { sendAdvanceInvoiceEmail } = require("../lib/payments/resend-invoice");
+const { sendAdvanceInvoiceEmail } = require("../lib/payments/gmail-invoice");
 
 const {
   createPendingBooking,
@@ -142,25 +142,48 @@ router.post("/create-order", async (req, res) => {
     });
   }
 
+  const rawPhone = String(req.body?.customer?.contact || "").trim();
+  const normalizedPhone = /^\+[1-9][0-9 ()-]*$/.test(rawPhone)
+    ? `+${rawPhone.slice(1).replace(/[ ()-]/g, "")}`
+    : "";
+
   const customer = {
     customerName: String(req.body?.customer?.name || "").trim(),
     customerEmail: String(req.body?.customer?.email || "").trim().toLowerCase(),
-    customerPhone: String(req.body?.customer?.contact || "").trim(),
+    customerPhone: normalizedPhone,
     company: String(req.body?.customer?.company || "").trim(),
     gstin: String(req.body?.customer?.gstin || "").trim().toUpperCase(),
+    billingAddress: String(req.body?.customer?.billing_address || "").trim(),
+    shippingAddress: String(req.body?.customer?.shipping_address || "").trim(),
   };
 
+  const invalidFields = [];
+
+  if (customer.customerName.length < 2 || customer.customerName.length > 120) {
+    invalidFields.push("name");
+  }
   if (
-    customer.customerName.length < 2 ||
-    customer.customerName.length > 120 ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.customerEmail) ||
-    customer.customerEmail.length > 254 ||
-    customer.customerPhone.length < 7 ||
-    customer.customerPhone.length > 25 ||
-    customer.company.length > 160 ||
-    customer.gstin.length > 20
+    customer.customerEmail.length > 254
   ) {
-    return res.status(400).json({ error: "Please provide valid contact details." });
+    invalidFields.push("email");
+  }
+  if (!/^\+[1-9][0-9]{7,14}$/.test(customer.customerPhone)) {
+    invalidFields.push("phone");
+  }
+  if (customer.company.length > 160) invalidFields.push("company");
+  if (customer.gstin.length > 20) invalidFields.push("GSTIN");
+  if (customer.billingAddress.length < 10 || customer.billingAddress.length > 500) {
+    invalidFields.push("billing address");
+  }
+  if (customer.shippingAddress.length < 10 || customer.shippingAddress.length > 500) {
+    invalidFields.push("shipping address");
+  }
+
+  if (invalidFields.length) {
+    return res.status(400).json({
+      error: `Please check these fields: ${invalidFields.join(", ")}.`,
+    });
   }
 
   let quantity;

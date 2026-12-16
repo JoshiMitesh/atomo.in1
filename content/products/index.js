@@ -41,8 +41,8 @@ const electron = {
   specs: [
     { label: "CPU", value: approved("2.4 GHz hex-core") },
     { label: "NPU", value: approved("5 TOPS") },
-    { label: "RAM", value: approved("16GB DDR4") },
-    { label: "Storage", value: approved("128GB / 256GB eMMC") },
+    { label: "RAM", value: approved("4GB DDR4") },
+    { label: "Storage", value: approved("64GB eMMC") },
     { label: "Power", value: approved("5V 3A, Type-C") },
     { label: "Ethernet", value: approved("1 Gbps") },
     { label: "Wi-Fi", value: approved("802.11ac RSDB") },

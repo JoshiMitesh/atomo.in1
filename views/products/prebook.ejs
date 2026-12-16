@@ -93,13 +93,36 @@
           <h2 style="font-size:19px;font-weight:800;margin:30px 0 4px">Contact information</h2>
           <form id="prebook-preview-form">
             <label class="prebook-label">Full name<input class="prebook-field" name="name" autocomplete="name" placeholder="Enter your full name" required /></label>
-            <label class="prebook-label">Work email<input class="prebook-field" name="email" type="email" autocomplete="email" placeholder="name@company.com" required /></label>
-            <label class="prebook-label">Phone number<input class="prebook-field" name="phone" type="tel" autocomplete="tel" placeholder="+91 00000 00000" required /></label>
+            <label class="prebook-label">Email<input class="prebook-field" name="email" type="email" autocomplete="email" placeholder="name@company.com" required /></label>
+            <label class="prebook-label">Phone number
+              <div style="display:flex;gap:10px">
+                <input class="prebook-field" id="phone-country-code" type="text"
+                  value="91" placeholder="91" aria-label="Country calling code"
+                  inputmode="numeric" maxlength="3" pattern="[1-9][0-9]{0,2}"
+                  title="Enter country code, for example +91 or +1"
+                  style="width:115px;flex-shrink:0" required />
+                <input class="prebook-field" id="phone-number" name="phone" type="text" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]{7,10}" minlength="7" maxlength="10" placeholder="Enter phone number" required />
+              </div>
+            </label>
             <label class="prebook-label">Company name (optional)<input class="prebook-field" name="company" placeholder="Your company" /></label>
+
+            <h2 style="font-size:19px;font-weight:800;margin:30px 0 4px">Billing address</h2>
+            <label class="prebook-label">Full billing address
+              <textarea class="prebook-field" name="billing_address" rows="4" maxlength="500" autocomplete="street-address" placeholder="Street, building, area, city, state, postal code, country" required></textarea>
+            </label>
+
+            <label style="display:flex;align-items:center;gap:10px;margin:14px 0 24px;font-size:14px;font-weight:600;cursor:pointer">
+              <input type="checkbox" id="same-as-billing" style="width:17px;height:17px;accent-color:#f76b18" />
+              Shipping address is the same as billing address
+            </label>
+
+            <h2 style="font-size:19px;font-weight:800;margin:30px 0 4px">Shipping address</h2>
+            <label class="prebook-label">Full shipping address
+              <textarea class="prebook-field" name="shipping_address" rows="4" maxlength="500" placeholder="Street, building, area, city, state, postal code, country" required></textarea>
+            </label>
+
             <div id="prebook-payment-message" class="prebook-note" role="status" aria-live="polite" hidden></div>
-            <div class="prebook-actions">
-              <a class="prebook-btn prebook-outline" href="/products/<%= product.slug %>">Back to product</a>
-            </div>
+
           </form>
         </div>
         <aside class="prebook-card prebook-summary">
@@ -120,7 +143,7 @@
             <p id="prebook-coupon-message" class="prebook-coupon-message" role="status" aria-live="polite"></p>
           </div>
           <div class="prebook-price-row"><span>Product subtotal</span><strong id="prebook-product-subtotal">$999.00 USD</strong></div>
-          <div class="prebook-price-row"><span>Coupon discount</span><strong id="prebook-discount">−$0.00 USD</strong></div>
+          <div class="prebook-price-row" id="prebook-discount-row" hidden><span>Coupon discount</span><strong id="prebook-discount">−$0.00 USD</strong></div>
           <div class="prebook-price-row prebook-price-final"><span>Discounted product total</span><strong id="prebook-discounted-total">$999.00 USD</strong></div>
           <div class="prebook-total"><span>Advance payment due now</span><span id="prebook-total">$<%= advancePerUnit %> USD</span></div>
           <div class="prebook-price-row"><span>Estimated balance after advance</span><strong id="prebook-balance">$900.00 USD</strong></div>
@@ -157,6 +180,40 @@
           var razorpayKeyId = <%- JSON.stringify(razorpayConfig ? razorpayConfig.keyId : "") %>;
           var productSlug = <%- JSON.stringify(product.slug) %>;
 
+          var billingAddress = form.querySelector('[name="billing_address"]');
+          var shippingAddress = form.querySelector('[name="shipping_address"]');
+          var countryCodeInput = document.getElementById('phone-country-code');
+          if (countryCodeInput) {
+            countryCodeInput.addEventListener('input', function() {
+              this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3);
+            });
+          }
+
+          var phoneNumberInput = document.getElementById('phone-number');
+          if (phoneNumberInput) {
+            phoneNumberInput.addEventListener('input', function() {
+              this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+            });
+          }
+
+          var sameAsBilling = document.getElementById('same-as-billing');
+
+          if (billingAddress && shippingAddress && sameAsBilling) {
+            sameAsBilling.addEventListener('change', function() {
+              shippingAddress.readOnly = sameAsBilling.checked;
+
+              if (sameAsBilling.checked) {
+                shippingAddress.value = billingAddress.value;
+              }
+            });
+
+            billingAddress.addEventListener('input', function() {
+              if (sameAsBilling.checked) {
+                shippingAddress.value = billingAddress.value;
+              }
+            });
+          }
+
           function formatUsd(amount) {
             return '$' + amount.toFixed(2) + ' USD';
           }
@@ -170,7 +227,10 @@
 
             var subtotalElement = document.getElementById('prebook-product-subtotal');
             var discountElement = document.getElementById('prebook-discount');
+            var discountRow = document.getElementById('prebook-discount-row');
             var discountedElement = document.getElementById('prebook-discounted-total');
+
+            if (discountRow) discountRow.hidden = appliedCoupon !== 'CES27';
             var balanceElement = document.getElementById('prebook-balance');
 
             if (subtotalElement) subtotalElement.textContent = formatUsd(subtotal);
@@ -264,6 +324,30 @@
             return data;
           }
 
+          function showPaymentVerificationLoader() {
+            if (document.getElementById('payment-verification-overlay')) return;
+
+            var style = document.createElement('style');
+            style.textContent = `
+              @keyframes atomo-payment-spin {
+                to { transform: rotate(360deg); }
+              }
+            `;
+            document.head.appendChild(style);
+
+            var overlay = document.createElement('div');
+            overlay.id = 'payment-verification-overlay';
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;';
+            overlay.innerHTML = `
+              <div style="max-width:340px">
+                <div style="width:54px;height:54px;border:5px solid #f3d7c5;border-top-color:#f76b18;border-radius:50%;margin:0 auto 22px;animation:atomo-payment-spin .8s linear infinite"></div>
+                <h2 style="font-size:21px;font-weight:800;margin:0 0 10px;color:#171717">Verifying your payment</h2>
+                <p style="font-size:14px;color:#666;margin:0">Please wait. Do not refresh or close this page.</p>
+              </div>
+            `;
+            document.body.appendChild(overlay);
+          }
+
           form.addEventListener('submit', async function(event) {
             event.preventDefault();
             if (!form.reportValidity()) return;
@@ -276,11 +360,16 @@
               return;
             }
 
+            // Ensure both addresses match when the customer selected the checkbox.
+            if (sameAsBilling && sameAsBilling.checked && billingAddress && shippingAddress) {
+              shippingAddress.value = billingAddress.value;
+            }
+
             var fields = new FormData(form);
             var customer = {
               name: String(fields.get('name') || ''),
               email: String(fields.get('email') || ''),
-              contact: String(fields.get('phone') || '')
+              contact: '+' + document.getElementById('phone-country-code').value.replace(/\D/g, '') + String(fields.get('phone') || '').replace(/\D/g, '')
             };
 
             payButton.disabled = true;
@@ -296,7 +385,9 @@
                   email: customer.email,
                   contact: customer.contact,
                   company: String(fields.get('company') || ''),
-                  gstin: String(fields.get('gstin') || '')
+                  gstin: String(fields.get('gstin') || ''),
+                  billing_address: String(fields.get('billing_address') || '').trim(),
+                  shipping_address: String(fields.get('shipping_address') || '').trim()
                 }
               });
 
@@ -318,6 +409,8 @@
                 handler: async function(paymentResponse) {
                   showMessage('Payment received by Razorpay. Verifying payment...');
                   try {
+                    showPaymentVerificationLoader();
+
                     var result = await postJson('/api/verify-payment', {
                       razorpay_payment_id: paymentResponse.razorpay_payment_id,
                       razorpay_order_id: paymentResponse.razorpay_order_id,
@@ -337,6 +430,8 @@
 
                     window.location.assign(result.success_url);
                   } catch (error) {
+                    var verificationOverlay = document.getElementById('payment-verification-overlay');
+                    if (verificationOverlay) verificationOverlay.remove();
                     showMessage(error.message + ' If money was deducted, contact Atomo before retrying.');
                     payButton.disabled = false;
                   }
