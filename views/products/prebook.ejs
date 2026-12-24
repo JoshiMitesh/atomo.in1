@@ -311,10 +311,24 @@
             }
           }
 
-          async function postJson(url, payload) {
+          var checkoutKeyFingerprint = '';
+          var checkoutIdempotencyKey = '';
+
+          function getCheckoutIdempotencyKey(payload) {
+            var fingerprint = JSON.stringify(payload);
+            if (fingerprint !== checkoutKeyFingerprint) {
+              checkoutKeyFingerprint = fingerprint;
+              checkoutIdempotencyKey = window.crypto.randomUUID();
+            }
+            return checkoutIdempotencyKey;
+          }
+
+          async function postJson(url, payload, idempotencyKey) {
+            var headers = { 'Content-Type': 'application/json' };
+            if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
             var response = await fetch(url, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: headers,
               body: JSON.stringify(payload)
             });
             var data = await response.json().catch(function() { return {}; });
@@ -376,7 +390,7 @@
             showMessage('Creating your secure checkout order...');
 
             try {
-              var order = await postJson('/api/create-order', {
+              var createOrderPayload = {
                 product_slug: productSlug,
                 quantity: quantity,
                 coupon_code: appliedCoupon,
@@ -389,7 +403,12 @@
                   billing_address: String(fields.get('billing_address') || '').trim(),
                   shipping_address: String(fields.get('shipping_address') || '').trim()
                 }
-              });
+              };
+              var order = await postJson(
+                '/api/create-order',
+                createOrderPayload,
+                getCheckoutIdempotencyKey(createOrderPayload)
+              );
 
               var checkout = new window.Razorpay({
                 key: razorpayKeyId,
