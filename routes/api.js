@@ -196,9 +196,12 @@ router.post("/create-order", async (req, res) => {
     return res.status(200).json({ ...claim.response, idempotent_replay: true });
   }
 
-  let razorpayOrderCreated = false;
+  let razorpayOrderCreationAttempted = false;
   try {
     const { client, config } = getRazorpayClient();
+    // A timeout can happen after Razorpay created the order but before its response arrived.
+    // Keep the key claimed after any request attempt to avoid creating a second payable order.
+    razorpayOrderCreationAttempted = true;
     const order = await client.orders.create({
       amount, currency: config.currency, receipt: createReceipt(),
       notes: {
@@ -207,8 +210,6 @@ router.post("/create-order", async (req, res) => {
         advance_per_unit: String(calculateAmount(1)),
       },
     });
-    razorpayOrderCreated = true;
-
     const bookingReference = createBookingReference();
     const responseBody = {
       order_id: order.id, booking_reference: bookingReference,
@@ -239,14 +240,18 @@ router.post("/create-order", async (req, res) => {
   } catch (error) {
     // Once Razorpay has created an order, keep the idempotency claim locked.
     // Releasing it could create a second payable order if local persistence failed.
-    if (!razorpayOrderCreated) {
+    if (!razorpayOrderCreationAttempted) {
       try { releaseCheckoutRequest(idempotencyKey); }
       catch (releaseError) {
         console.error("[prebooking] Unable to release checkout request:", releaseError.message);
       }
     }
     console.error("[razorpay] Order creation failed:", error.message);
-    return res.status(502).json({ error: "Unable to start checkout. Please try again." });
+    return res.status(502).json({
+      error: razorpayOrderCreationAttempted
+        ? "We could not safely confirm whether Razorpay created your order. Do not retry with a new checkout. Please contact Atomo support."
+        : "Unable to start checkout. Please try again.",
+    });
   }
 });
 
