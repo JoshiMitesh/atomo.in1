@@ -9,6 +9,9 @@ const {
   getOrCreateInvoiceReference,
   recordCapturedPayment,
   processCapturedWebhook,
+  claimInvoiceEmail,
+  markInvoiceEmailSent,
+  releaseInvoiceEmailClaim,
   claimCheckoutRequest,
   releaseCheckoutRequest,
 } = require("../lib/payments/booking-store");
@@ -225,6 +228,42 @@ describe("pre-booking store", () => {
     expect(getBookingByOrderId("order_TEST123").paymentStatus).toBe("created");
   });
 
+
+
+  it("allows invoice fulfillment claims only for captured Electron bookings", () => {
+    const booking = createBooking();
+
+    expect(claimInvoiceEmail(booking.bookingReference)).toBe(false);
+
+    recordCapturedPayment({
+      orderId: "order_TEST123",
+      paymentId: "pay_TEST123",
+      amount: 9900,
+      currency: "USD",
+    });
+
+    expect(claimInvoiceEmail(booking.bookingReference)).toBe(true);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBe(false);
+
+    markInvoiceEmailSent(booking.bookingReference);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBe(false);
+  });
+
+  it("allows an invoice fulfillment retry after a failed send releases its claim", () => {
+    const booking = createBooking();
+
+    recordCapturedPayment({
+      orderId: "order_TEST123",
+      paymentId: "pay_TEST123",
+      amount: 9900,
+      currency: "USD",
+    });
+
+    expect(claimInvoiceEmail(booking.bookingReference)).toBe(true);
+    releaseInvoiceEmailClaim(booking.bookingReference);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBe(true);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBe(false);
+  });
 
   it("records a captured webhook and ignores duplicate event IDs", () => {
     createBooking();
