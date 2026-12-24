@@ -15,7 +15,7 @@ if (!bucket || prefix !== 'atomo/daily/') {
 }
 
 function aws(args) {
-  const result = spawnSync('/usr/bin/aws', args, { encoding: 'utf8', timeout: 120000 });
+  const result = spawnSync('/usr/local/bin/aws', args, { encoding: 'utf8', timeout: 120000 });
   if (result.status !== 0) {
     throw new Error('AWS CLI operation failed: ' + (result.stderr || '').trim());
   }
