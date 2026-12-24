@@ -122,7 +122,7 @@ async function main() {
 
     // Do not log booking/customer data, object contents, or credentials.
     process.stdout.write(
-      `Atomo SQLite backup verified: s3://${BUCKET}/${key} (${stat.size} bytes).\\n`
+      `Atomo SQLite backup verified: s3://${BUCKET}/${key} (${stat.size} bytes).\n`
     );
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
@@ -130,6 +130,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  process.stderr.write(`Atomo SQLite backup FAILED: ${error.message}\\n`);
+  process.stderr.write(`Atomo SQLite backup FAILED: ${error.message}\n`);
   process.exitCode = 1;
 });
