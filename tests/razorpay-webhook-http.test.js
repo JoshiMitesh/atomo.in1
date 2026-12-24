@@ -34,6 +34,7 @@ process.env.PREBOOKING_DB_PATH = path.join(
 );
 
 const mockOrdersFetch = vi.fn();
+const mockOrdersCreate = vi.fn();
 const mockPaymentsFetch = vi.fn();
 
 const razorpayModule = require("../lib/payments/razorpay");
@@ -41,7 +42,7 @@ const originalGetRazorpayClient = razorpayModule.getRazorpayClient;
 
 razorpayModule.getRazorpayClient = vi.fn(() => ({
   client: {
-    orders: { fetch: mockOrdersFetch },
+    orders: { fetch: mockOrdersFetch, create: mockOrdersCreate },
     payments: { fetch: mockPaymentsFetch },
   },
   config: { currency: "USD", keyId: "rzp_test_http" },
@@ -61,6 +62,17 @@ function sign(body) {
     .createHmac("sha256", secret)
     .update(body)
     .digest("hex");
+}
+
+async function sendJson(url, payload, idempotencyKey) {
+  return fetch(`${baseUrl}${url}`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "idempotency-key": idempotencyKey,
+    },
+    body: JSON.stringify(payload),
+  });
 }
 
 async function sendWebhook(
@@ -184,6 +196,60 @@ describe("Razorpay webhook HTTP endpoint", () => {
     }
 
     fs.rmSync(tempRoot, { recursive: true, force: true });
+  });
+
+  it("rejects webhook payloads larger than the dedicated 1 MB limit", async () => {
+    const oversizedBody = Buffer.from(JSON.stringify({
+      event: "payment.failed",
+      padding: "x".repeat(1024 * 1024),
+    }));
+
+    const response = await sendWebhook(oversizedBody, "0".repeat(64));
+    expect(response.status).toBe(413);
+  });
+
+  it("reuses one Razorpay order for a repeated checkout idempotency key", async () => {
+    const idempotencyKey = "checkout_http_idempotency_001";
+    const payload = {
+      product_slug: "electron",
+      quantity: 1,
+      coupon_code: "CES27",
+      customer: {
+        name: "HTTP Checkout Customer",
+        email: "checkout@example.invalid",
+        contact: "+919999999999",
+        billing_address: "12 Test Street, Ahmedabad, Gujarat, India",
+        shipping_address: "12 Test Street, Ahmedabad, Gujarat, India",
+      },
+    };
+    const order = {
+      id: "order_HTTP_IDEMPOTENT001",
+      amount: 9900,
+      currency: "USD",
+    };
+    mockOrdersCreate.mockReset().mockResolvedValue(order);
+
+    const firstResponse = await sendJson("/api/create-order", payload, idempotencyKey);
+    const firstResult = await firstResponse.json();
+    const replayResponse = await sendJson("/api/create-order", payload, idempotencyKey);
+    const replayResult = await replayResponse.json();
+
+    expect(firstResponse.status).toBe(201);
+    expect(replayResponse.status).toBe(200);
+    expect(replayResult).toMatchObject({
+      order_id: firstResult.order_id,
+      booking_reference: firstResult.booking_reference,
+      idempotent_replay: true,
+    });
+    expect(mockOrdersCreate).toHaveBeenCalledTimes(1);
+
+    const conflictingResponse = await sendJson(
+      "/api/create-order",
+      { ...payload, quantity: 2 },
+      idempotencyKey,
+    );
+    expect(conflictingResponse.status).toBe(409);
+    expect(mockOrdersCreate).toHaveBeenCalledTimes(1);
   });
 
   it("accepts a correctly signed raw HTTP request for an unrelated event", async () => {
