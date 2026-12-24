@@ -6,6 +6,7 @@ const ejs = require("ejs");
 const compression = require("compression");
 const { redirects, primaryNav, footerColumns } = require("./lib/navigation");
 const { siteConfig, organizationJsonLd, createMetadata } = require("./lib/seo/metadata");
+const { createHttpsRedirect } = require("./lib/security/https-redirect");
 
 const pagesRouter = require("./routes/pages");
 const apiRouter = require("./routes/api");
@@ -20,14 +21,18 @@ const staticCache = isProd ? { maxAge: "1h", etag: true } : {};
 const assetVersion = process.env.ASSET_VERSION || "9";
 
 if (isProd) {
-  app.set("trust proxy", 1);
-  app.use((req, res, next) => {
-    const proto = req.headers["x-forwarded-proto"];
-    if (proto && proto !== "https") {
-      return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
-    }
-    next();
+  // Trust only loopback and private-network proxies (e.g. an internal ALB).
+  // A direct public request cannot spoof X-Forwarded-Proto to bypass HTTPS.
+  app.set("trust proxy", (ip) => {
+    const address = String(ip).replace(/^::ffff:/i, "");
+    return address === "127.0.0.1" ||
+      address === "::1" ||
+      /^10\./.test(address) ||
+      /^192\.168\./.test(address) ||
+      /^172\.(1[6-9]|2[0-9]|3[01])\./.test(address);
   });
+
+  app.use(createHttpsRedirect({ canonicalOrigin: siteConfig.url }));
 }
 
 app.set("view engine", "ejs");
