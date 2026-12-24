@@ -9,6 +9,8 @@ const {
   getOrCreateInvoiceReference,
   recordCapturedPayment,
   processCapturedWebhook,
+  claimCheckoutRequest,
+  releaseCheckoutRequest,
 } = require("../lib/payments/booking-store");
 
 let tempDirectory;
@@ -51,6 +53,58 @@ describe("pre-booking store", () => {
   afterEach(() => {
     delete process.env.PREBOOKING_DB_PATH;
     fs.rmSync(tempDirectory, { recursive: true, force: true });
+  });
+
+  it("claims checkout keys once and replays the completed response", () => {
+    const idempotencyKey = "checkout_test_key_000001";
+    const requestHash = "a".repeat(64);
+    const response = {
+      order_id: "order_IDEMPOTENT001",
+      booking_reference: "ATM-ABCDEF123456",
+      amount: 9900,
+      currency: "USD",
+    };
+
+    expect(claimCheckoutRequest({ idempotencyKey, requestHash })).toEqual({
+      status: "claimed",
+    });
+    expect(claimCheckoutRequest({ idempotencyKey, requestHash })).toEqual({
+      status: "processing",
+    });
+    expect(claimCheckoutRequest({
+      idempotencyKey,
+      requestHash: "b".repeat(64),
+    })).toEqual({ status: "conflict" });
+
+    createPendingBooking({
+      orderId: response.order_id,
+      productSlug: "electron",
+      productName: "Electron",
+      quantity: 1,
+      amount: 9900,
+      currency: "USD",
+      customerName: "Test Customer",
+      customerEmail: "test@example.com",
+      customerPhone: "+919999999999",
+      pricing: {},
+      bookingReference: response.booking_reference,
+      idempotencyKey,
+      idempotencyResponse: response,
+    });
+
+    expect(claimCheckoutRequest({ idempotencyKey, requestHash })).toEqual({
+      status: "completed",
+      response,
+    });
+  });
+
+  it("releases a checkout claim only while it is processing", () => {
+    const idempotencyKey = "checkout_test_key_000002";
+    const requestHash = "c".repeat(64);
+
+    expect(claimCheckoutRequest({ idempotencyKey, requestHash }).status).toBe("claimed");
+    releaseCheckoutRequest(idempotencyKey);
+    expect(claimCheckoutRequest({ idempotencyKey, requestHash }).status).toBe("claimed");
   });
 
   it("assigns one persistent invoice number per booking", () => {
