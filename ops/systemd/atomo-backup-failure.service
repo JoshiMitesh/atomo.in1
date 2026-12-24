@@ -1,0 +1,6 @@
+[Unit]
+Description=Atomo backup failure marker (journal)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/logger -p user.err -t atomo-backup "Daily SQLite backup failed; inspect: journalctl -u atomo-backup.service"
