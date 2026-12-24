@@ -196,6 +196,7 @@ router.post("/create-order", async (req, res) => {
     return res.status(200).json({ ...claim.response, idempotent_replay: true });
   }
 
+  let razorpayOrderCreated = false;
   try {
     const { client, config } = getRazorpayClient();
     const order = await client.orders.create({
@@ -206,6 +207,7 @@ router.post("/create-order", async (req, res) => {
         advance_per_unit: String(calculateAmount(1)),
       },
     });
+    razorpayOrderCreated = true;
 
     const bookingReference = createBookingReference();
     const responseBody = {
@@ -235,9 +237,13 @@ router.post("/create-order", async (req, res) => {
     });
     return res.status(201).json(responseBody);
   } catch (error) {
-    try { releaseCheckoutRequest(idempotencyKey); }
-    catch (releaseError) {
-      console.error("[prebooking] Unable to release checkout request:", releaseError.message);
+    // Once Razorpay has created an order, keep the idempotency claim locked.
+    // Releasing it could create a second payable order if local persistence failed.
+    if (!razorpayOrderCreated) {
+      try { releaseCheckoutRequest(idempotencyKey); }
+      catch (releaseError) {
+        console.error("[prebooking] Unable to release checkout request:", releaseError.message);
+      }
     }
     console.error("[razorpay] Order creation failed:", error.message);
     return res.status(502).json({ error: "Unable to start checkout. Please try again." });
