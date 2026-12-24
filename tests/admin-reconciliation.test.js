@@ -107,7 +107,7 @@ describe("admin Razorpay payment reconciliation", () => {
   });
 
   function createBooking() {
-    const orderId = "orderRECONCILE" + bookingCounter;
+    const orderId = "order_RECONCILE" + bookingCounter;
     const booking = createPendingBooking({
       orderId,
       productSlug: "electron",
