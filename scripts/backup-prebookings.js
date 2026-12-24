@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 
-// Consistent online backup of the live SQLite database, followed by an S3
-// upload and an independent download/integrity verification.
+// Consistent online backup of a SQLite database, followed by an S3 upload
+// and an independent download/integrity verification.
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -14,6 +14,7 @@ const DB_PATH = process.env.PREBOOKING_DB_PATH ||
 const BUCKET = process.env.ATOMO_BACKUP_BUCKET ||
   "atomo-production-backups-070865954834";
 const REGION = process.env.AWS_DEFAULT_REGION || "ap-south-1";
+const PREFIX = process.env.ATOMO_BACKUP_PREFIX || "atomo/daily";
 
 function runAws(args) {
   const result = spawnSync("aws", args, {
@@ -46,6 +47,15 @@ async function main() {
   if (!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(BUCKET)) {
     throw new Error("Invalid backup bucket configuration.");
   }
+  // Keep backups inside the dedicated atomo/ bucket namespace. This allows
+  // isolated verification runs without writing into the daily production path.
+  if (
+    !/^atomo\/[a-zA-Z0-9][a-zA-Z0-9/_-]{0,100}$/.test(PREFIX) ||
+    PREFIX.includes("//") ||
+    PREFIX.endsWith("/")
+  ) {
+    throw new Error("Invalid backup prefix configuration.");
+  }
 
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "atomo-db-backup-"));
   try {
@@ -60,7 +70,7 @@ async function main() {
     });
     try {
       const integrity = source.pragma("integrity_check", { simple: true });
-      if (integrity !== "ok") throw new Error("Live SQLite database integrity check failed.");
+      if (integrity !== "ok") throw new Error("SQLite source database integrity check failed.");
       await source.backup(backupPath);
     } finally {
       source.close();
@@ -72,8 +82,10 @@ async function main() {
     const stat = fs.statSync(backupPath);
     if (!stat.size) throw new Error("SQLite backup is empty.");
 
-    const timestamp = new Date().toISOString().replace(/[-:.]/g, "").replace("T", "-").replace("Z", "Z");
-    const key = `atomo/daily/prebookings-${timestamp}.sqlite`;
+    const timestamp = new Date().toISOString()
+      .replace(/[-:.]/g, "")
+      .replace("T", "-");
+    const key = `${PREFIX}/prebookings-${timestamp}.sqlite`;
     const s3Uri = `s3://${BUCKET}/${key}`;
 
     runAws([
@@ -110,7 +122,7 @@ async function main() {
 
     // Do not log booking/customer data, object contents, or credentials.
     process.stdout.write(
-      `Atomo SQLite backup verified: s3://${BUCKET}/${key} (${stat.size} bytes).\n`
+      `Atomo SQLite backup verified: s3://${BUCKET}/${key} (${stat.size} bytes).\\n`
     );
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
@@ -118,6 +130,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  process.stderr.write(`Atomo SQLite backup FAILED: ${error.message}\n`);
+  process.stderr.write(`Atomo SQLite backup FAILED: ${error.message}\\n`);
   process.exitCode = 1;
 });
