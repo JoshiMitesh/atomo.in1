@@ -1,6 +1,13 @@
 [Unit]
-Description=Atomo backup failure marker (journal)
+Description=Atomo backup failure notification via SNS
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/logger -p user.err -t atomo-backup "Daily SQLite backup failed; inspect: journalctl -u atomo-backup.service"
+Environment=AWS_DEFAULT_REGION=ap-south-1
+ExecStart=/usr/bin/node /var/www/atomo/scripts/notify-backup-failure.js
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/tmp
