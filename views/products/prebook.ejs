@@ -313,12 +313,28 @@
 
           var checkoutKeyFingerprint = '';
           var checkoutIdempotencyKey = '';
+          var checkoutStorageKey = 'atomo_checkout_idempotency_v1';
 
           function getCheckoutIdempotencyKey(payload) {
             var fingerprint = JSON.stringify(payload);
             if (fingerprint !== checkoutKeyFingerprint) {
               checkoutKeyFingerprint = fingerprint;
-              checkoutIdempotencyKey = window.crypto.randomUUID();
+              checkoutIdempotencyKey = '';
+              try {
+                var saved = JSON.parse(window.sessionStorage.getItem(checkoutStorageKey) || 'null');
+                if (saved && saved.fingerprint === fingerprint && /^[A-Za-z0-9_-]{16,128}$/.test(saved.key || '')) {
+                  checkoutIdempotencyKey = saved.key;
+                }
+              } catch (storageError) {}
+              if (!checkoutIdempotencyKey) {
+                checkoutIdempotencyKey = window.crypto.randomUUID();
+                try {
+                  window.sessionStorage.setItem(checkoutStorageKey, JSON.stringify({
+                    fingerprint: fingerprint,
+                    key: checkoutIdempotencyKey
+                  }));
+                } catch (storageError) {}
+              }
             }
             return checkoutIdempotencyKey;
           }
