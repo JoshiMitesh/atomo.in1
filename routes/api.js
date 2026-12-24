@@ -105,6 +105,9 @@ const {
   getBookingByOrderId,
   recordCapturedPayment,
   processCapturedWebhook,
+  claimCheckoutRequest,
+  releaseCheckoutRequest,
+  createBookingReference,
 } = require("../lib/payments/booking-store");
 
 function paymentFeatureEnabled() {
@@ -122,31 +125,25 @@ function paymentRateLimit(req, action, limit) {
 
 router.post("/create-order", async (req, res) => {
   const limit = paymentRateLimit(req, "create", 10);
-  if (!limit.success) {
-    return res.status(429).json({ error: "Too many checkout attempts. Please try again later." });
-  }
+  if (!limit.success) return res.status(429).json({ error: "Too many checkout attempts. Please try again later." });
+  if (!paymentFeatureEnabled()) return res.status(503).json({ error: "Online pre-booking is not enabled yet." });
 
-  if (!paymentFeatureEnabled()) {
-    return res.status(503).json({ error: "Online pre-booking is not enabled yet." });
+  const idempotencyKey = req.get("Idempotency-Key");
+  if (typeof idempotencyKey !== "string" || !/^[A-Za-z0-9_-]{16,128}$/.test(idempotencyKey)) {
+    return res.status(400).json({ error: "A valid checkout request key is required. Please refresh checkout and try again." });
   }
 
   const productSlug = String(req.body?.product_slug || "").trim().toLowerCase();
   const product = getProduct(productSlug);
-  if (!product) {
-    return res.status(400).json({ error: "Please select a valid Atomo product." });
-  }
-
+  if (!product) return res.status(400).json({ error: "Please select a valid Atomo product." });
   if (product.slug !== "electron") {
-    return res.status(403).json({
-      error: "Pre-booking is currently available only for Electron.",
-    });
+    return res.status(403).json({ error: "Pre-booking is currently available only for Electron." });
   }
 
   const rawPhone = String(req.body?.customer?.contact || "").trim();
   const normalizedPhone = /^\+[1-9][0-9 ()-]*$/.test(rawPhone)
     ? `+${rawPhone.slice(1).replace(/[ ()-]/g, "")}`
     : "";
-
   const customer = {
     customerName: String(req.body?.customer?.name || "").trim(),
     customerEmail: String(req.body?.customer?.email || "").trim().toLowerCase(),
@@ -158,92 +155,63 @@ router.post("/create-order", async (req, res) => {
   };
 
   const invalidFields = [];
-
-  if (customer.customerName.length < 2 || customer.customerName.length > 120) {
-    invalidFields.push("name");
-  }
-  if (
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.customerEmail) ||
-    customer.customerEmail.length > 254
-  ) {
-    invalidFields.push("email");
-  }
-  if (!/^\+[1-9][0-9]{7,14}$/.test(customer.customerPhone)) {
-    invalidFields.push("phone");
-  }
+  if (customer.customerName.length < 2 || customer.customerName.length > 120) invalidFields.push("name");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.customerEmail) || customer.customerEmail.length > 254) invalidFields.push("email");
+  if (!/^\+[1-9][0-9]{7,14}$/.test(customer.customerPhone)) invalidFields.push("phone");
   if (customer.company.length > 160) invalidFields.push("company");
   if (customer.gstin.length > 20) invalidFields.push("GSTIN");
-  if (customer.billingAddress.length < 10 || customer.billingAddress.length > 500) {
-    invalidFields.push("billing address");
-  }
-  if (customer.shippingAddress.length < 10 || customer.shippingAddress.length > 500) {
-    invalidFields.push("shipping address");
-  }
-
-  if (invalidFields.length) {
-    return res.status(400).json({
-      error: `Please check these fields: ${invalidFields.join(", ")}.`,
-    });
-  }
+  if (customer.billingAddress.length < 10 || customer.billingAddress.length > 500) invalidFields.push("billing address");
+  if (customer.shippingAddress.length < 10 || customer.shippingAddress.length > 500) invalidFields.push("shipping address");
+  if (invalidFields.length) return res.status(400).json({ error: `Please check these fields: ${invalidFields.join(", ")}.` });
 
   let quantity;
   let amount;
   let pricing;
-
   try {
     quantity = validateQuantity(req.body?.quantity);
-
-    // Coupon and product pricing are always calculated on the server.
     pricing = getElectronPricing(req.body?.coupon_code || "", quantity);
-
-    // Keep the Razorpay charge limited to the $99 advance per device.
     amount = calculateAmount(quantity);
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }
 
+  const requestHash = require("crypto").createHash("sha256").update(JSON.stringify({
+    productSlug: product.slug, quantity, pricing, customer,
+  })).digest("hex");
+
+  let claim;
+  try {
+    claim = claimCheckoutRequest({ idempotencyKey, requestHash });
+  } catch (error) {
+    console.error("[prebooking] Unable to claim checkout request:", error.message);
+    return res.status(503).json({ error: "Checkout is temporarily unavailable. Please try again." });
+  }
+  if (claim.status === "conflict") {
+    return res.status(409).json({ error: "This checkout request key was already used with different details. Refresh checkout and try again." });
+  }
+  if (claim.status === "processing") {
+    return res.status(409).json({ error: "This checkout request is already being processed. Please wait a moment before retrying." });
+  }
+  if (claim.status === "completed") {
+    return res.status(200).json({ ...claim.response, idempotent_replay: true });
+  }
+
   try {
     const { client, config } = getRazorpayClient();
     const order = await client.orders.create({
-      amount,
-      currency: config.currency,
-      receipt: createReceipt(),
+      amount, currency: config.currency, receipt: createReceipt(),
       notes: {
-        purpose: "atomo_prebooking",
-        product_slug: product.slug,
-        product_name: product.name,
-        quantity: String(quantity),
+        purpose: "atomo_prebooking", product_slug: product.slug,
+        product_name: product.name, quantity: String(quantity),
         advance_per_unit: String(calculateAmount(1)),
       },
     });
 
-    let booking;
-    try {
-      booking = createPendingBooking({
-        orderId: order.id,
-        productSlug: product.slug,
-        productName: product.name,
-        quantity,
-        amount,
-        currency: config.currency,
-        pricing,
-        ...customer,
-      });
-    } catch (storageError) {
-      console.error("[prebooking] Unable to save pending booking:", storageError.message);
-      return res.status(503).json({
-        error: "We could not save your booking details. Checkout has not been started. Please try again.",
-      });
-    }
-
-    return res.status(201).json({
-      order_id: order.id,
-      booking_reference: booking.bookingReference,
-      amount: order.amount,
-      currency: order.currency,
-      key_id: config.keyId,
-      product_name: product.name,
-      quantity,
+    const bookingReference = createBookingReference();
+    const responseBody = {
+      order_id: order.id, booking_reference: bookingReference,
+      amount: order.amount, currency: order.currency, key_id: config.keyId,
+      product_name: product.name, quantity,
       advance_per_unit: calculateAmount(1),
       product_pricing: {
         product_unit_price_minor: pricing.productUnitPriceMinor,
@@ -258,8 +226,19 @@ router.post("/create-order", async (req, res) => {
         advance_total_minor: pricing.advanceTotalMinor,
         balance_total_minor: pricing.balanceTotalMinor,
       },
+    };
+
+    createPendingBooking({
+      orderId: order.id, productSlug: product.slug, productName: product.name,
+      quantity, amount, currency: config.currency, pricing, bookingReference,
+      idempotencyKey, idempotencyResponse: responseBody, ...customer,
     });
+    return res.status(201).json(responseBody);
   } catch (error) {
+    try { releaseCheckoutRequest(idempotencyKey); }
+    catch (releaseError) {
+      console.error("[prebooking] Unable to release checkout request:", releaseError.message);
+    }
     console.error("[razorpay] Order creation failed:", error.message);
     return res.status(502).json({ error: "Unable to start checkout. Please try again." });
   }
