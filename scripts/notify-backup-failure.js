@@ -16,7 +16,7 @@ const message = [
   'No booking data or credentials are included in this notification.'
 ].join('\n');
 
-const result = spawnSync('/usr/bin/aws', [
+const result = spawnSync('/usr/local/bin/aws', [
   'sns', 'publish',
   '--topic-arn', topicArn,
   '--subject', 'Atomo production backup FAILED',
