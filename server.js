@@ -39,13 +39,18 @@ app.locals.assetVersion = assetVersion;
 app.locals.getCta = require("./lib/cta").getCta;
 
 app.use(compression());
-app.use(express.json({ limit: "80mb",
-  verify(req, res, buf) {
-    if (req.originalUrl === "/api/razorpay/webhook") {
-      req.rawBody = Buffer.from(buf);
-    }
+
+// Razorpay webhooks must retain their exact bytes for HMAC verification.
+// Parse them separately with a strict limit before the general JSON parser.
+app.use(
+  "/api/razorpay/webhook",
+  express.raw({ type: "application/json", limit: "1mb" }),
+  (req, res, next) => {
+    req.rawBody = req.body;
+    next();
   },
-}));
+);
+app.use(express.json({ limit: "80mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 // Unified first-party admin and local publisher assets.
