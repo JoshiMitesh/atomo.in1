@@ -13,7 +13,7 @@ const apiRouter = require("./routes/api");
 const adminRouter = require("./lib/publishers/router");
 
 const app = express();
-const HOST = process.env.HOST || "0.0.0.0";
+const HOST = process.env.HOST || (process.env.NODE_ENV === "production" ? "127.0.0.1" : "0.0.0.0");
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === "production";
 // Avoid long-lived immutable caching for non-fingerprinted assets (e.g. /js/header.js).
@@ -21,15 +21,11 @@ const staticCache = isProd ? { maxAge: "1h", etag: true } : {};
 const assetVersion = process.env.ASSET_VERSION || "9";
 
 if (isProd) {
-  // Trust only loopback and private-network proxies (e.g. an internal ALB).
-  // A direct public request cannot spoof X-Forwarded-Proto to bypass HTTPS.
+  // Apache runs on this same EC2 instance; trust loopback only.
+  // Never trust arbitrary private-network clients to assert HTTPS.
   app.set("trust proxy", (ip) => {
     const address = String(ip).replace(/^::ffff:/i, "");
-    return address === "127.0.0.1" ||
-      address === "::1" ||
-      /^10\./.test(address) ||
-      /^192\.168\./.test(address) ||
-      /^172\.(1[6-9]|2[0-9]|3[01])\./.test(address);
+    return address === "127.0.0.1" || address === "::1";
   });
 
   app.use(createHttpsRedirect({ canonicalOrigin: siteConfig.url }));
