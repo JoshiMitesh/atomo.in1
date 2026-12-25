@@ -233,7 +233,7 @@ describe("pre-booking store", () => {
   it("allows invoice fulfillment claims only for captured Electron bookings", () => {
     const booking = createBooking();
 
-    expect(claimInvoiceEmail(booking.bookingReference)).toBe(false);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
 
     recordCapturedPayment({
       orderId: "order_TEST123",
