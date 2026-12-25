@@ -6,13 +6,14 @@ const ejs = require("ejs");
 const compression = require("compression");
 const { redirects, primaryNav, footerColumns } = require("./lib/navigation");
 const { siteConfig, organizationJsonLd, createMetadata } = require("./lib/seo/metadata");
+const { createHttpsRedirect } = require("./lib/security/https-redirect");
 
 const pagesRouter = require("./routes/pages");
 const apiRouter = require("./routes/api");
 const adminRouter = require("./lib/publishers/router");
 
 const app = express();
-const HOST = process.env.HOST || "0.0.0.0";
+const HOST = process.env.HOST || (process.env.NODE_ENV === "production" ? "127.0.0.1" : "0.0.0.0");
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === "production";
 // Avoid long-lived immutable caching for non-fingerprinted assets (e.g. /js/header.js).
@@ -20,14 +21,14 @@ const staticCache = isProd ? { maxAge: "1h", etag: true } : {};
 const assetVersion = process.env.ASSET_VERSION || "9";
 
 if (isProd) {
-  app.set("trust proxy", 1);
-  app.use((req, res, next) => {
-    const proto = req.headers["x-forwarded-proto"];
-    if (proto && proto !== "https") {
-      return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
-    }
-    next();
+  // Apache runs on this same EC2 instance; trust loopback only.
+  // Never trust arbitrary private-network clients to assert HTTPS.
+  app.set("trust proxy", (ip) => {
+    const address = String(ip).replace(/^::ffff:/i, "");
+    return address === "127.0.0.1" || address === "::1";
   });
+
+  app.use(createHttpsRedirect({ canonicalOrigin: siteConfig.url }));
 }
 
 app.set("view engine", "ejs");
