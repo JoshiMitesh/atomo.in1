@@ -271,7 +271,7 @@ describe("pre-booking store", () => {
     expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
   });
 
-  it("prevents an old claim owner from releasing or completing a newer claim", () => {
+  it("prevents an expired claim owner from releasing or completing a newer claim", () => {
     const booking = createBooking();
 
     recordCapturedPayment({
@@ -283,7 +283,17 @@ describe("pre-booking store", () => {
 
     const oldToken = claimInvoiceEmail(booking.bookingReference);
     expect(oldToken).toMatch(/^[a-f0-9]{64}$/);
-    expect(releaseInvoiceEmailClaim(booking.bookingReference, oldToken)).toBe(true);
+
+    const db = require("../lib/payments/booking-store").openDatabase();
+    try {
+      db.prepare(`
+        UPDATE prebookings
+        SET invoice_email_claimed_at = datetime('now', '-11 minutes')
+        WHERE booking_reference = ?
+      `).run(booking.bookingReference);
+    } finally {
+      db.close();
+    }
 
     const currentToken = claimInvoiceEmail(booking.bookingReference);
     expect(currentToken).toMatch(/^[a-f0-9]{64}$/);
