@@ -9,6 +9,9 @@ const {
   getOrCreateInvoiceReference,
   recordCapturedPayment,
   processCapturedWebhook,
+  claimInvoiceEmail,
+  markInvoiceEmailSent,
+  releaseInvoiceEmailClaim,
   claimCheckoutRequest,
   releaseCheckoutRequest,
 } = require("../lib/payments/booking-store");
@@ -225,6 +228,84 @@ describe("pre-booking store", () => {
     expect(getBookingByOrderId("order_TEST123").paymentStatus).toBe("created");
   });
 
+
+
+  it("allows invoice fulfillment claims only for captured Electron bookings", () => {
+    const booking = createBooking();
+
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
+
+    recordCapturedPayment({
+      orderId: "order_TEST123",
+      paymentId: "pay_TEST123",
+      amount: 9900,
+      currency: "USD",
+    });
+
+    const claimToken = claimInvoiceEmail(booking.bookingReference);
+    expect(claimToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
+
+    expect(markInvoiceEmailSent(booking.bookingReference, claimToken)).toBe(true);
+    expect(markInvoiceEmailSent(booking.bookingReference, claimToken)).toBe(false);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
+  });
+
+  it("allows an invoice fulfillment retry after a failed send releases its claim", () => {
+    const booking = createBooking();
+
+    recordCapturedPayment({
+      orderId: "order_TEST123",
+      paymentId: "pay_TEST123",
+      amount: 9900,
+      currency: "USD",
+    });
+
+    const claimToken = claimInvoiceEmail(booking.bookingReference);
+    expect(claimToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(releaseInvoiceEmailClaim(booking.bookingReference, claimToken)).toBe(true);
+
+    const retryToken = claimInvoiceEmail(booking.bookingReference);
+    expect(retryToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(retryToken).not.toBe(claimToken);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
+  });
+
+  it("prevents an expired claim owner from releasing or completing a newer claim", () => {
+    const booking = createBooking();
+
+    recordCapturedPayment({
+      orderId: "order_TEST123",
+      paymentId: "pay_TEST123",
+      amount: 9900,
+      currency: "USD",
+    });
+
+    const oldToken = claimInvoiceEmail(booking.bookingReference);
+    expect(oldToken).toMatch(/^[a-f0-9]{64}$/);
+
+    const db = require("../lib/payments/booking-store").openDatabase();
+    try {
+      db.prepare(`
+        UPDATE prebookings
+        SET invoice_email_claimed_at = datetime('now', '-31 minutes')
+        WHERE booking_reference = ?
+      `).run(booking.bookingReference);
+    } finally {
+      db.close();
+    }
+
+    const currentToken = claimInvoiceEmail(booking.bookingReference);
+    expect(currentToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(currentToken).not.toBe(oldToken);
+
+    expect(releaseInvoiceEmailClaim(booking.bookingReference, oldToken)).toBe(false);
+    expect(markInvoiceEmailSent(booking.bookingReference, oldToken)).toBe(false);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
+
+    expect(markInvoiceEmailSent(booking.bookingReference, currentToken)).toBe(true);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
+  });
 
   it("records a captured webhook and ignores duplicate event IDs", () => {
     createBooking();

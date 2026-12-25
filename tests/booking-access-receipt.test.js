@@ -26,6 +26,7 @@ describe("booking access token", () => {
     const token = createBookingAccessToken(reference, secret);
 
     expect(isValidBookingAccessToken("ATM-000000000000", token, secret)).toBe(false);
+    expect(isValidBookingAccessToken("ATM-000000000001", token, secret)).toBe(false);
     expect(isValidBookingAccessToken(reference, token, "wrong-secret")).toBe(false);
     expect(isValidBookingAccessToken(reference, "invalid", secret)).toBe(false);
   });
