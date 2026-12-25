@@ -12,7 +12,7 @@ const apiRouter = require("./routes/api");
 const adminRouter = require("./lib/publishers/router");
 
 const app = express();
-const HOST = process.env.HOST || "0.0.0.0";
+const HOST = process.env.HOST || (process.env.NODE_ENV === "production" ? "127.0.0.1" : "0.0.0.0");
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === "production";
 // Avoid long-lived immutable caching for non-fingerprinted assets (e.g. /js/header.js).
