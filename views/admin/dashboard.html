@@ -50,7 +50,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <div class="field"><label>Booking reference</label><input name="bookingReference" required pattern="ATM-[A-Fa-f0-9]{12}" placeholder="ATM-XXXXXXXXXXXX"></div>
 <div class="field"><label>Final invoice reference</label><input name="finalInvoiceReference" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._/-]{0,63}" placeholder="Final invoice number"></div>
 </div><button class="action" type="submit">Allocate captured advance</button></form>
-</div><h2 class="panel-title">Pre-bookings</h2><p class="panel-desc">Recent customer orders and payment information.</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Amount</th><th>Payment</th><th>Booking</th><th>Date</th><th>Payment action</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
+</div><h2 class="panel-title">Pre-bookings</h2><p class="panel-desc">Recent customer orders and payment information.</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Advance</th><th>Payment</th><th>Booking</th><th>Credit</th><th>Credited</th><th>Final invoice</th><th>Date</th><th>Payment action</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
 <section id="blogs-panel" class="panel"><h2 class="panel-title">Create a blog story</h2><p class="panel-desc">Share insights, product updates and stories with your audience.</p><form id="blogForm"><div class="form-grid">
 <div class="field"><label>Title</label><input name="title" required maxlength="200" placeholder="Blog title"></div>
 <div class="field"><label>Category</label><input name="category" placeholder="e.g. Technology"></div>
@@ -148,10 +148,30 @@ $("advanceCreditForm").addEventListener("submit",async e=>{
   }catch(error){toast(error.message);}
   finally{submit.disabled=false;submit.textContent="Allocate captured advance";}
 });
-async function refresh(){const [summary,bookings,blogs,news]=await Promise.all([api("/admin/api/summary"),api("/admin/api/bookings"),api("/admin/api/blogs"),api("/admin/api/news")]);$("bookings").textContent=summary.bookings;$("paid").textContent=summary.paidBookings;$("blogs").textContent=summary.blogs;$("news").textContent=summary.news;
-$("bookingRows").innerHTML=bookings.map(b=>'<tr><td>'+esc(b.bookingReference)+'</td><td>'+esc(b.customerName)+'<br>'+esc(b.customerEmail)+'</td><td>'+esc(b.productName)+' × '+esc(b.quantity)+'</td><td>
-$("blogRows").innerHTML=blogs.map(b=>'<p>'+esc(b.title)+' <button data-delete-blog="'+esc(b.id)+'">Delete</button></p>').join("")||'<p class="empty">No blogs yet.</p>';
-$("newsRows").innerHTML=news.map(n=>'<p>'+esc(n.title)+' <button data-delete-news="'+esc(n.id)+'">Delete</button></p>').join("")||'<p class="empty">No news yet.</p>';
+async function refresh(){
+  const [summary,bookings,blogs,news]=await Promise.all([
+    api("/admin/api/summary"),api("/admin/api/bookings"),
+    api("/admin/api/blogs"),api("/admin/api/news")
+  ]);
+  $("bookings").textContent=summary.bookings;
+  $("paid").textContent=summary.paidBookings;
+  $("blogs").textContent=summary.blogs;
+  $("news").textContent=summary.news;
+  $("bookingRows").innerHTML=bookings.map(b=>
+    '<tr><td>'+esc(b.bookingReference)+'</td>'+
+    '<td>'+esc(b.customerName)+'<br>'+esc(b.customerEmail)+'</td>'+
+    '<td>'+esc(b.productName)+' × '+esc(b.quantity)+'</td>'+
+    '<td>'+(Number(b.amount)/100).toFixed(2)+' '+esc(b.currency)+'</td>'+
+    '<td>'+esc(b.paymentStatus)+'</td>'+
+    '<td>'+esc(b.bookingStatus)+'</td>'+
+    '<td>'+esc(b.advanceCreditStatus||"unapplied")+'</td>'+
+    '<td>'+(Number(b.amountCredited||0)/100).toFixed(2)+' '+esc(b.currency)+'</td>'+
+    '<td>'+esc(b.finalInvoiceReference||"—")+'</td>'+
+    '<td>'+esc(b.createdAt)+'</td>'+
+    '<td>'+(b.paymentStatus==='captured'?'—':'<button class="action" type="button" data-reconcile-order="'+esc(b.orderId)+'" style="padding:7px 10px;font-size:11px">Check Razorpay</button>')+'</td></tr>'
+  ).join("")||'<tr><td colspan="11" class="empty">No bookings yet.</td></tr>';
+  $("blogRows").innerHTML=blogs.map(b=>'<p>'+esc(b.title)+' <button data-delete-blog="'+esc(b.id)+'">Delete</button></p>').join("")||'<p class="empty">No blogs yet.</p>';
+  $("newsRows").innerHTML=news.map(n=>'<p>'+esc(n.title)+' <button data-delete-news="'+esc(n.id)+'">Delete</button></p>').join("")||'<p class="empty">No news yet.</p>';
 }
 async function submitForm(form,kind){try{const f=new FormData(form),data=Object.fromEntries(f.entries());data.imageDataList=JSON.parse(form.dataset.linkedinImageDataList||"[]");data.imageData=data.imageDataList[0]||await imageData(form.elements.image.files[0]);data.featured=form.elements.featured?.checked||false;await api("/admin/api/"+kind,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});form.reset();delete form.dataset.linkedinImageDataList;await refresh();toast("Published successfully.");}catch(e){toast(e.message);}}
 $("blogForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"blogs");});
