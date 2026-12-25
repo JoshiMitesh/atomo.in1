@@ -1,0 +1,11 @@
+[Unit]
+Description=Monthly Atomo SQLite S3 backup recovery verification
+
+[Timer]
+OnCalendar=*-*-01 03:00:00 UTC
+Persistent=true
+RandomizedDelaySec=10m
+Unit=atomo-backup-recovery.service
+
+[Install]
+WantedBy=timers.target
