@@ -50,7 +50,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <div class="field"><label>Booking reference</label><input name="bookingReference" required pattern="ATM-[A-Fa-f0-9]{12}" placeholder="ATM-XXXXXXXXXXXX"></div>
 <div class="field"><label>Final invoice reference</label><input name="finalInvoiceReference" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._/-]{0,63}" placeholder="Final invoice number"></div>
 </div><button class="action" type="submit">Allocate captured advance</button></form>
-</div><h2 class="panel-title">Pre-bookings</h2><p class="panel-desc">Recent customer orders and payment information.</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Advance</th><th>Payment</th><th>Booking</th><th>Credit</th><th>Credited</th><th>Final invoice</th><th>Date</th><th>Payment action</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
+</div><h2 class="panel-title">Pre-bookings</h2><p class="panel-desc">Recent customer orders and payment information.</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Advance</th><th>Payment</th><th>Booking</th><th>Credit</th><th>Credited</th><th>Advance credit</th><th>Final invoice</th><th>Date</th><th>Payment action</th><th>Final invoice action</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
 <section id="blogs-panel" class="panel"><h2 class="panel-title">Create a blog story</h2><p class="panel-desc">Share insights, product updates and stories with your audience.</p><form id="blogForm"><div class="form-grid">
 <div class="field"><label>Title</label><input name="title" required maxlength="200" placeholder="Blog title"></div>
 <div class="field"><label>Category</label><input name="category" placeholder="e.g. Technology"></div>
@@ -126,7 +126,22 @@ $("previewLinkedIn").addEventListener("click",async()=>{
   }catch(e){toast(e.message);}
   finally{button.disabled=false;button.textContent="Fetch post";}
 });
-document.addEventListener("click",async e=>{const button=e.target.closest("[data-reconcile-order]");if(!button)return;const orderId=button.dataset.reconcileOrder;if(!confirm("Check this pending booking against Razorpay and record it only if a matching captured payment is confirmed?"))return;button.disabled=true;button.textContent="Checking…";try{const result=await api("/admin/api/bookings/"+encodeURIComponent(orderId)+"/reconcile",{method:"POST"});if(result.reconciled)toast("Payment reconciled. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else if(result.alreadyCaptured)toast("Payment already captured. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else toast("No captured payment found in Razorpay.");await refresh();}catch(error){toast(error.message);}finally{button.disabled=false;button.textContent="Check Razorpay";}});
+document.addEventListener("click",async e=>{
+  const issueButton=e.target.closest("[data-issue-final-invoice]");
+  if(issueButton){
+    const bookingReference=issueButton.dataset.issueFinalInvoice;
+    if(!confirm("Issue the final invoice, allocate the captured advance once, and email the PDF to the customer? This does not collect the remaining balance."))return;
+    issueButton.disabled=true;issueButton.textContent="Issuing…";
+    try{
+      const result=await api("/admin/api/bookings/"+encodeURIComponent(bookingReference)+"/issue-final-invoice",{method:"POST"});
+      const invoice=result.invoice;
+      toast("Final invoice "+invoice.finalInvoiceReference+" issued. Balance due $"+(invoice.balanceDue/100).toFixed(2)+" USD. Email: "+(invoice.emailSent?"sent":invoice.emailReason||"pending"));
+      await refresh();
+    }catch(error){toast(error.message);}
+    finally{issueButton.disabled=false;issueButton.textContent="Issue final invoice";}
+    return;
+  }
+  const button=e.target.closest("[data-reconcile-order]");if(!button)return;const orderId=button.dataset.reconcileOrder;if(!confirm("Check this pending booking against Razorpay and record it only if a matching captured payment is confirmed?"))return;button.disabled=true;button.textContent="Checking…";try{const result=await api("/admin/api/bookings/"+encodeURIComponent(orderId)+"/reconcile",{method:"POST"});if(result.reconciled)toast("Payment reconciled. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else if(result.alreadyCaptured)toast("Payment already captured. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else toast("No captured payment found in Razorpay.");await refresh();}catch(error){toast(error.message);}finally{button.disabled=false;button.textContent="Check Razorpay";}});
 $("advanceCreditForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const form=e.currentTarget;
@@ -168,7 +183,8 @@ async function refresh(){
     '<td>'+(Number(b.amountCredited||0)/100).toFixed(2)+' '+esc(b.currency)+'</td>'+
     '<td>'+esc(b.finalInvoiceReference||"—")+'</td>'+
     '<td>'+esc(b.createdAt)+'</td>'+
-    '<td>'+(b.paymentStatus==='captured'?'—':'<button class="action" type="button" data-reconcile-order="'+esc(b.orderId)+'" style="padding:7px 10px;font-size:11px">Check Razorpay</button>')+'</td></tr>'
+    '<td>'+(b.paymentStatus==='captured'?'—':'<button class="action" type="button" data-reconcile-order="'+esc(b.orderId)+'" style="padding:7px 10px;font-size:11px">Check Razorpay</button>')+'</td>'+
+    '<td>'+(b.paymentStatus==='captured'&&b.productSlug==='electron'&&!b.finalInvoiceReference?'<button class="action" type="button" data-issue-final-invoice="'+esc(b.bookingReference)+'" style="padding:7px 10px;font-size:11px">Issue final invoice</button>':(b.finalInvoiceReference?'Issued':'—'))+'</td></tr>'
   ).join("")||'<tr><td colspan="11" class="empty">No bookings yet.</td></tr>';
   $("blogRows").innerHTML=blogs.map(b=>'<p>'+esc(b.title)+' <button data-delete-blog="'+esc(b.id)+'">Delete</button></p>').join("")||'<p class="empty">No blogs yet.</p>';
   $("newsRows").innerHTML=news.map(n=>'<p>'+esc(n.title)+' <button data-delete-news="'+esc(n.id)+'">Delete</button></p>').join("")||'<p class="empty">No news yet.</p>';
