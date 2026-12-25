@@ -158,6 +158,28 @@ describe("Gmail advance invoice email", () => {
     ).toBeTruthy();
   });
 
+  it("allows only one concurrent invoice email attempt", async () => {
+    const booking = createCapturedBooking();
+    let finishFirstSend;
+    mocks.sendMail.mockImplementationOnce(() => new Promise((resolve) => {
+      finishFirstSend = resolve;
+    }));
+
+    const firstAttempt = sendAdvanceInvoiceEmail(booking.bookingReference);
+    await vi.waitFor(() => {
+      expect(mocks.sendMail).toHaveBeenCalledTimes(1);
+    });
+
+    const concurrentAttempt = await sendAdvanceInvoiceEmail(booking.bookingReference);
+    expect(concurrentAttempt).toEqual({ sent: false, reason: "already_claimed" });
+    expect(mocks.sendMail).toHaveBeenCalledTimes(1);
+
+    finishFirstSend({ messageId: "first-message-id" });
+    await expect(firstAttempt).resolves.toEqual({ sent: true });
+    expect(getBookingByReference(booking.bookingReference).invoiceEmailSentAt)
+      .toBeTruthy();
+  });
+
   it("does not send invoices for non-Electron bookings", async () => {
     const booking = createPendingBooking({
       orderId: "order_PROTON_TEST",
