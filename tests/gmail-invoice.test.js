@@ -19,6 +19,7 @@ const {
   createPendingBooking,
   getBookingByReference,
   recordCapturedPayment,
+  openDatabase,
 } = require("../lib/payments/booking-store");
 
 const { sendAdvanceInvoiceEmail } = require("../lib/payments/gmail-invoice");
@@ -169,6 +170,39 @@ describe("Gmail advance invoice email", () => {
     await vi.waitFor(() => {
       expect(mocks.sendMail).toHaveBeenCalledTimes(1);
     });
+
+    const concurrentAttempt = await sendAdvanceInvoiceEmail(booking.bookingReference);
+    expect(concurrentAttempt).toEqual({ sent: false, reason: "already_claimed" });
+    expect(mocks.sendMail).toHaveBeenCalledTimes(1);
+
+    finishFirstSend({ messageId: "first-message-id" });
+    await expect(firstAttempt).resolves.toEqual({ sent: true });
+    expect(getBookingByReference(booking.bookingReference).invoiceEmailSentAt)
+      .toBeTruthy();
+  });
+
+  it("does not reclaim a claim while an earlier SMTP send is still in progress", async () => {
+    const booking = createCapturedBooking();
+    let finishFirstSend;
+    mocks.sendMail.mockImplementationOnce(() => new Promise((resolve) => {
+      finishFirstSend = resolve;
+    }));
+
+    const firstAttempt = sendAdvanceInvoiceEmail(booking.bookingReference);
+    await vi.waitFor(() => {
+      expect(mocks.sendMail).toHaveBeenCalledTimes(1);
+    });
+
+    const db = openDatabase();
+    try {
+      db.prepare(`
+        UPDATE prebookings
+        SET invoice_email_claimed_at = datetime('now', '-11 minutes')
+        WHERE booking_reference = ?
+      `).run(booking.bookingReference);
+    } finally {
+      db.close();
+    }
 
     const concurrentAttempt = await sendAdvanceInvoiceEmail(booking.bookingReference);
     expect(concurrentAttempt).toEqual({ sent: false, reason: "already_claimed" });
