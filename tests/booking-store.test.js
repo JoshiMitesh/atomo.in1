@@ -288,7 +288,7 @@ describe("pre-booking store", () => {
     try {
       db.prepare(`
         UPDATE prebookings
-        SET invoice_email_claimed_at = datetime('now', '-11 minutes')
+        SET invoice_email_claimed_at = datetime('now', '-31 minutes')
         WHERE booking_reference = ?
       `).run(booking.bookingReference);
     } finally {
