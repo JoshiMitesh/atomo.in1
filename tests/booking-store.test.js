@@ -242,11 +242,13 @@ describe("pre-booking store", () => {
       currency: "USD",
     });
 
-    expect(claimInvoiceEmail(booking.bookingReference)).toBe(true);
-    expect(claimInvoiceEmail(booking.bookingReference)).toBe(false);
+    const claimToken = claimInvoiceEmail(booking.bookingReference);
+    expect(claimToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
 
-    markInvoiceEmailSent(booking.bookingReference);
-    expect(claimInvoiceEmail(booking.bookingReference)).toBe(false);
+    expect(markInvoiceEmailSent(booking.bookingReference, claimToken)).toBe(true);
+    expect(markInvoiceEmailSent(booking.bookingReference, claimToken)).toBe(false);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
   });
 
   it("allows an invoice fulfillment retry after a failed send releases its claim", () => {
@@ -259,10 +261,40 @@ describe("pre-booking store", () => {
       currency: "USD",
     });
 
-    expect(claimInvoiceEmail(booking.bookingReference)).toBe(true);
-    releaseInvoiceEmailClaim(booking.bookingReference);
-    expect(claimInvoiceEmail(booking.bookingReference)).toBe(true);
-    expect(claimInvoiceEmail(booking.bookingReference)).toBe(false);
+    const claimToken = claimInvoiceEmail(booking.bookingReference);
+    expect(claimToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(releaseInvoiceEmailClaim(booking.bookingReference, claimToken)).toBe(true);
+
+    const retryToken = claimInvoiceEmail(booking.bookingReference);
+    expect(retryToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(retryToken).not.toBe(claimToken);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
+  });
+
+  it("prevents an old claim owner from releasing or completing a newer claim", () => {
+    const booking = createBooking();
+
+    recordCapturedPayment({
+      orderId: "order_TEST123",
+      paymentId: "pay_TEST123",
+      amount: 9900,
+      currency: "USD",
+    });
+
+    const oldToken = claimInvoiceEmail(booking.bookingReference);
+    expect(oldToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(releaseInvoiceEmailClaim(booking.bookingReference, oldToken)).toBe(true);
+
+    const currentToken = claimInvoiceEmail(booking.bookingReference);
+    expect(currentToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(currentToken).not.toBe(oldToken);
+
+    expect(releaseInvoiceEmailClaim(booking.bookingReference, oldToken)).toBe(false);
+    expect(markInvoiceEmailSent(booking.bookingReference, oldToken)).toBe(false);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
+
+    expect(markInvoiceEmailSent(booking.bookingReference, currentToken)).toBe(true);
+    expect(claimInvoiceEmail(booking.bookingReference)).toBeNull();
   });
 
   it("records a captured webhook and ignores duplicate event IDs", () => {
