@@ -43,14 +43,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <section class="workspace">
 <div class="workspace-head"><div><h2 id="workspaceTitle">Bookings overview</h2><p id="workspaceSubtitle">Review customer pre-bookings and payment status.</p></div></div>
 <section id="bookings-panel" class="panel active">
-<div class="allocation-card" style="margin-bottom:22px;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff">
-<h2 class="panel-title">Allocate advance to final invoice</h2>
-<p class="panel-desc">Use only after the final product invoice has been issued. This records the captured advance against that invoice exactly once.</p>
-<form id="advanceCreditForm"><div class="form-grid">
-<div class="field"><label>Booking reference</label><input name="bookingReference" required pattern="ATM-[A-Fa-f0-9]{12}" placeholder="ATM-XXXXXXXXXXXX"></div>
-<div class="field"><label>Final invoice reference</label><input name="finalInvoiceReference" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._/-]{0,63}" placeholder="Final invoice number"></div>
-</div><button class="action" type="submit">Allocate captured advance</button></form>
-</div><h2 class="panel-title">Pre-bookings</h2><p class="panel-desc">Recent customer orders and payment information.</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Advance</th><th>Payment</th><th>Booking</th><th>Credit</th><th>Credited</th><th>Final invoice</th><th>Date</th><th>Payment action</th><th>Final invoice action</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
+<h2 class="panel-title">Pre-bookings</h2><p class="panel-desc">Recent customer orders and payment information.</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Advance</th><th>Payment</th><th>Booking</th><th>Credit</th><th>Credited</th><th>Final invoice</th><th>Date</th><th>Payment action</th><th>Final invoice action</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
 <section id="blogs-panel" class="panel"><h2 class="panel-title">Create a blog story</h2><p class="panel-desc">Share insights, product updates and stories with your audience.</p><form id="blogForm"><div class="form-grid">
 <div class="field"><label>Title</label><input name="title" required maxlength="200" placeholder="Blog title"></div>
 <div class="field"><label>Category</label><input name="category" placeholder="e.g. Technology"></div>
@@ -142,27 +135,6 @@ document.addEventListener("click",async e=>{
     return;
   }
   const button=e.target.closest("[data-reconcile-order]");if(!button)return;const orderId=button.dataset.reconcileOrder;if(!confirm("Check this pending booking against Razorpay and record it only if a matching captured payment is confirmed?"))return;button.disabled=true;button.textContent="Checking…";try{const result=await api("/admin/api/bookings/"+encodeURIComponent(orderId)+"/reconcile",{method:"POST"});if(result.reconciled)toast("Payment reconciled. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else if(result.alreadyCaptured)toast("Payment already captured. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else toast("No captured payment found in Razorpay.");await refresh();}catch(error){toast(error.message);}finally{button.disabled=false;button.textContent="Check Razorpay";}});
-$("advanceCreditForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const form=e.currentTarget;
-  const submit=form.querySelector('button[type="submit"]');
-  const bookingReference=form.elements.bookingReference.value.trim();
-  const finalInvoiceReference=form.elements.finalInvoiceReference.value.trim();
-  if(!confirm("Confirm that the final invoice has been issued and allocate this captured advance to it?"))return;
-  submit.disabled=true;submit.textContent="Allocating…";
-  try{
-    const result=await api("/admin/api/bookings/"+encodeURIComponent(bookingReference)+"/allocate-advance",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({finalInvoiceReference})
-    });
-    const a=result.allocation;
-    toast((a.duplicate?"Allocation already recorded. ":"Advance allocated. ")+
-      "$"+(a.amount/100).toFixed(2)+" USD; remaining balance $"+
-      (a.remainingBalance/100).toFixed(2)+" USD.");
-    form.reset();await refresh();
-  }catch(error){toast(error.message);}
-  finally{submit.disabled=false;submit.textContent="Allocate captured advance";}
-});
 async function refresh(){
   const [summary,bookings,blogs,news]=await Promise.all([
     api("/admin/api/summary"),api("/admin/api/bookings"),
