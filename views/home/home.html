@@ -768,12 +768,9 @@
     object-fit: cover;
     object-position: center top;
     background: #000;
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
     opacity: 0;
     visibility: hidden;
-    transform: translateX(100%);
-    transition: transform 650ms ease, opacity 650ms ease, visibility 0s linear 650ms;
+    transition: none;
     pointer-events: none;
     z-index: 0;
   }
@@ -781,76 +778,12 @@
   .hero-video-layer.is-active {
     opacity: 1;
     visibility: visible;
-    transform: translateX(0);
-    transition: transform 650ms ease, opacity 650ms ease;
     z-index: 1;
   }
 
-  #hero-ces-banner {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center;
-    background: #fff;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateX(100%);
-    transition: transform 650ms ease, opacity 650ms ease, visibility 0s linear 650ms;
-    pointer-events: none;
-  }
-
-  #hero-ces-banner.is-visible {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(0);
-    transition: transform 650ms ease, opacity 650ms ease;
-  }
-
-  #hero-ces-banner.is-exiting-left,
-  .hero-video-layer.is-exiting-left {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateX(-100%);
-    transition: transform 650ms ease, opacity 650ms ease, visibility 0s linear 650ms;
-  }
-
-  #hero-ces-preorder {
-    position: absolute;
-    z-index: 20;
-    right: clamp(1rem, 4vw, 3.5rem);
-    bottom: clamp(1rem, 4vw, 3.5rem);
-    display: none;
-    pointer-events: auto;
-  }
-
-  #hero-premium.is-banner-visible #hero-ces-preorder {
-    display: inline-flex;
-  }
-
-  /* Preserve the header's fixed positioning and keep it above the hero slides. */
+/* Preserve the header's fixed positioning and keep it above the hero slides. */
   #site-header {
     z-index: 10000 !important;
-  }
-
-  #hero-premium.is-banner-visible .hero-inner,
-  #hero-premium.is-banner-visible .hero-media__overlay,
-  #hero-premium.is-banner-visible .hero-video-vignette {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 200ms ease, visibility 0s linear 200ms;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #hero-ces-banner,
-    .hero-video-layer,
-    #hero-premium.is-banner-visible .hero-inner,
-    #hero-premium.is-banner-visible .hero-media__overlay,
-    #hero-premium.is-banner-visible .hero-video-vignette {
-      transition-duration: 1ms;
-    }
   }
 
   /* Section 3 — Intelligent Infrastructure */
@@ -2105,17 +2038,6 @@
     <div class="hero-media__overlay hero-media__overlay--content absolute inset-0"></div>
     <div class="hero-media__overlay hero-media__overlay--depth absolute inset-0"></div>
     <div class="hero-video-vignette" aria-hidden="true"></div>
-    <img
-      id="hero-ces-banner"
-      src="/assets/ces-2027-banner.png"
-      alt="Atomo Innovation exhibiting at CES 2027, January 6–9 in Las Vegas, Venetian Expo, Hall G, Booth 63718"
-      fetchpriority="high"
-      decoding="async"
-    />
-    <a id="hero-ces-preorder" href="/products/electron/#third-page"
-       class="items-center px-7 py-3 bg-white text-gray-900 font-semibold rounded-xl shadow-lg hover:bg-gray-100 transition-all duration-300">
-      Pre Order
-    </a>
   </div>
 
   <!-- Content -->
@@ -2651,14 +2573,12 @@
       ];
 
       const stack = document.querySelector('.hero-video-stack');
-      const hero = document.getElementById('hero-premium');
-      const banner = document.getElementById('hero-ces-banner');
       const layers = [
         document.getElementById('hero-video-a'),
         document.getElementById('hero-video-b'),
       ];
 
-      if (!layers[0] || !layers[1] || !stack || !banner || !hero) return;
+      if (!layers[0] || !layers[1] || !stack) return;
 
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2729,7 +2649,6 @@
 
       let currentIndex = 0;
       let activeLayer = 0;
-      let bannerTimer = null;
       let advancing = false;
       let advancingSince = 0;
       let nextPrepared = false;
@@ -2757,7 +2676,6 @@
       function setActiveLayer(layerIndex) {
         layers.forEach((layer, index) => {
           layer.classList.toggle('is-active', index === layerIndex);
-          if (index === layerIndex) layer.classList.remove('is-exiting-left');
         });
       }
 
@@ -2840,7 +2758,6 @@
       function playOnLayer(layerIndex, index) {
         markAdvancing();
         const layer = layers[layerIndex];
-        layer.classList.remove('is-exiting-left');
         loadLayer(layer, playlist[index]);
         layer.currentTime = 0;
         setActiveLayer(layerIndex);
@@ -2859,34 +2776,8 @@
           });
       }
 
-      function showBannerThenPlay() {
-        clearAdvancing();
-        nextPrepared = false;
-        const outgoingVideo = layers[activeLayer];
-        if (outgoingVideo) outgoingVideo.classList.add('is-exiting-left');
-        layers.forEach((layer) => layer.pause());
-        setActiveLayer(-1);
-        hero.classList.add('is-banner-visible');
-        banner.classList.remove('is-exiting-left');
-        banner.classList.add('is-visible');
-        if (bannerTimer) window.clearTimeout(bannerTimer);
-        bannerTimer = window.setTimeout(() => {
-          banner.classList.add('is-exiting-left');
-          window.setTimeout(() => {
-            banner.classList.remove('is-visible', 'is-exiting-left');
-            hero.classList.remove('is-banner-visible');
-            bannerTimer = null;
-            playOnLayer(0, 0);
-          }, 650);
-        }, 5000);
-      }
-
       function advancePlaylist() {
         if (advancing) return;
-        if (currentIndex === playlist.length - 1) {
-          showBannerThenPlay();
-          return;
-        }
         markAdvancing();
         nextPrepared = false;
 
@@ -2899,10 +2790,8 @@
         nextVideo.currentTime = 0;
 
         const finishSwap = () => {
-          currentVideo.classList.add('is-exiting-left');
           currentVideo.pause();
           setActiveLayer(targetLayer);
-          window.setTimeout(() => currentVideo.classList.remove('is-exiting-left'), 700);
           activeLayer = targetLayer;
           currentIndex = targetIndex;
           clearAdvancing();
@@ -3054,6 +2943,6 @@
       window.setInterval(resumePlayback, isIOS ? 750 : 2000);
 
       prefetchVideo(playlist[0]);
-      showBannerThenPlay();
+      playOnLayer(0, 0);
     });
   </script>
