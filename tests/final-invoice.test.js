@@ -150,6 +150,48 @@ describe("final invoice issuance", () => {
       .toThrow("Booking not found");
   });
 
+  it("allows only one concurrent final-invoice email claim", () => {
+    const booking = createCapturedBooking();
+    issueFinalInvoice({ bookingReference: booking.bookingReference });
+    const { claimFinalInvoiceEmail } = require("../lib/payments/final-invoice");
+    const first = claimFinalInvoiceEmail(booking.bookingReference);
+    const second = claimFinalInvoiceEmail(booking.bookingReference);
+    expect(first).toMatch(/^[a-f0-9]{64}$/);
+    expect(second).toBeNull();
+  });
+
+  it("rejects stale tokens when checking, completing, or releasing a claim", () => {
+    const booking = createCapturedBooking();
+    issueFinalInvoice({ bookingReference: booking.bookingReference });
+    const {
+      claimFinalInvoiceEmail,
+      isFinalInvoiceEmailClaimCurrent,
+      completeFinalInvoiceEmail,
+      releaseFinalInvoiceEmail,
+    } = require("../lib/payments/final-invoice");
+    const first = claimFinalInvoiceEmail(booking.bookingReference);
+    expect(first).toMatch(/^[a-f0-9]{64}$/);
+
+    const db = openDatabase();
+    try {
+      db.prepare("UPDATE final_invoice_issues SET email_claimed_at = datetime('now', '-31 minutes') WHERE booking_reference = ?")
+        .run(booking.bookingReference);
+    } finally {
+      db.close();
+    }
+
+    const second = claimFinalInvoiceEmail(booking.bookingReference);
+    expect(second).toMatch(/^[a-f0-9]{64}$/);
+    expect(second).not.toBe(first);
+    expect(isFinalInvoiceEmailClaimCurrent(booking.bookingReference, first)).toBe(false);
+    expect(completeFinalInvoiceEmail(booking.bookingReference, first)).toBe(false);
+    expect(releaseFinalInvoiceEmail(booking.bookingReference, first)).toBe(false);
+    expect(isFinalInvoiceEmailClaimCurrent(booking.bookingReference, second)).toBe(true);
+    expect(completeFinalInvoiceEmail(booking.bookingReference, second)).toBe(true);
+    expect(isFinalInvoiceEmailClaimCurrent(booking.bookingReference, second)).toBe(false);
+    expect(claimFinalInvoiceEmail(booking.bookingReference)).toBeNull();
+  });
+
   it("uses test-mode email suppression while still issuing the invoice", async () => {
     const booking = createCapturedBooking();
     const result = await sendFinalInvoiceEmail(booking.bookingReference);
