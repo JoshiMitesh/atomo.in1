@@ -184,6 +184,7 @@ describe("balance payment safeguards", () => {
       ...paymentLink,
       status: "paid",
       amount_paid: 70020,
+      payments: [{ status: "captured", payment_id: "pay_BALANCEFINAL001" }],
       notes: {
         purpose: "atomo_final_balance",
         booking_reference: booking.bookingReference,
@@ -241,6 +242,7 @@ describe("balance payment safeguards", () => {
             ...paymentLink,
             status: "paid",
             amount_paid: 70020,
+            payments: [{ status: "captured", payment_id: "pay_BALANCEFINAL002" }],
             notes: {
               purpose: "atomo_final_balance",
               booking_reference: booking.bookingReference,
