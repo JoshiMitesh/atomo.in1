@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../lib/payments/razorpay", () => ({
-  getRazorpayClient: vi.fn(),
-}));
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -20,7 +17,8 @@ const {
   processBalancePaymentWebhook,
   getBalancePayment,
 } = require("../lib/payments/balance-payment");
-const { getRazorpayClient } = require("../lib/payments/razorpay");
+const razorpayModule = require("../lib/payments/razorpay");
+const getRazorpayClient = vi.spyOn(razorpayModule, "getRazorpayClient");
 
 let tempDirectory;
 
@@ -67,7 +65,8 @@ describe("balance payment safeguards", () => {
   afterEach(() => {
     delete process.env.PREBOOKING_DB_PATH;
     delete process.env.NODE_ENV;
-    fs.rmSync(tempDirectory, { recursive: true, force: true });
+    if (tempDirectory) fs.rmSync(tempDirectory, { recursive: true, force: true });
+    tempDirectory = undefined;
   });
 
   it("issues the invoice but never creates a Razorpay link or sends email in tests", async () => {
