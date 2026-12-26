@@ -138,7 +138,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <section class="workspace">
 <div class="workspace-head"><div><h2 id="workspaceTitle">Bookings overview</h2><p id="workspaceSubtitle">Review customer pre-bookings and payment status.</p></div></div>
 <section id="bookings-panel" class="panel active">
-<h2 class="panel-title">Bookings</h2><p class="panel-desc">See what needs attention and take the next step. Payment details are available when you expand a booking.</p><div class="booking-tools">
+<h2 class="panel-title">Bookings</h2><p class="panel-desc">See each customer’s latest payment at a glance. Open Details for the complete booking record, payment history and actions.</p><div class="booking-tools">
   <input id="bookingSearch" type="search" placeholder="Search customer, email or booking reference…" aria-label="Search bookings">
   <select id="bookingStatusFilter" aria-label="Filter bookings">
     <option value="all">All bookings</option><option value="awaiting">Awaiting confirmation</option>
@@ -281,36 +281,6 @@ document.addEventListener("click",async e=>{
     button.disabled=false;button.textContent="Confirm booking";
   }
 });
-document.addEventListener("click",async e=>{
-  const button=e.target.closest("[data-view-transactions]");
-  if(!button)return;
-  const reference=button.dataset.viewTransactions;
-  const card=button.closest(".booking-card");
-  const target=card?.querySelector("[data-payment-ledger]");
-  if(!target)return;
-  if(target.dataset.loaded==="true"){target.hidden=!target.hidden;button.textContent=target.hidden?"Show transaction timeline":"Hide transaction timeline";return;}
-  button.disabled=true;button.textContent="Loading…";
-  try{
-    const data=await api("/admin/api/bookings/"+encodeURIComponent(reference)+"/transactions");
-    const b=data.booking||{},invoice=data.invoice,links=data.balance?.links||[],transactions=data.transactions||[];
-    const money=minor=>"$"+(Number(minor||0)/100).toFixed(2)+" "+(b.currency||"USD");
-    const stamp=value=>{if(!value)return "Not recorded";const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})+" IST";};
-    const statusClass=value=>["captured","paid","success"].includes(String(value||"").toLowerCase())?"success":(["failed","failure","rejected"].includes(String(value||"").toLowerCase())?"failed":"pending");
-    const statusLabel=value=>String(value||"Unknown").replace(/_/g," ");
-    const advancePaid=String(b.paymentStatus||"").toLowerCase()==="captured";
-    const balancePaid=links.some(x=>x.status==="paid"&&Number(x.amountPaid)>=Number(x.amount));
-    const total=invoice?.productTotal??(b.amount||0),advance=invoice?.advanceCredit??(b.amountCredited||0);
-    const balanceDue=invoice?.balanceDue??Math.max(0,total-advance);
-    const latestBalance=links[links.length-1];
-    const stage=(name,amount,status,when,extra)=>'<section class="payment-stage"><h4>'+name+'</h4><div class="payment-stage-row"><span>Amount</span><strong>'+money(amount)+'</strong></div><div class="payment-stage-row"><span>Status</span><span class="payment-ledger-status '+statusClass(status)+'">'+esc(statusLabel(status))+'</span></div><div class="payment-stage-row"><span>Paid at</span><strong>'+esc(stamp(when))+'</strong></div>'+(extra||"")+'</section>';
-    const attempts=transactions.map(t=>'<div class="transaction-item"><div><span class="payment-ledger-status '+statusClass(t.status)+'">'+esc(statusLabel(t.status))+'</span><small>'+esc(t.stage==="balance"?"Full / balance":"Advance")+'</small></div><div><strong>'+money(t.amount)+' · '+esc(t.currency||b.currency||"USD")+'</strong><small>'+esc(stamp(t.createdAt))+(t.method?" · "+esc(t.method):"")+'</small><small>Payment ID: '+esc(t.paymentId||"—")+'</small>'+(t.errorCode||t.errorDescription?'<small style="color:#b42318">Failure: '+esc([t.errorCode,t.errorDescription].filter(Boolean).join(" — "))+'</small>':"")+'</div><div style="text-align:right"><strong>'+esc(statusLabel(t.status))+'</strong></div></div>').join("");
-    const linkRows=links.map((x,i)=>'<div class="payment-stage-row"><span>Payment link '+(i+1)+' · '+esc(x.referenceId||"")+'</span><strong>'+esc(statusLabel(x.status))+' · '+money(x.amountPaid)+' / '+money(x.amount)+'</strong></div>').join("");
-    const emails=(data.balance?.emails||[]).map(x=>'<div class="payment-stage-row"><span>'+esc(x.emailType)+" email · "+esc(x.recipient)+'</span><strong>'+esc(stamp(x.sentAt))+'</strong></div>').join("");
-    target.innerHTML='<div class="payment-ledger"><div class="payment-ledger-head">Payment summary · all dates shown in IST</div><div class="payment-ledger-grid">'+stage("Advance payment",b.amount,advancePaid?"Paid":b.paymentStatus,b.paidAt,'<div class="payment-stage-row"><span>Payment ID</span><strong>'+esc(b.paymentId||"—")+'</strong></div>')+stage("Full / balance payment",balanceDue,balancePaid?"Paid":(latestBalance?.status||"Not paid"),latestBalance?.paidAt||null,'<div class="payment-stage-row"><span>Remaining amount</span><strong>'+money(balancePaid?0:Math.max(0,balanceDue-(latestBalance?.amountPaid||0)))+'</strong></div>')+'</div><div class="payment-ledger-head">Transaction attempts · '+transactions.length+' record(s)</div>'+(attempts?'<div class="transaction-list">'+attempts+'</div>':'<div class="transaction-empty">No individual transaction attempts were returned by Razorpay. Saved payment status is shown above.</div>')+(linkRows||emails?'<div class="transaction-list">'+linkRows+emails+'</div>':"")+(data.transactionSync?.message?'<div class="transaction-empty">'+esc(data.transactionSync.message)+'</div>':"")+'</div>';
-    target.hidden=false;target.dataset.loaded="true";button.textContent="Hide transaction timeline";
-  }catch(error){toast(error.message);button.textContent="Retry transaction timeline";}
-  finally{button.disabled=false;}
-});
 let bookingSearchText="",bookingStatus="all";
 function renderBookingCards(){
   const bookings=window.adminBookings||[];
@@ -328,69 +298,29 @@ function renderBookingCards(){
     const currency=esc(b.currency||"USD");
     const money=minor=>(Number(minor||0)/100).toFixed(2)+" "+currency;
     const captured=b.paymentStatus==="captured";
-    const awaiting=b.bookingStatus==="payment_received_pending_confirmation";
-    const confirmed=b.bookingStatus==="confirmed";
     const balancePaid=b.balancePaymentStatus==="paid";
-    const statusText=confirmed?"Confirmed":(awaiting?"Awaiting confirmation":(captured?"Advance paid":"Payment pending"));
-    const statusClass=confirmed||balancePaid?"good":(awaiting?"wait":"");
-    let primaryAction="";
-    if(!captured){
-      primaryAction='<button class="action" type="button" data-reconcile-order="'+esc(b.orderId)+'">Check payment</button>';
-    }else if(b.productSlug==="electron"&&!b.finalInvoiceReference){
-      primaryAction='<button class="action" type="button" data-issue-final-invoice="'+reference+'">Create final invoice</button>';
-    }else if(b.balancePaymentLinkId&&!balancePaid){
-      primaryAction='<button class="action" type="button" data-reconcile-balance="'+reference+'">Check balance payment</button>';
-    }else if(awaiting&&balancePaid&&b.finalInvoiceReference){
-      primaryAction='<button class="action" type="button" data-confirm-booking="'+reference+'">Confirm booking</button>';
-    }
-    const advanceStep=captured?"Captured":"Pending";
-    const invoiceStep=b.finalInvoiceReference?b.finalInvoiceReference:"Not created";
-    const balanceStep=balancePaid?"Paid":(b.balanceDue!=null?money(b.balanceDue):"Not requested");
-    const more=[];
-    if(!captured)more.push('<button class="logout" type="button" data-reconcile-order="'+esc(b.orderId)+'">Check Razorpay payment</button>');
-    if(captured&&b.productSlug==="electron"&&(!b.finalInvoiceReference||!b.balanceLastEmailSentAt)){
-      more.push('<button class="logout" type="button" data-issue-final-invoice="'+reference+'">'+(b.finalInvoiceReference?"Retry invoice email":"Create final invoice and payment link")+'</button>');
-    }
-    if(b.balancePaymentLinkId&&!balancePaid){
-      more.push('<button class="logout" type="button" data-reconcile-balance="'+reference+'">Check balance payment</button>');
-    }
-    if(!balancePaid&&b.reminderReady){
-      more.push('<button class="logout" type="button" data-send-balance-reminder="'+reference+'">Send payment reminder</button>');
-    }
-    const history='<button class="logout" type="button" data-view-transactions="'+reference+'">Load transaction timeline</button>';
-    more.push(history);
-    const next=primaryAction||'<span class="booking-secondary">'+(confirmed?"No action needed":(balancePaid?"Payment complete":"No action available"))+'</span>';
+    const confirmed=b.bookingStatus==="confirmed";
+    const awaiting=b.bookingStatus==="payment_received_pending_confirmation";
+    const bookingStatus=confirmed?"Confirmed":(awaiting?"Awaiting confirmation":(captured?"Awaiting balance":"Payment pending"));
+    const bookingClass=confirmed?"good":(awaiting?"wait":"");
+    const latestAmount=balancePaid?(b.productTotal??(Number(b.amount||0)+Number(b.balanceDue||0))):Number(b.amount||0);
+    const paymentLabel=balancePaid?"Paid in full":(captured?"Advance paid":"Advance payment pending");
     return '<article class="booking-card">'+
       '<div class="booking-card-top">'+
         '<div><div class="booking-reference">'+reference+'</div><div class="booking-secondary">'+esc(b.createdAt||"")+'</div></div>'+
         '<div><div class="booking-customer">'+esc(b.customerName||"Customer")+'</div><div class="booking-secondary">'+esc(b.customerEmail||"")+'</div></div>'+
-        '<div><div class="booking-amount">'+money(b.amount)+'</div><span class="booking-secondary">Advance payment</span></div>'+
-        '<div><span class="booking-status '+statusClass+'">'+statusText+'</span><div class="booking-next">'+next+'<button class="booking-toggle" type="button" data-toggle-booking="'+reference+'">Details</button></div></div>'+
+        '<div><div class="booking-amount">'+money(latestAmount)+'</div><span class="booking-secondary">'+paymentLabel+'</span></div>'+
+        '<div><span class="booking-status '+bookingClass+'">'+bookingStatus+'</span><div class="booking-next"><button class="booking-toggle" type="button" data-open-booking="'+reference+'">Details</button></div></div>'+
       '</div>'+
-      '<div class="booking-details">'+
-        '<p class="booking-help">'+esc(b.productName||"Product")+' × '+esc(b.quantity||1)+' · '+(confirmed?"This booking is confirmed.":(awaiting?"Payment is complete. Confirm the booking when ready.":"Booking payment progress."))+'</p>'+
-        '<div class="booking-progress">'+
-          '<div class="booking-step '+(captured?"done":"waiting")+'"><span>1 · Advance</span><strong>'+advanceStep+' · '+money(b.amount)+'</strong></div>'+
-          '<div class="booking-step '+(b.finalInvoiceReference?"done":"waiting")+'"><span>2 · Final invoice</span><strong>'+esc(invoiceStep)+'</strong></div>'+
-          '<div class="booking-step '+(balancePaid?"done":"waiting")+'"><span>3 · Remaining balance</span><strong>'+balanceStep+'</strong></div>'+
-        '</div>'+
-        '<div class="booking-detail-grid">'+
-          '<div class="booking-detail"><label>Booking status</label><strong>'+esc(statusText)+'</strong></div>'+
-          '<div class="booking-detail"><label>Advance credit</label><strong>'+esc(b.advanceCreditStatus||"Not applied")+' · '+money(b.amountCredited)+'</strong></div>'+
-          '<div class="booking-detail"><label>Reminder</label><strong>'+esc(b.balanceLastEmailSentAt?"Last sent "+b.balanceLastEmailSentAt:(b.reminderReady?"Ready to send":"Not sent"))+'</strong></div>'+
-          '<div class="booking-detail"><label>Invoice email</label><strong>'+((b.finalInvoiceEmailSentAt)?"Sent":"Not sent")+'</strong></div>'+
-        '</div>'+
-        '<details class="booking-more"><summary>More actions</summary><div class="booking-actions">'+more.join("")+'</div></details><div data-payment-ledger hidden></div>'+
-      '</div></article>';
+    '</article>';
   }).join("")||'<div class="booking-empty">No bookings match your search. Try another name, email or filter.</div>';
 }
 $("bookingSearch").addEventListener("input",e=>{bookingSearchText=e.target.value.trim().toLowerCase();renderBookingCards();});
 $("bookingStatusFilter").addEventListener("change",e=>{bookingStatus=e.target.value;renderBookingCards();});
 document.addEventListener("click",e=>{
-  const toggle=e.target.closest("[data-toggle-booking]");
-  if(!toggle)return;
-  const card=toggle.closest(".booking-card"),open=card.classList.toggle("open");
-  toggle.textContent=open?"Hide details":"Details";
+  const button=e.target.closest("[data-open-booking]");
+  if(!button)return;
+  window.location.href="/admin/bookings/"+encodeURIComponent(button.dataset.openBooking);
 });
 async function refresh(){
   const [summary,bookings,blogs,news]=await Promise.all([

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111318"><title>Booking details — Atomo Admin</title>
+<style>
+:root{--ink:#191b20;--muted:#777d87;--line:#e9eaed;--soft:#f6f7f9;--orange:#f97316;--dark:#15171c}
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:var(--ink);font:14px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}.page{max-width:1180px;margin:auto;padding:28px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.back,.logout,.secondary{border:1px solid var(--line);background:#fff;padding:9px 13px;border-radius:8px;color:#454b55;font-weight:700;text-decoration:none}.back:hover,.logout:hover,.secondary:hover{border-color:#f5b27f;color:#e85d04}
+h1{font-size:26px;letter-spacing:-.04em;margin:0}.sub{color:var(--muted);margin:5px 0 0;font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;margin:14px 0;overflow:hidden}.head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;align-items:flex-start}.ref{font-size:17px;font-weight:850}.muted{color:var(--muted);font-size:12px}.pill{display:inline-flex;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800;background:#f1f2f4;color:#555}.success{background:#eaf8f0;color:#187849}.failed{background:#fff0ef;color:#b42318}.pending{background:#fff4e8;color:#a64c08}
+.content{padding:20px 22px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tile{border:1px solid var(--line);border-radius:10px;padding:13px;min-width:0}.tile label{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.tile strong{display:block;margin-top:5px;font-size:13px;overflow-wrap:anywhere}.section-title{font-size:15px;font-weight:850;margin:0 0 13px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.action{border:0;border-radius:8px;padding:10px 14px;background:var(--orange);color:white;font-weight:800}.action:disabled,.secondary:disabled{opacity:.55;cursor:wait}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:left;padding:12px 10px;border-top:1px solid #eef0f2;vertical-align:top}.table th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}.right{text-align:right!important}.empty{color:var(--muted);padding:14px 0;font-size:12px}.status-line{display:flex;justify-content:space-between;gap:15px;padding:9px 0;border-top:1px solid #f0f1f3;font-size:12px}.status-line span{color:var(--muted)}.status-line strong{text-align:right;overflow-wrap:anywhere}.notice{padding:12px 14px;background:#fff8f2;border:1px solid #ffe0c7;border-radius:9px;color:#8d4715;font-size:12px;margin:12px 0}.toast{position:fixed;right:20px;bottom:20px;background:#202329;color:#fff;padding:12px 16px;border-radius:9px;display:none;max-width:calc(100vw - 40px)}.toast.show{display:block}
+@media(max-width:700px){.page{padding:18px 12px 40px}.head{padding:16px;flex-direction:column}.content{padding:16px}.grid{grid-template-columns:1fr 1fr}.table-wrap{overflow:auto}.table{min-width:640px}.top{align-items:flex-start}.top h1{font-size:22px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="top"><div><h1>Booking details</h1><p class="sub">Complete customer, booking, payment and transaction record · all times in IST</p></div><a class="back" href="/admin">← Back to bookings</a></div>
+  <div id="app"><div class="card content">Loading booking details…</div></div>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script>
+const reference=decodeURIComponent(location.pathname.split("/").filter(Boolean).pop()||"");
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=(minor,currency="USD")=>new Intl.NumberFormat("en-US",{style:"currency",currency}).format(Number(minor||0)/100);
+const stamp=value=>{if(!value)return "Not recorded";const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})+" IST";};
+const statusClass=value=>["captured","paid","success"].includes(String(value||"").toLowerCase())?"success":(["failed","failure","rejected"].includes(String(value||"").toLowerCase())?"failed":"pending");
+const statusLabel=value=>String(value||"Unknown").replace(/_/g," ");
+let record=null;
+async function api(url,options={}){const response=await fetch(url,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Request failed ("+response.status+")");return data;}
+function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3200);}
+function render(data){
+ record=data;const b=data.booking||{},invoice=data.invoice||{},balance=data.balance||{},links=balance.links||[],emails=balance.emails||[],tx=data.transactions||[];
+ const advancePaid=String(b.paymentStatus||"").toLowerCase()==="captured";
+ const balancePaid=links.some(x=>x.status==="paid"&&Number(x.amountPaid)>=Number(x.amount));
+ const total=invoice.productTotal??(Number(b.amount||0)+Number(links[links.length-1]?.amount||0));
+ const advance=invoice.advanceCredit??b.amountCredited??b.amount??0;
+ const due=invoice.balanceDue??Math.max(0,total-advance);
+ const latest=links[links.length-1]||{};
+ const confirmed=b.bookingStatus==="confirmed";
+ const awaiting=b.bookingStatus==="payment_received_pending_confirmation";
+ const bookingLabel=confirmed?"Confirmed":(awaiting?"Awaiting confirmation":b.bookingStatus||"Not confirmed");
+ const attempts=tx.map(t=>'<tr><td><span class="pill '+statusClass(t.status)+'">'+esc(statusLabel(t.status))+'</span><div class="muted">'+esc(t.stage==="balance"?"Full / balance":"Advance")+'</div></td><td><strong>'+money(t.amount,t.currency||b.currency)+'</strong><div class="muted">'+esc(t.currency||b.currency||"USD")+'</div></td><td>'+esc(stamp(t.createdAt))+(t.method?'<div class="muted">'+esc(t.method)+'</div>':"")+'</td><td>'+esc(t.paymentId||"—")+'</td><td>'+(t.errorCode||t.errorDescription?'<span style="color:#b42318">'+esc([t.errorCode,t.errorDescription].filter(Boolean).join(" — "))+'</span>':"—")+'</td></tr>').join("");
+ const linkRows=links.map(x=>'<tr><td>Payment link</td><td>'+esc(statusLabel(x.status))+'</td><td>'+money(x.amountPaid||0,x.currency)+' / '+money(x.amount,x.currency)+'</td><td>'+esc(stamp(x.paidAt||x.createdAt))+'</td><td>'+esc(x.paymentLinkId||"—")+'</td></tr>').join("");
+ const emailRows=emails.map(x=>'<tr><td>'+esc(x.emailType||"Payment")+' email</td><td>'+esc(x.recipient||"—")+'</td><td>'+esc(stamp(x.sentAt))+'</td><td colspan="2">Sent record</td></tr>').join("");
+ const actions=[];
+ if(!advancePaid)actions.push('<button class="action" data-act="advance">Check advance payment</button>');
+ if(advancePaid&&b.productSlug==="electron"&&!invoice.finalInvoiceReference)actions.push('<button class="action" data-act="invoice">Create final invoice and payment link</button>');
+ else if(advancePaid&&b.productSlug==="electron"&&!invoice.emailSentAt)actions.push('<button class="secondary" data-act="invoice">Retry invoice email</button>');
+ if(advancePaid&&latest.paymentLinkId&&!balancePaid)actions.push('<button class="secondary" data-act="balance">Check balance payment</button>');
+ if(advancePaid&&!balancePaid&&b.reminderReady)actions.push('<button class="secondary" data-act="reminder">Send payment reminder</button>');
+ if(awaiting&&balancePaid&&invoice.finalInvoiceReference)actions.push('<button class="action" data-act="confirm">Confirm booking</button>');
+ $("app").innerHTML=
+ '<section class="card"><div class="head"><div><div class="ref">'+esc(b.bookingReference||reference)+'</div><div class="muted">'+esc(b.createdAt||"")+' · '+esc(b.customerName||"Customer")+'</div></div><span class="pill '+(confirmed?"success":(awaiting?"pending":""))+'">'+esc(bookingLabel)+'</span></div><div class="content"><div class="grid">'+
+ '<div class="tile"><label>Customer</label><strong>'+esc(b.customerName||"—")+'</strong><div class="muted">'+esc(b.customerEmail||"")+'</div><div class="muted">'+esc(b.customerPhone||"")+'</div></div>'+
+ '<div class="tile"><label>Product</label><strong>'+esc(b.productName||"—")+' × '+esc(b.quantity||1)+'</strong><div class="muted">'+esc(b.productSlug||"")+'</div></div>'+
+ '<div class="tile"><label>Company</label><strong>'+esc(b.company||"—")+'</strong><div class="muted">Order: '+esc(b.orderId||"—")+'</div></div>'+
+ '<div class="tile"><label>Advance payment</label><strong>'+money(b.amount,b.currency)+'</strong><span class="pill '+statusClass(advancePaid?"paid":b.paymentStatus)+'">'+esc(statusLabel(advancePaid?"Paid":b.paymentStatus))+'</span><div class="muted">Paid: '+esc(stamp(b.paidAt))+'</div></div>'+
+ '<div class="tile"><label>Full / balance payment</label><strong>'+money(due,b.currency)+'</strong><span class="pill '+statusClass(balancePaid?"paid":latest.status||"pending")+'">'+esc(balancePaid?"Paid in full":statusLabel(latest.status||"Not paid"))+'</span><div class="muted">Paid: '+esc(stamp(latest.paidAt))+'</div></div>'+
+ '<div class="tile"><label>Remaining amount</label><strong>'+money(balancePaid?0:Math.max(0,due-Number(latest.amountPaid||0)),b.currency)+'</strong><div class="muted">Total: '+money(total,b.currency)+'</div></div>'+
+ '</div><div class="actions">'+actions.join("")+'</div>'+(data.transactionSync?.message?'<div class="notice">'+esc(data.transactionSync.message)+'</div>':"")+'</div></section>'+
+ '<section class="card"><div class="content"><h2 class="section-title">Booking and invoice status</h2>'+
+ '<div class="grid"><div class="tile"><label>Booking status</label><strong>'+esc(bookingLabel)+'</strong></div><div class="tile"><label>Advance credit</label><strong>'+esc(b.advanceCreditStatus||"Not applied")+' · '+money(b.amountCredited||0,b.currency)+'</strong></div><div class="tile"><label>Final invoice</label><strong>'+esc(invoice.finalInvoiceReference||"Not created")+'</strong></div><div class="tile"><label>Invoice email</label><strong>'+esc(invoice.emailSentAt?"Sent · "+stamp(invoice.emailSentAt):"Not sent")+'</strong></div><div class="tile"><label>Balance reminder</label><strong>'+esc(b.balanceLastEmailSentAt?"Last sent "+stamp(b.balanceLastEmailSentAt):"Not sent")+'</strong></div><div class="tile"><label>Advance payment ID</label><strong>'+esc(b.paymentId||"—")+'</strong></div></div></div></section>'+
+ '<section class="card"><div class="content"><h2 class="section-title">All transaction attempts ('+tx.length+')</h2><div class="table-wrap"><table class="table"><thead><tr><th>Stage / status</th><th>Amount</th><th>Date and time</th><th>Payment ID</th><th>Failure reason</th></tr></thead><tbody>'+(attempts||'<tr><td colspan="5" class="empty">No individual transaction attempts were returned. Saved payment records are shown above.</td></tr>')+'</tbody></table></div></div></section>'+
+ '<section class="card"><div class="content"><h2 class="section-title">Payment links and email history</h2><div class="table-wrap"><table class="table"><thead><tr><th>Record</th><th>Status / recipient</th><th>Amount</th><th>Date and time</th><th>Reference</th></tr></thead><tbody>'+(linkRows||"")+(emailRows||"")+(linkRows||emailRows?"":'<tr><td colspan="5" class="empty">No payment links or email records.</td></tr>')+'</tbody></table></div></div></section>';
+}
+async function load(){try{const data=await api("/admin/api/bookings/"+encodeURIComponent(reference)+"/transactions");render(data);}catch(error){$("app").innerHTML='<section class="card content"><strong>Could not load booking</strong><p class="sub">'+esc(error.message)+'</p><a class="back" href="/admin">Back to bookings</a></section>';}}
+document.addEventListener("click",async event=>{
+ const button=event.target.closest("[data-act]");if(!button)return;
+ const act=button.dataset.act,b=record?.booking||{};let url="",message="";
+ if(act==="advance"){if(!confirm("Check this booking against Razorpay and record payment only if Razorpay confirms a matching captured payment?"))return;url="/admin/api/bookings/"+encodeURIComponent(b.orderId)+"/reconcile";message="Advance payment check completed.";}
+ if(act==="invoice"){if(!confirm("Create or resend the final invoice and balance payment link?"))return;url="/admin/api/bookings/"+encodeURIComponent(reference)+"/issue-final-invoice";message="Invoice action completed.";}
+ if(act==="balance"){if(!confirm("Reconcile the balance payment with Razorpay?"))return;url="/admin/api/bookings/"+encodeURIComponent(reference)+"/reconcile-balance";message="Balance payment check completed.";}
+ if(act==="reminder"){if(!confirm("Send the payment reminder to the customer?"))return;url="/admin/api/bookings/"+encodeURIComponent(reference)+"/send-balance-reminder";message="Reminder action completed.";}
+ if(act==="confirm"){if(!confirm("Confirm this booking? This is allowed only after the advance and full balance are verified as paid."))return;url="/admin/api/bookings/"+encodeURIComponent(reference)+"/confirm";message="Booking confirmed.";}
+ if(!url)return;button.disabled=true;const old=button.textContent;button.textContent="Working…";
+ try{const result=await api(url,{method:"POST"});toast(result.emailSent===false?(result.emailReason||message):message);await load();}
+ catch(error){toast(error.message);}
+ finally{button.disabled=false;button.textContent=old;}
+});
+load();
+</script>
+</body></html>
