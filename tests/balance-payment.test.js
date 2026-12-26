@@ -1,4 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../lib/payments/razorpay", () => ({
+  getRazorpayClient: vi.fn(),
+}));
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,7 +16,11 @@ const {
   sendBalancePaymentEmail,
   isReminderDue,
   ensureBalancePaymentTables,
+  createOrGetBalancePaymentLink,
+  processBalancePaymentWebhook,
+  getBalancePayment,
 } = require("../lib/payments/balance-payment");
+const { getRazorpayClient } = require("../lib/payments/razorpay");
 
 let tempDirectory;
 
@@ -50,6 +58,7 @@ function createCapturedElectronBooking() {
 
 describe("balance payment safeguards", () => {
   beforeEach(() => {
+    getRazorpayClient.mockReset();
     tempDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "atomo-balance-payment-"));
     process.env.PREBOOKING_DB_PATH = path.join(tempDirectory, "test.sqlite");
     process.env.NODE_ENV = "test";
@@ -127,6 +136,194 @@ describe("balance payment safeguards", () => {
       expect(db.prepare(
         "SELECT COUNT(*) AS count FROM balance_payment_link_creation_locks WHERE booking_reference = ?"
       ).get(booking.bookingReference).count).toBe(1);
+    } finally {
+      db.close();
+    }
+  });
+
+  it("creates one exact-amount Payment Link and marks paid only after Razorpay verification", async () => {
+    const booking = createCapturedElectronBooking();
+    const paymentLink = {
+      id: "plink_BALANCE_TEST_001",
+      short_url: "https://rzp.io/i/balance-test",
+      amount: 70020,
+      currency: "USD",
+      reference_id: "FIN-2026-000001-01",
+      accept_partial: false,
+      status: "created",
+    };
+    const create = vi.fn().mockResolvedValue(paymentLink);
+    const fetchLink = vi.fn();
+    const fetchPayment = vi.fn();
+    getRazorpayClient.mockReturnValue({
+      config: { currency: "USD" },
+      client: {
+        paymentLink: { create, fetch: fetchLink },
+        payments: { fetch: fetchPayment },
+      },
+    });
+
+    const issued = await createOrGetBalancePaymentLink(booking.bookingReference);
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({
+      amount: 70020,
+      currency: "USD",
+      accept_partial: false,
+      notify: { email: false, sms: false },
+      reminder_enable: false,
+      customer: expect.objectContaining({ email: "balance-test@example.invalid" }),
+    }));
+    expect(issued.balancePayment).toMatchObject({
+      paymentLinkId: paymentLink.id,
+      amount: 70020,
+      status: "created",
+    });
+
+    const invoice = issued.invoice;
+    fetchLink.mockResolvedValue({
+      ...paymentLink,
+      status: "paid",
+      amount_paid: 70020,
+      notes: {
+        purpose: "atomo_final_balance",
+        booking_reference: booking.bookingReference,
+        invoice_reference: invoice.finalInvoiceReference,
+      },
+    });
+    fetchPayment.mockResolvedValue({
+      id: "pay_BALANCE_FINAL_001",
+      status: "captured",
+      payment_link_id: paymentLink.id,
+      amount: 70020,
+      currency: "USD",
+    });
+
+    const webhook = {
+      eventId: "evt_balance_paid_001",
+      eventType: "payment_link.paid",
+      paymentLinkId: paymentLink.id,
+      paymentId: "pay_BALANCE_FINAL_001",
+    };
+    const processed = await processBalancePaymentWebhook(webhook);
+    expect(processed).toMatchObject({
+      duplicate: false,
+      bookingReference: booking.bookingReference,
+      paymentId: "pay_BALANCE_FINAL_001",
+      amount: 70020,
+    });
+    expect(getBalancePayment(booking.bookingReference)).toMatchObject({
+      status: "paid",
+      amountPaid: 70020,
+      paymentId: "pay_BALANCE_FINAL_001",
+    });
+
+    const duplicate = await processBalancePaymentWebhook(webhook);
+    expect(duplicate).toEqual({ duplicate: true });
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects a Razorpay webhook when the captured amount does not match", async () => {
+    const booking = createCapturedElectronBooking();
+    const paymentLink = {
+      id: "plink_BALANCE_TEST_002",
+      short_url: "https://rzp.io/i/balance-test-2",
+      amount: 70020,
+      currency: "USD",
+      reference_id: "FIN-2026-000001-01",
+      accept_partial: false,
+      status: "created",
+    };
+    getRazorpayClient.mockReturnValue({
+      config: { currency: "USD" },
+      client: {
+        paymentLink: {
+          create: vi.fn().mockResolvedValue(paymentLink),
+          fetch: vi.fn().mockResolvedValue({
+            ...paymentLink,
+            status: "paid",
+            amount_paid: 70020,
+            notes: {
+              purpose: "atomo_final_balance",
+              booking_reference: booking.bookingReference,
+              invoice_reference: "FIN-2026-000001",
+            },
+          }),
+        },
+        payments: {
+          fetch: vi.fn().mockResolvedValue({
+            id: "pay_BALANCE_FINAL_002",
+            status: "captured",
+            payment_link_id: paymentLink.id,
+            amount: 70019,
+            currency: "USD",
+          }),
+        },
+      },
+    });
+
+    await createOrGetBalancePaymentLink(booking.bookingReference);
+    await expect(processBalancePaymentWebhook({
+      eventId: "evt_balance_bad_amount",
+      eventType: "payment_link.paid",
+      paymentLinkId: paymentLink.id,
+      paymentId: "pay_BALANCE_FINAL_002",
+    })).rejects.toThrow("does not match the outstanding invoice");
+    expect(getBalancePayment(booking.bookingReference)).toMatchObject({
+      status: "created",
+      amountPaid: 0,
+      paymentId: null,
+    });
+  });
+
+  it("retains a creation reservation after an ambiguous Razorpay failure", async () => {
+    const booking = createCapturedElectronBooking();
+    const timeout = new Error("network timeout");
+    getRazorpayClient.mockReturnValue({
+      config: { currency: "USD" },
+      client: {
+        paymentLink: {
+          create: vi.fn().mockRejectedValue(timeout),
+          fetch: vi.fn(),
+        },
+        payments: { fetch: vi.fn() },
+      },
+    });
+
+    await expect(createOrGetBalancePaymentLink(booking.bookingReference))
+      .rejects.toThrow("network timeout");
+    const db = openDatabase();
+    try {
+      expect(db.prepare(
+        "SELECT COUNT(*) AS count FROM balance_payment_link_creation_locks WHERE booking_reference = ?"
+      ).get(booking.bookingReference).count).toBe(1);
+    } finally {
+      db.close();
+    }
+    await expect(createOrGetBalancePaymentLink(booking.bookingReference))
+      .rejects.toThrow("needs manual reconciliation");
+  });
+
+  it("releases a creation reservation after a definite Razorpay 4xx rejection", async () => {
+    const booking = createCapturedElectronBooking();
+    const rejection = Object.assign(new Error("invalid request"), { statusCode: 400 });
+    getRazorpayClient.mockReturnValue({
+      config: { currency: "USD" },
+      client: {
+        paymentLink: {
+          create: vi.fn().mockRejectedValue(rejection),
+          fetch: vi.fn(),
+        },
+        payments: { fetch: vi.fn() },
+      },
+    });
+
+    await expect(createOrGetBalancePaymentLink(booking.bookingReference))
+      .rejects.toThrow("invalid request");
+    const db = openDatabase();
+    try {
+      expect(db.prepare(
+        "SELECT COUNT(*) AS count FROM balance_payment_link_creation_locks WHERE booking_reference = ?"
+      ).get(booking.bookingReference).count).toBe(0);
     } finally {
       db.close();
     }
