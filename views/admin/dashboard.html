@@ -170,6 +170,19 @@ document.addEventListener("click",async e=>{
     finally{issueButton.disabled=false;issueButton.textContent="Issue final invoice";}
     return;
   }
+  const balanceButton=e.target.closest("[data-reconcile-balance]");
+  if(balanceButton){
+    const reference=balanceButton.dataset.reconcileBalance;
+    if(!confirm("Check the existing Razorpay balance link and verify its captured payment. This will not create a new link, send an email, or confirm the booking."))return;
+    balanceButton.disabled=true;balanceButton.textContent="Checking…";
+    try{
+      const result=await api("/admin/api/bookings/"+encodeURIComponent(reference)+"/reconcile-balance",{method:"POST"});
+      toast(result.reconciled?"Balance payment verified and recorded. Payment ID: "+result.paymentId:"Razorpay does not show the full balance as paid yet.");
+      await refresh();
+    }catch(error){toast(error.message);}
+    finally{balanceButton.disabled=false;balanceButton.textContent="Reconcile balance";}
+    return;
+  }
   const reminderButton=e.target.closest("[data-send-balance-reminder]");
   if(reminderButton){
     const reference=reminderButton.dataset.sendBalanceReminder;
@@ -227,6 +240,7 @@ function renderBookingCards(){
     const invoiceAction=paymentGood&&b.productSlug==="electron"&&(!b.finalInvoiceReference||!b.balanceLastEmailSentAt)
       ?'<button class="action" type="button" data-issue-final-invoice="'+reference+'">'+(b.finalInvoiceReference?"Retry invoice + link email":"Send final invoice + payment link")+'</button>'
       :(b.finalInvoiceEmailSentAt?'<span class="booking-secondary">Invoice email sent</span>':(b.finalInvoiceReference?'<span class="booking-secondary">Invoice issued</span>':''));
+    const balanceReconcileAction=b.balancePaymentLinkId&&b.balancePaymentStatus!=="paid"?'<button class="action" type="button" data-reconcile-balance="'+reference+'">Reconcile balance</button>':"";
     const reminderAction=b.balancePaymentStatus==="paid"?'<span class="booking-secondary">Balance paid</span>':(b.reminderReady?'<button class="action" type="button" data-send-balance-reminder="'+reference+'">Send reminder</button>':"");
     const confirmAction=awaiting&&b.finalInvoiceReference?'<button class="action" type="button" data-confirm-booking="'+reference+'">Confirm booking</button>':"";
     return '<article class="booking-card">'+
@@ -243,7 +257,7 @@ function renderBookingCards(){
       '<div class="booking-detail"><label>Balance due</label><strong>'+balance+'</strong></div>'+
       '<div class="booking-detail"><label>Balance payment</label><strong>'+esc(b.balancePaymentStatus||"Not requested")+'</strong></div>'+
       '<div class="booking-detail"><label>Reminder</label><strong>'+esc(b.balanceLastEmailSentAt?"Last sent "+b.balanceLastEmailSentAt:(b.reminderReady?"Ready to send":"—"))+'</strong></div>'+
-      '</div><div class="booking-actions">'+paymentAction+invoiceAction+reminderAction+confirmAction+
+      '</div><div class="booking-actions">'+paymentAction+invoiceAction+balanceReconcileAction+reminderAction+confirmAction+
       '<button class="logout" type="button" data-view-transactions="'+reference+'">View payment history</button></div></div></article>';
   }).join("")||'<div class="booking-empty">No bookings match your search.</div>';
 }
