@@ -433,6 +433,23 @@ router.post("/razorpay/webhook", async (req, res) => {
 
   const eventType = event?.event;
 
+  if (eventType === "payment_link.paid") {
+    try {
+      const linkEntity = event?.payload?.payment_link?.entity;
+      const paymentEntity = event?.payload?.payment?.entity;
+      const result = await require("../lib/payments/balance-payment").processBalancePaymentWebhook({
+        eventId,
+        eventType,
+        paymentLinkId: linkEntity?.id,
+        paymentId: paymentEntity?.id,
+      });
+      return res.json({ received: true, duplicate: result.duplicate, booking_reference: result.bookingReference, payment_status: "paid" });
+    } catch (error) {
+      console.error("[razorpay] Balance payment webhook processing failed:", error.message);
+      return res.status(500).json({ error: "Unable to verify final-balance payment. Please retry delivery." });
+    }
+  }
+
   // Acknowledge valid but unrelated events without processing them.
   if (!["payment.captured", "order.paid"].includes(eventType)) {
     return res.json({ received: true, ignored: true });
