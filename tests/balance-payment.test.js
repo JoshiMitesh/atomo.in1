@@ -11,6 +11,7 @@ const {
 const {
   sendBalancePaymentEmail,
   isReminderDue,
+  ensureBalancePaymentTables,
 } = require("../lib/payments/balance-payment");
 
 let tempDirectory;
@@ -107,6 +108,28 @@ describe("balance payment safeguards", () => {
 
     await expect(sendBalancePaymentEmail(booking.bookingReference))
       .rejects.toThrow("Only captured Electron bookings");
+  });
+
+  it("allows only one outstanding Payment Link creation reservation per booking", () => {
+    const booking = createCapturedElectronBooking();
+    const db = openDatabase();
+    try {
+      ensureBalancePaymentTables(db);
+      db.prepare(`
+        INSERT INTO balance_payment_link_creation_locks (booking_reference, reference_id)
+        VALUES (?, ?)
+      `).run(booking.bookingReference, "FIN-2026-000001-01");
+
+      expect(() => db.prepare(`
+        INSERT INTO balance_payment_link_creation_locks (booking_reference, reference_id)
+        VALUES (?, ?)
+      `).run(booking.bookingReference, "FIN-2026-000001-02")).toThrow();
+      expect(db.prepare(
+        "SELECT COUNT(*) AS count FROM balance_payment_link_creation_locks WHERE booking_reference = ?"
+      ).get(booking.bookingReference).count).toBe(1);
+    } finally {
+      db.close();
+    }
   });
 
   it("makes a reminder due only after a full 24 hours", () => {
