@@ -16,6 +16,7 @@ const {
   createOrGetBalancePaymentLink,
   processBalancePaymentWebhook,
   getBalancePayment,
+  reconcileBalancePayment,
 } = require("../lib/payments/balance-payment");
 const razorpayModule = require("../lib/payments/razorpay");
 const getRazorpayClient = vi.spyOn(razorpayModule, "getRazorpayClient");
@@ -326,6 +327,63 @@ describe("balance payment safeguards", () => {
     } finally {
       db.close();
     }
+  });
+
+  it("reconciles an existing paid balance link against its invoice reference and captured payment", async () => {
+    const booking = createCapturedElectronBooking();
+    const paymentLink = {
+      id: "plink_RECONCILETEST001",
+      short_url: "https://rzp.io/i/reconcile-test",
+      amount: 70020,
+      currency: "USD",
+      reference_id: "FIN-2026-000001-01",
+      accept_partial: false,
+      status: "created",
+    };
+    const remotePaid = {
+      ...paymentLink,
+      status: "paid",
+      amount_paid: 70020,
+      payments: [{ status: "captured", payment_id: "pay_RECONCILETEST001" }],
+      notes: {
+        purpose: "atomo_final_balance",
+        booking_reference: booking.bookingReference,
+        invoice_reference: "FIN-2026-000001",
+      },
+    };
+    const fetchLink = vi.fn().mockResolvedValue(remotePaid);
+    const fetchPayment = vi.fn().mockResolvedValue({
+      id: "pay_RECONCILETEST001",
+      status: "captured",
+      payment_link_id: paymentLink.id,
+      amount: 70020,
+      currency: "USD",
+    });
+    getRazorpayClient.mockReturnValue({
+      config: { currency: "USD" },
+      client: {
+        paymentLink: {
+          create: vi.fn().mockResolvedValue(paymentLink),
+          fetch: fetchLink,
+        },
+        payments: { fetch: fetchPayment },
+      },
+    });
+
+    await createOrGetBalancePaymentLink(booking.bookingReference);
+    const result = await reconcileBalancePayment(booking.bookingReference);
+
+    expect(result).toMatchObject({
+      reconciled: true,
+      paymentId: "pay_RECONCILETEST001",
+      balancePayment: {
+        status: "paid",
+        amountPaid: 70020,
+        paymentId: "pay_RECONCILETEST001",
+      },
+    });
+    expect(fetchLink).toHaveBeenCalledWith(paymentLink.id);
+    expect(fetchPayment).toHaveBeenCalledWith("pay_RECONCILETEST001");
   });
 
   it("makes a reminder due only after a full 24 hours", () => {
