@@ -191,7 +191,7 @@ async function refresh(){
     '<td>'+esc(b.finalInvoiceReference||"—")+'</td>'+
     '<td>'+esc(b.createdAt)+'</td>'+
     '<td>'+(b.paymentStatus==='captured'?'—':'<button class="action" type="button" data-reconcile-order="'+esc(b.orderId)+'" style="padding:7px 10px;font-size:11px">Check Razorpay</button>')+'</td>'+
-    '<td>'+(b.paymentStatus==='captured'&&b.productSlug==='electron'&&(!b.finalInvoiceReference||!b.finalInvoiceEmailSentAt)?'<button class="action" type="button" data-issue-final-invoice="'+esc(b.bookingReference)+'" style="padding:7px 10px;font-size:11px">'+(b.finalInvoiceReference?'Retry invoice + link email':'Send final invoice + payment link')+'</button>':(b.finalInvoiceEmailSentAt?'Sent':(b.finalInvoiceReference?'Issued':'—')))+'</td>'+
+    '<td>'+(b.paymentStatus==='captured'&&b.productSlug==='electron'&&(!b.finalInvoiceReference||!b.balanceLastEmailSentAt)?'<button class="action" type="button" data-issue-final-invoice="'+esc(b.bookingReference)+'" style="padding:7px 10px;font-size:11px">'+(b.finalInvoiceReference?'Retry invoice + link email':'Send final invoice + payment link')+'</button>':(b.finalInvoiceEmailSentAt?'Sent':(b.finalInvoiceReference?'Issued':'—')))+'</td>'+
     '<td>'+(b.balanceDue==null?'—':(Number(b.balanceDue)/100).toFixed(2)+' '+esc(b.currency))+'</td>'+
     '<td>'+esc(b.balancePaymentStatus||'Not requested')+'</td>'+
     '<td>'+(b.balancePaymentStatus==='paid'?'Paid':(b.reminderReady?'<button class="action" type="button" data-send-balance-reminder="'+esc(b.bookingReference)+'" style="padding:7px 10px;font-size:11px">Send reminder</button>':(b.balanceLastEmailSentAt?'Available tomorrow':'—')))+'</td>'+
