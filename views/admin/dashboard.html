@@ -247,6 +247,22 @@ document.addEventListener("click",async e=>{
   const button=e.target.closest("[data-reconcile-order]");if(!button)return;const orderId=button.dataset.reconcileOrder;if(!confirm("Check this pending booking against Razorpay and record it only if a matching captured payment is confirmed?"))return;button.disabled=true;button.textContent="Checking…";try{const result=await api("/admin/api/bookings/"+encodeURIComponent(orderId)+"/reconcile",{method:"POST"});if(result.reconciled)toast("Payment reconciled. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else if(result.alreadyCaptured)toast("Payment already captured. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else toast("No captured payment found in Razorpay.");await refresh();}catch(error){toast(error.message);}finally{button.disabled=false;button.textContent="Check Razorpay";}});
 
 document.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-confirm-booking]");
+  if(!button)return;
+  const reference=button.dataset.confirmBooking;
+  if(!confirm("Confirm this booking? The advance payment and final balance have already been verified. No payment will be collected and no email will be sent."))return;
+  button.disabled=true;button.textContent="Confirming…";
+  try{
+    const result=await api("/admin/api/bookings/"+encodeURIComponent(reference)+"/confirm",{method:"POST"});
+    toast(result.alreadyConfirmed?"Booking was already confirmed.":"Booking confirmed successfully.");
+    await refresh();
+  }catch(error){
+    toast(error.message||"Unable to confirm booking. Please retry.");
+  }finally{
+    button.disabled=false;button.textContent="Confirm booking";
+  }
+});
+document.addEventListener("click",async e=>{
   const button=e.target.closest("[data-view-transactions]");
   if(!button)return;
   const reference=button.dataset.viewTransactions;
