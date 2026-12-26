@@ -43,7 +43,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <section class="workspace">
 <div class="workspace-head"><div><h2 id="workspaceTitle">Bookings overview</h2><p id="workspaceSubtitle">Review customer pre-bookings and payment status.</p></div></div>
 <section id="bookings-panel" class="panel active">
-<h2 class="panel-title">Pre-bookings</h2><p class="panel-desc">Recent customer orders and payment information.</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Advance</th><th>Payment</th><th>Booking</th><th>Credit</th><th>Credited</th><th>Final invoice</th><th>Date</th><th>Payment action</th><th>Final invoice action</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
+<h2 class="panel-title">Pre-bookings</h2><p class="panel-desc">Recent customer orders and payment information.</p><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Product</th><th>Advance</th><th>Payment</th><th>Booking</th><th>Credit</th><th>Credited</th><th>Final invoice</th><th>Date</th><th>Payment action</th><th>Final invoice action</th><th>Balance due</th><th>Balance status</th><th>Reminder</th><th>Transactions</th></tr></thead><tbody id="bookingRows"></tbody></table></div></section>
 <section id="blogs-panel" class="panel"><h2 class="panel-title">Create a blog story</h2><p class="panel-desc">Share insights, product updates and stories with your audience.</p><form id="blogForm"><div class="form-grid">
 <div class="field"><label>Title</label><input name="title" required maxlength="200" placeholder="Blog title"></div>
 <div class="field"><label>Category</label><input name="category" placeholder="e.g. Technology"></div>
@@ -134,7 +134,42 @@ document.addEventListener("click",async e=>{
     finally{issueButton.disabled=false;issueButton.textContent="Issue final invoice";}
     return;
   }
+  const reminderButton=e.target.closest("[data-send-balance-reminder]");
+  if(reminderButton){
+    const reference=reminderButton.dataset.sendBalanceReminder;
+    if(!confirm("Send the final-balance reminder using the existing Razorpay link?"))return;
+    reminderButton.disabled=true;reminderButton.textContent="Sending…";
+    try{
+      const result=await api("/admin/api/bookings/"+encodeURIComponent(reference)+"/send-balance-reminder",{method:"POST"});
+      toast(result.emailSent?"Balance reminder sent.":(result.emailReason==="already_paid"?"Balance already paid.":result.emailReason||"Reminder not sent."));
+      await refresh();
+    }catch(error){toast(error.message);}
+    finally{reminderButton.disabled=false;reminderButton.textContent="Send reminder";}
+    return;
+  }
   const button=e.target.closest("[data-reconcile-order]");if(!button)return;const orderId=button.dataset.reconcileOrder;if(!confirm("Check this pending booking against Razorpay and record it only if a matching captured payment is confirmed?"))return;button.disabled=true;button.textContent="Checking…";try{const result=await api("/admin/api/bookings/"+encodeURIComponent(orderId)+"/reconcile",{method:"POST"});if(result.reconciled)toast("Payment reconciled. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else if(result.alreadyCaptured)toast("Payment already captured. Invoice: "+(result.invoice?.sent?"sent":result.invoice?.reason||"pending"));else toast("No captured payment found in Razorpay.");await refresh();}catch(error){toast(error.message);}finally{button.disabled=false;button.textContent="Check Razorpay";}});
+
+document.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-view-transactions]");
+  if(!button)return;
+  const reference=button.dataset.viewTransactions;
+  button.disabled=true;button.textContent="Loading…";
+  try{
+    const data=await api("/admin/api/bookings/"+encodeURIComponent(reference)+"/transactions");
+    const b=data.booking, invoice=data.invoice, links=data.balance?.links||[], emails=data.balance?.emails||[];
+    const money=minor=>"$"+(Number(minor||0)/100).toFixed(2)+" "+(b.currency||"USD");
+    const lines=[
+      "Booking: "+reference,
+      "Customer: "+(b.customerName||"")+" <"+(b.customerEmail||"")+">",
+      "Advance: "+b.paymentStatus+" | "+money(b.amount)+" | Payment ID: "+(b.paymentId||"—"),
+      invoice?"Final invoice: "+invoice.finalInvoiceReference+" | Total: "+money(invoice.productTotal)+" | Advance credited: "+money(invoice.advanceCredit)+" | Balance: "+money(invoice.balanceDue):"Final invoice: Not issued",
+      ...links.map((x,i)=>"Balance link "+(i+1)+": "+x.status+" | Amount: "+money(x.amount)+" | Paid: "+money(x.amountPaid)+" | Link ID: "+x.paymentLinkId+" | Payment ID: "+(x.paymentId||"—")+" | "+x.shortUrl),
+      ...emails.map(x=>"Email "+x.emailType+": "+x.recipient+" | "+x.sentAt+" | Link: "+x.paymentLinkId)
+    ];
+    alert(lines.join("\n\n"));
+  }catch(error){toast(error.message);}
+  finally{button.disabled=false;button.textContent="View history";}
+});
 async function refresh(){
   const [summary,bookings,blogs,news]=await Promise.all([
     api("/admin/api/summary"),api("/admin/api/bookings"),
@@ -156,7 +191,11 @@ async function refresh(){
     '<td>'+esc(b.finalInvoiceReference||"—")+'</td>'+
     '<td>'+esc(b.createdAt)+'</td>'+
     '<td>'+(b.paymentStatus==='captured'?'—':'<button class="action" type="button" data-reconcile-order="'+esc(b.orderId)+'" style="padding:7px 10px;font-size:11px">Check Razorpay</button>')+'</td>'+
-    '<td>'+(b.paymentStatus==='captured'&&b.productSlug==='electron'&&(!b.finalInvoiceReference||!b.finalInvoiceEmailSentAt)?'<button class="action" type="button" data-issue-final-invoice="'+esc(b.bookingReference)+'" style="padding:7px 10px;font-size:11px">'+(b.finalInvoiceReference?'Retry invoice email':'Issue final invoice')+'</button>':(b.finalInvoiceEmailSentAt?'Sent':(b.finalInvoiceReference?'Issued':'—')))+'</td></tr>'
+    '<td>'+(b.paymentStatus==='captured'&&b.productSlug==='electron'&&(!b.finalInvoiceReference||!b.finalInvoiceEmailSentAt)?'<button class="action" type="button" data-issue-final-invoice="'+esc(b.bookingReference)+'" style="padding:7px 10px;font-size:11px">'+(b.finalInvoiceReference?'Retry invoice + link email':'Send final invoice + payment link')+'</button>':(b.finalInvoiceEmailSentAt?'Sent':(b.finalInvoiceReference?'Issued':'—')))+'</td>'+
+    '<td>'+(b.balanceDue==null?'—':(Number(b.balanceDue)/100).toFixed(2)+' '+esc(b.currency))+'</td>'+
+    '<td>'+esc(b.balancePaymentStatus||'Not requested')+'</td>'+
+    '<td>'+(b.balancePaymentStatus==='paid'?'Paid':(b.reminderReady?'<button class="action" type="button" data-send-balance-reminder="'+esc(b.bookingReference)+'" style="padding:7px 10px;font-size:11px">Send reminder</button>':(b.balanceLastEmailSentAt?'Available tomorrow':'—')))+'</td>'+
+    '<td><button class="logout" type="button" data-view-transactions="'+esc(b.bookingReference)+'" style="padding:7px 10px;font-size:11px">View history</button></td></tr>'
   ).join("")||'<tr><td colspan="12" class="empty">No bookings yet.</td></tr>';
   $("blogRows").innerHTML=blogs.map(b=>'<p>'+esc(b.title)+' <button data-delete-blog="'+esc(b.id)+'">Delete</button></p>').join("")||'<p class="empty">No blogs yet.</p>';
   $("newsRows").innerHTML=news.map(n=>'<p>'+esc(n.title)+' <button data-delete-news="'+esc(n.id)+'">Delete</button></p>').join("")||'<p class="empty">No news yet.</p>';
