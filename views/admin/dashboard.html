@@ -44,6 +44,28 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 .booking-actions button{padding:8px 11px!important;font-size:11px!important}
 .booking-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #dfe2e7;border-radius:10px}
 
+
+/* Consistent, task-focused content management panels */
+.editor-accordion{border:1px solid var(--line);border-radius:12px;background:#fff;margin:14px 0 20px;overflow:hidden}
+.editor-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer;list-style:none;font-weight:750;color:var(--ink);background:#fff}
+.editor-accordion>summary::-webkit-details-marker,.list-accordion>summary::-webkit-details-marker{display:none}
+.editor-accordion>summary:after{content:"＋";color:var(--orange-dark);font-size:18px}
+.editor-accordion[open]>summary:after{content:"−"}
+.editor-accordion[open]>summary{border-bottom:1px solid var(--line)}
+.editor-accordion form{padding:18px}
+.editor-intro{font-size:12px;color:var(--muted);margin:0 0 15px}
+.list-accordion{border-top:1px solid var(--line);margin-top:22px;padding-top:0}
+.list-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:750}
+.list-accordion>summary span{font-size:11px;color:var(--muted);font-weight:500}
+.list-accordion[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+.list-accordion .rows{padding-bottom:8px}
+.panel .panel-title{font-size:19px}
+.panel .panel-desc{max-width:680px;line-height:1.65}
+.panel .list-heading{margin-top:22px}
+.form-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+.field small{display:block;margin-top:6px;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:700px){.editor-accordion form{padding:14px}.editor-accordion>summary,.list-accordion>summary{padding:14px}.list-accordion>summary span{max-width:48%;text-align:right}}
+
 /* Booking-first layout: show the next step, keep operational detail secondary. */
 .booking-card-top{grid-template-columns:minmax(170px,1.1fr) minmax(150px,1fr) minmax(130px,.8fr) minmax(150px,auto)}
 .booking-card{box-shadow:0 2px 8px #17191d05}
@@ -81,8 +103,8 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <aside class="sidebar"><div class="brand">AT<span>O</span>MO</div><div class="side-label">Workspace</div>
 <nav class="tabs" aria-label="Admin sections">
 <button class="active" data-tab="bookings"><span class="nav-icon">▦</span>Bookings</button>
-<button data-tab="blogs"><span class="nav-icon">▤</span>Blog Publisher</button>
-<button data-tab="news"><span class="nav-icon">◈</span>News Publisher</button><button data-tab="team">Team</button><button data-tab="press">Press Kit Media</button>
+<button data-tab="blogs"><span class="nav-icon">▤</span>Blog</button>
+<button data-tab="news"><span class="nav-icon">◈</span>News</button><button data-tab="team"><span class="nav-icon">♙</span>Team</button><button data-tab="press"><span class="nav-icon">⇩</span>Press Kit</button>
 </nav><div class="sidebar-bottom"><span class="online"></span>All systems operational<br><span style="display:block;margin:9px 0 0 14px">ATOMO ADMIN WORKSPACE</span></div></aside>
 <div class="main">
 <header class="topbar"><div class="crumb">Atomo <span style="padding:0 7px;color:#c5c8ce">/</span> <strong>Admin workspace</strong></div><div class="top-right"><div class="avatar">A</div><form method="post" action="/admin/logout"><button class="logout" type="submit">Sign out ↗</button></form></div></header>
@@ -106,7 +128,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
   <span id="bookingCount" class="booking-count"></span>
 </div>
 <div id="bookingCards" class="booking-cards" aria-live="polite"></div></section>
-<section id="blogs-panel" class="panel"><h2 class="panel-title">Create a blog story</h2><p class="panel-desc">Share insights, product updates and stories with your audience.</p><form id="blogForm"><div class="form-grid">
+<section id="blogs-panel" class="panel"><h2 class="panel-title">Blog</h2><p class="panel-desc">Create a story for the Atomo website. Start with a title, add your content, then publish.</p><details class="editor-accordion" open><summary>Create a blog story</summary><form id="blogForm"><div class="form-grid">
 <div class="field"><label>Title</label><input name="title" required maxlength="200" placeholder="Blog title"></div>
 <div class="field"><label>Category</label><input name="category" placeholder="e.g. Technology"></div>
 <div class="field"><label>Subtitle</label><input name="subtitle" placeholder="A short introduction"></div>
@@ -115,31 +137,31 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <div class="field"><label>Date</label><input name="date" type="date"></div>
 <div class="field full"><label>Content <span style="color:#9298a1;font-weight:500">(HTML supported)</span></label><textarea name="content" required placeholder="Write your blog content..."></textarea></div>
 <div class="field full"><label>Author image</label><input name="image" type="file" accept="image/*"></div>
-</div><label class="checkline"><input name="featured" type="checkbox"> Feature this blog</label><button class="action" type="submit">Publish blog ↗</button></form>
-<div class="list-heading"><h3>Existing blogs</h3><span>Manage published stories</span></div><div id="blogRows" class="rows"></div></section>
-<section id="news-panel" class="panel"><h2 class="panel-title">Publish a news update</h2><p class="panel-desc">Keep your audience informed with the latest from Atomo.</p><form id="newsForm"><div class="field full" style="padding:16px;background:#fff8f2;border:1px solid #ffe0c7;border-radius:10px;margin-bottom:20px"><label for="linkedinPostUrl">Import a public LinkedIn post (free)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linkedinPostUrl" name="linkedinUrl" type="url" placeholder="Paste Atomo LinkedIn post URL" style="flex:1;min-width:220px;border:1px solid #dfe2e7;border-radius:8px;padding:11px" /><button class="action" id="previewLinkedIn" type="button">Fetch post</button></div><p style="font-size:11px;color:#777d87;margin:8px 0 0">Public post text and publicly exposed photos are imported into Atomo. Photo access depends on LinkedIn visibility.</p><div id="linkedinPreview" style="display:none;margin-top:14px;max-width:560px"></div></div><div class="form-grid">
+</div><label class="checkline"><input name="featured" type="checkbox"> Feature this blog</label><div class="form-actions"><button class="action" type="submit">Publish blog</button></div></form></details>
+<details class="list-accordion"><summary>Published blogs <span>View, review or delete existing stories</span></summary><div id="blogRows" class="rows"></div></details></section>
+<section id="news-panel" class="panel"><h2 class="panel-title">News</h2><p class="panel-desc">Share company announcements and updates. You can also import a public LinkedIn post and review it before publishing.</p><details class="editor-accordion" open><summary>Create a news update</summary><form id="newsForm"><div class="field full" style="padding:16px;background:#fff8f2;border:1px solid #ffe0c7;border-radius:10px;margin-bottom:20px"><label for="linkedinPostUrl">Import a public LinkedIn post (free)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linkedinPostUrl" name="linkedinUrl" type="url" placeholder="Paste Atomo LinkedIn post URL" style="flex:1;min-width:220px;border:1px solid #dfe2e7;border-radius:8px;padding:11px" /><button class="action" id="previewLinkedIn" type="button">Fetch post</button></div><p style="font-size:11px;color:#777d87;margin:8px 0 0">Public post text and publicly exposed photos are imported into Atomo. Photo access depends on LinkedIn visibility.</p><div id="linkedinPreview" style="display:none;margin-top:14px;max-width:560px"></div></div><div class="form-grid">
 <div class="field full"><label>Title</label><input name="title" required maxlength="200" placeholder="News headline"></div>
 <div class="field"><label>Subtitle</label><input name="subtitle" placeholder="Short summary"></div>
 <div class="field"><label>Date</label><input name="date" type="date"></div>
 <div class="field full"><label>Content</label><textarea name="content" required placeholder="Write your news update..."></textarea></div>
 <div class="field full"><label>News image</label><input name="image" type="file" accept="image/*"></div>
-</div><button class="action" type="submit">Publish news ↗</button></form>
-<div class="list-heading"><h3>Existing news</h3><span>Manage published updates</span></div><div id="newsRows" class="rows"></div></section>
-<section id="team-panel" class="panel"><h2 class="panel-title">Team management</h2><p class="panel-desc">Add and edit the public team list.</p>
+</div><div class="form-actions"><button class="action" type="submit">Publish news</button></div></form></details>
+<details class="list-accordion"><summary>Published news <span>View, review or delete existing updates</span></summary><div id="newsRows" class="rows"></div></details></section>
+<section id="team-panel" class="panel"><h2 class="panel-title">Team</h2><p class="panel-desc">Add a person to the public Atomo team page or edit an existing profile.</p><details class="editor-accordion" open><summary>Add or edit a team member</summary>
 <form id="teamForm"><input type="hidden" name="id"><div class="form-grid">
 <div class="field"><label>Name</label><input name="name" required maxlength="100"></div><div class="field"><label>Designation</label><input name="role" required maxlength="100"></div>
 <div class="field full"><label>LinkedIn URL</label><input name="linkedin" type="url"></div><div class="field full"><label>Photo (max 5 MB)</label><input name="photo" type="file" accept="image/*"></div></div>
-<button class="action" type="submit">Save member</button> <button class="logout" id="clearTeam" type="button">Clear</button></form>
-<div class="list-heading"><h3>Current team</h3></div><div id="teamRows" class="rows"></div></section>
-<section id="press-panel" class="panel"><h2 class="panel-title">Press Kit uploads</h2><p class="panel-desc">Choose an existing card from the website and upload its download file.</p>
+<div class="form-actions"><button class="action" type="submit">Save team member</button><button class="logout" id="clearTeam" type="button">Clear form</button></div></form></details>
+<details class="list-accordion"><summary>Current team <span>View, edit or remove team profiles</span></summary><div id="teamRows" class="rows"></div></details></section>
+<section id="press-panel" class="panel"><h2 class="panel-title">Press Kit</h2><p class="panel-desc">Update the files visitors can download from the Press Kit page. Choose the matching resource card before uploading.</p><details class="editor-accordion" open><summary>Upload or replace a resource</summary>
 <form id="pressForm"><div class="form-grid"><div class="field full"><label>Website resource</label><select name="slot" required>
 <option value="">Choose a Press Kit card</option>
 <option value="about-atomo">About Atomo</option><option value="atomo-logo">Atomo Logo</option>
 <option value="founders-profile">Founder Profile</option><option value="founders-pictures">Founder Pictures</option>
 <option value="brand-guidelines">Atomo Brand Guidelines</option>
 <option value="product-photos">Product Photos</option>
-</select></div><div class="field full"><label>Upload one file (PDF, ZIP or image, max 50 MB)</label><input name="file" type="file" accept="image/*,application/pdf,application/zip,.zip"><label style="display:block;margin-top:12px">Or upload a folder (will be downloaded as ZIP, max 50 MB total)</label><input name="folder" type="file" webkitdirectory directory multiple></div></div><button class="action" type="submit">Upload to website</button></form>
-<div class="list-heading"><h3>Current downloads</h3></div><div id="pressRows" class="rows"></div></section>
+</select></div><div class="field full"><label>Upload one file (PDF, ZIP or image, max 50 MB)</label><input name="file" type="file" accept="image/*,application/pdf,application/zip,.zip"><label style="display:block;margin-top:12px">Or upload a folder (will be downloaded as ZIP, max 50 MB total)</label><input name="folder" type="file" webkitdirectory directory multiple></div></div><div class="form-actions"><button class="action" type="submit">Save Press Kit resource</button></div></form></details>
+<details class="list-accordion"><summary>Current downloads <span>View or remove uploaded resources</span></summary><div id="pressRows" class="rows"></div></details></section>
 </section>
 </main></div></div><div class="toast" id="toast" role="status"></div>
 <script>
