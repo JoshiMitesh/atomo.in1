@@ -193,7 +193,6 @@ describe("balance payment safeguards", () => {
     fetchPayment.mockResolvedValue({
       id: "pay_BALANCEFINAL001",
       status: "captured",
-      payment_link_id: paymentLink.id,
       amount: 70020,
       currency: "USD",
     });
