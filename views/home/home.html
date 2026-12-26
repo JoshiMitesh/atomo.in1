@@ -830,14 +830,8 @@
     display: inline-flex;
   }
 
-  /* Keep the site navigation above both hero slides. */
-  body > header,
-  body > nav,
-  header[role="banner"],
-  nav[aria-label],
-  .site-header,
-  .navbar {
-    position: relative;
+  /* Preserve the header's fixed positioning and keep it above the hero slides. */
+  #site-header {
     z-index: 10000 !important;
   }
 
