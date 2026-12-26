@@ -47,7 +47,7 @@ function createCapturedElectronBooking() {
   });
   recordCapturedPayment({
     orderId,
-    paymentId: "pay_BALANCE_TEST_001",
+    paymentId: "pay_BALANCETEST001",
     amount: 9900,
     currency: "USD",
   });
@@ -143,7 +143,7 @@ describe("balance payment safeguards", () => {
   it("creates one exact-amount Payment Link and marks paid only after Razorpay verification", async () => {
     const booking = createCapturedElectronBooking();
     const paymentLink = {
-      id: "plink_BALANCE_TEST_001",
+      id: "plink_BALANCETEST001",
       short_url: "https://rzp.io/i/balance-test",
       amount: 70020,
       currency: "USD",
@@ -190,7 +190,7 @@ describe("balance payment safeguards", () => {
       },
     });
     fetchPayment.mockResolvedValue({
-      id: "pay_BALANCE_FINAL_001",
+      id: "pay_BALANCEFINAL001",
       status: "captured",
       payment_link_id: paymentLink.id,
       amount: 70020,
@@ -201,19 +201,19 @@ describe("balance payment safeguards", () => {
       eventId: "evt_balance_paid_001",
       eventType: "payment_link.paid",
       paymentLinkId: paymentLink.id,
-      paymentId: "pay_BALANCE_FINAL_001",
+      paymentId: "pay_BALANCEFINAL001",
     };
     const processed = await processBalancePaymentWebhook(webhook);
     expect(processed).toMatchObject({
       duplicate: false,
       bookingReference: booking.bookingReference,
-      paymentId: "pay_BALANCE_FINAL_001",
+      paymentId: "pay_BALANCEFINAL001",
       amount: 70020,
     });
     expect(getBalancePayment(booking.bookingReference)).toMatchObject({
       status: "paid",
       amountPaid: 70020,
-      paymentId: "pay_BALANCE_FINAL_001",
+      paymentId: "pay_BALANCEFINAL001",
     });
 
     const duplicate = await processBalancePaymentWebhook(webhook);
@@ -224,7 +224,7 @@ describe("balance payment safeguards", () => {
   it("rejects a Razorpay webhook when the captured amount does not match", async () => {
     const booking = createCapturedElectronBooking();
     const paymentLink = {
-      id: "plink_BALANCE_TEST_002",
+      id: "plink_BALANCETEST002",
       short_url: "https://rzp.io/i/balance-test-2",
       amount: 70020,
       currency: "USD",
@@ -250,7 +250,7 @@ describe("balance payment safeguards", () => {
         },
         payments: {
           fetch: vi.fn().mockResolvedValue({
-            id: "pay_BALANCE_FINAL_002",
+            id: "pay_BALANCEFINAL002",
             status: "captured",
             payment_link_id: paymentLink.id,
             amount: 70019,
@@ -265,7 +265,7 @@ describe("balance payment safeguards", () => {
       eventId: "evt_balance_bad_amount",
       eventType: "payment_link.paid",
       paymentLinkId: paymentLink.id,
-      paymentId: "pay_BALANCE_FINAL_002",
+      paymentId: "pay_BALANCEFINAL002",
     })).rejects.toThrow("does not match the outstanding invoice");
     expect(getBalancePayment(booking.bookingReference)).toMatchObject({
       status: "created",
