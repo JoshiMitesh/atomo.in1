@@ -809,6 +809,38 @@
     transition: transform 650ms ease, opacity 650ms ease;
   }
 
+  #hero-ces-banner.is-exiting-left,
+  .hero-video-layer.is-exiting-left {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 650ms ease, opacity 650ms ease, visibility 0s linear 650ms;
+  }
+
+  #hero-ces-preorder {
+    position: absolute;
+    z-index: 20;
+    right: clamp(1rem, 4vw, 3.5rem);
+    bottom: clamp(1rem, 4vw, 3.5rem);
+    display: none;
+    pointer-events: auto;
+  }
+
+  #hero-premium.is-banner-visible #hero-ces-preorder {
+    display: inline-flex;
+  }
+
+  /* Keep the site navigation above both hero slides. */
+  body > header,
+  body > nav,
+  header[role="banner"],
+  nav[aria-label],
+  .site-header,
+  .navbar {
+    position: relative;
+    z-index: 10000 !important;
+  }
+
   #hero-premium.is-banner-visible .hero-inner,
   #hero-premium.is-banner-visible .hero-media__overlay,
   #hero-premium.is-banner-visible .hero-video-vignette {
@@ -2086,6 +2118,10 @@
       fetchpriority="high"
       decoding="async"
     />
+    <a id="hero-ces-preorder" href="/products/electron/#third-page"
+       class="items-center px-7 py-3 bg-white text-gray-900 font-semibold rounded-xl shadow-lg hover:bg-gray-100 transition-all duration-300">
+      Pre Order
+    </a>
   </div>
 
   <!-- Content -->
@@ -2727,6 +2763,7 @@
       function setActiveLayer(layerIndex) {
         layers.forEach((layer, index) => {
           layer.classList.toggle('is-active', index === layerIndex);
+          if (index === layerIndex) layer.classList.remove('is-exiting-left');
         });
       }
 
@@ -2809,6 +2846,7 @@
       function playOnLayer(layerIndex, index) {
         markAdvancing();
         const layer = layers[layerIndex];
+        layer.classList.remove('is-exiting-left');
         loadLayer(layer, playlist[index]);
         layer.currentTime = 0;
         setActiveLayer(layerIndex);
@@ -2830,16 +2868,22 @@
       function showBannerThenPlay() {
         clearAdvancing();
         nextPrepared = false;
+        const outgoingVideo = layers[activeLayer];
+        if (outgoingVideo) outgoingVideo.classList.add('is-exiting-left');
         layers.forEach((layer) => layer.pause());
         setActiveLayer(-1);
         hero.classList.add('is-banner-visible');
+        banner.classList.remove('is-exiting-left');
         banner.classList.add('is-visible');
         if (bannerTimer) window.clearTimeout(bannerTimer);
         bannerTimer = window.setTimeout(() => {
-          banner.classList.remove('is-visible');
-          hero.classList.remove('is-banner-visible');
-          bannerTimer = null;
-          playOnLayer(0, 0);
+          banner.classList.add('is-exiting-left');
+          window.setTimeout(() => {
+            banner.classList.remove('is-visible', 'is-exiting-left');
+            hero.classList.remove('is-banner-visible');
+            bannerTimer = null;
+            playOnLayer(0, 0);
+          }, 650);
         }, 5000);
       }
 
@@ -2861,8 +2905,10 @@
         nextVideo.currentTime = 0;
 
         const finishSwap = () => {
+          currentVideo.classList.add('is-exiting-left');
           currentVideo.pause();
           setActiveLayer(targetLayer);
+          window.setTimeout(() => currentVideo.classList.remove('is-exiting-left'), 700);
           activeLayer = targetLayer;
           currentIndex = targetIndex;
           clearAdvancing();
