@@ -782,6 +782,34 @@
     z-index: 1;
   }
 
+  #hero-ces-banner {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: #fff;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(100%);
+    transition: transform 650ms ease, opacity 650ms ease, visibility 650ms;
+    pointer-events: none;
+  }
+
+  #hero-ces-banner.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #hero-ces-banner {
+      transition-duration: 1ms;
+    }
+  }
+
   /* Section 3 — Intelligent Infrastructure */
   .brand-gradient-text {
     display: inline-block;
@@ -2034,6 +2062,13 @@
     <div class="hero-media__overlay hero-media__overlay--content absolute inset-0"></div>
     <div class="hero-media__overlay hero-media__overlay--depth absolute inset-0"></div>
     <div class="hero-video-vignette" aria-hidden="true"></div>
+    <img
+      id="hero-ces-banner"
+      src="/assets/ces-2027-banner.png"
+      alt="Atomo Innovation exhibiting at CES 2027, January 6–9 in Las Vegas, Venetian Expo, Hall G, Booth 63718"
+      fetchpriority="high"
+      decoding="async"
+    />
   </div>
 
   <!-- Content -->
@@ -2569,12 +2604,13 @@
       ];
 
       const stack = document.querySelector('.hero-video-stack');
+      const banner = document.getElementById('hero-ces-banner');
       const layers = [
         document.getElementById('hero-video-a'),
         document.getElementById('hero-video-b'),
       ];
 
-      if (!layers[0] || !layers[1] || !stack) return;
+      if (!layers[0] || !layers[1] || !stack || !banner) return;
 
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2645,6 +2681,7 @@
 
       let currentIndex = 0;
       let activeLayer = 0;
+      let bannerTimer = null;
       let advancing = false;
       let advancingSince = 0;
       let nextPrepared = false;
@@ -2772,8 +2809,26 @@
           });
       }
 
+      function showBannerThenPlay() {
+        clearAdvancing();
+        nextPrepared = false;
+        layers.forEach((layer) => layer.pause());
+        setActiveLayer(-1);
+        banner.classList.add('is-visible');
+        if (bannerTimer) window.clearTimeout(bannerTimer);
+        bannerTimer = window.setTimeout(() => {
+          banner.classList.remove('is-visible');
+          bannerTimer = null;
+          playOnLayer(0, 0);
+        }, 5000);
+      }
+
       function advancePlaylist() {
         if (advancing) return;
+        if (currentIndex === playlist.length - 1) {
+          showBannerThenPlay();
+          return;
+        }
         markAdvancing();
         nextPrepared = false;
 
@@ -2939,6 +2994,6 @@
       window.setInterval(resumePlayback, isIOS ? 750 : 2000);
 
       prefetchVideo(playlist[0]);
-      playOnLayer(0, 0);
+      showBannerThenPlay();
     });
   </script>
