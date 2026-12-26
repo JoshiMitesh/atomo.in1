@@ -43,6 +43,54 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 .booking-actions{display:flex;gap:8px;flex-wrap:wrap}
 .booking-actions button{padding:8px 11px!important;font-size:11px!important}
 .booking-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #dfe2e7;border-radius:10px}
+
+
+/* Consistent, task-focused content management panels */
+.editor-accordion{border:1px solid var(--line);border-radius:12px;background:#fff;margin:14px 0 20px;overflow:hidden}
+.editor-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer;list-style:none;font-weight:750;color:var(--ink);background:#fff}
+.editor-accordion>summary::-webkit-details-marker,.list-accordion>summary::-webkit-details-marker{display:none}
+.editor-accordion>summary:after{content:"＋";color:var(--orange-dark);font-size:18px}
+.editor-accordion[open]>summary:after{content:"−"}
+.editor-accordion[open]>summary{border-bottom:1px solid var(--line)}
+.editor-accordion form{padding:18px}
+.editor-intro{font-size:12px;color:var(--muted);margin:0 0 15px}
+.list-accordion{border-top:1px solid var(--line);margin-top:22px;padding-top:0}
+.list-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:750}
+.list-accordion>summary span{font-size:11px;color:var(--muted);font-weight:500}
+.list-accordion[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+.list-accordion .rows{padding-bottom:8px}
+.panel .panel-title{font-size:19px}
+.panel .panel-desc{max-width:680px;line-height:1.65}
+.panel .list-heading{margin-top:22px}
+.form-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+.field small{display:block;margin-top:6px;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:700px){.editor-accordion form{padding:14px}.editor-accordion>summary,.list-accordion>summary{padding:14px}.list-accordion>summary span{max-width:48%;text-align:right}}
+
+/* Booking-first layout: show the next step, keep operational detail secondary. */
+.booking-card-top{grid-template-columns:minmax(170px,1.1fr) minmax(150px,1fr) minmax(130px,.8fr) minmax(150px,auto)}
+.booking-card{box-shadow:0 2px 8px #17191d05}
+.booking-card-top{padding:19px}
+.booking-reference{font-size:14px}
+.booking-status{font-size:12px;padding:6px 10px}
+.booking-next{display:flex;align-items:center;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.booking-next .action{white-space:nowrap}
+.booking-details{padding:18px;background:#fff}
+.booking-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.booking-step{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.booking-step span{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.booking-step strong{display:block;margin-top:4px;font-size:13px}
+.booking-step.done strong{color:#187849}
+.booking-step.waiting strong{color:#a64c08}
+.booking-more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.booking-more summary{cursor:pointer;color:#555b65;font-size:12px;font-weight:750;list-style:none}
+.booking-more summary::-webkit-details-marker{display:none}
+.booking-more summary:after{content:"＋";float:right;color:var(--orange-dark)}
+.booking-more[open] summary:after{content:"−"}
+.booking-more .booking-actions{margin-top:12px}
+.booking-more .booking-actions button{font-size:12px!important;padding:9px 12px!important}
+.booking-help{font-size:12px;color:var(--muted);margin:0 0 14px}
+@media(max-width:850px){.booking-card-top{grid-template-columns:1fr 1fr}.booking-next{justify-content:flex-start}.booking-progress{grid-template-columns:1fr}}
+@media(max-width:480px){.booking-card-top{grid-template-columns:1fr}.booking-next{justify-content:space-between}.booking-next .action{width:100%}}
 @media(max-width:850px){.booking-card-top{grid-template-columns:1fr 1fr}.booking-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.booking-card-top{grid-template-columns:1fr auto}.booking-detail-grid{grid-template-columns:1fr 1fr}.booking-tools input{min-width:100%}.booking-count{margin-left:0}}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{width:220px}.main{margin-left:220px}}
@@ -55,8 +103,8 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <aside class="sidebar"><div class="brand">AT<span>O</span>MO</div><div class="side-label">Workspace</div>
 <nav class="tabs" aria-label="Admin sections">
 <button class="active" data-tab="bookings"><span class="nav-icon">▦</span>Bookings</button>
-<button data-tab="blogs"><span class="nav-icon">▤</span>Blog Publisher</button>
-<button data-tab="news"><span class="nav-icon">◈</span>News Publisher</button><button data-tab="team">Team</button><button data-tab="press">Press Kit Media</button>
+<button data-tab="blogs"><span class="nav-icon">▤</span>Blog</button>
+<button data-tab="news"><span class="nav-icon">◈</span>News</button><button data-tab="team"><span class="nav-icon">♙</span>Team</button><button data-tab="press"><span class="nav-icon">⇩</span>Press Kit</button>
 </nav><div class="sidebar-bottom"><span class="online"></span>All systems operational<br><span style="display:block;margin:9px 0 0 14px">ATOMO ADMIN WORKSPACE</span></div></aside>
 <div class="main">
 <header class="topbar"><div class="crumb">Atomo <span style="padding:0 7px;color:#c5c8ce">/</span> <strong>Admin workspace</strong></div><div class="top-right"><div class="avatar">A</div><form method="post" action="/admin/logout"><button class="logout" type="submit">Sign out ↗</button></form></div></header>
@@ -71,7 +119,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <section class="workspace">
 <div class="workspace-head"><div><h2 id="workspaceTitle">Bookings overview</h2><p id="workspaceSubtitle">Review customer pre-bookings and payment status.</p></div></div>
 <section id="bookings-panel" class="panel active">
-<h2 class="panel-title">Pre-bookings</h2><p class="panel-desc">Recent customer orders and payment information.</p><div class="booking-tools">
+<h2 class="panel-title">Bookings</h2><p class="panel-desc">See what needs attention and take the next step. Payment details are available when you expand a booking.</p><div class="booking-tools">
   <input id="bookingSearch" type="search" placeholder="Search customer, email or booking reference…" aria-label="Search bookings">
   <select id="bookingStatusFilter" aria-label="Filter bookings">
     <option value="all">All bookings</option><option value="awaiting">Awaiting confirmation</option>
@@ -80,7 +128,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
   <span id="bookingCount" class="booking-count"></span>
 </div>
 <div id="bookingCards" class="booking-cards" aria-live="polite"></div></section>
-<section id="blogs-panel" class="panel"><h2 class="panel-title">Create a blog story</h2><p class="panel-desc">Share insights, product updates and stories with your audience.</p><form id="blogForm"><div class="form-grid">
+<section id="blogs-panel" class="panel"><h2 class="panel-title">Blog</h2><p class="panel-desc">Create a story for the Atomo website. Start with a title, add your content, then publish.</p><details class="editor-accordion" open><summary>Create a blog story</summary><form id="blogForm"><div class="form-grid">
 <div class="field"><label>Title</label><input name="title" required maxlength="200" placeholder="Blog title"></div>
 <div class="field"><label>Category</label><input name="category" placeholder="e.g. Technology"></div>
 <div class="field"><label>Subtitle</label><input name="subtitle" placeholder="A short introduction"></div>
@@ -89,31 +137,31 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <div class="field"><label>Date</label><input name="date" type="date"></div>
 <div class="field full"><label>Content <span style="color:#9298a1;font-weight:500">(HTML supported)</span></label><textarea name="content" required placeholder="Write your blog content..."></textarea></div>
 <div class="field full"><label>Author image</label><input name="image" type="file" accept="image/*"></div>
-</div><label class="checkline"><input name="featured" type="checkbox"> Feature this blog</label><button class="action" type="submit">Publish blog ↗</button></form>
-<div class="list-heading"><h3>Existing blogs</h3><span>Manage published stories</span></div><div id="blogRows" class="rows"></div></section>
-<section id="news-panel" class="panel"><h2 class="panel-title">Publish a news update</h2><p class="panel-desc">Keep your audience informed with the latest from Atomo.</p><form id="newsForm"><div class="field full" style="padding:16px;background:#fff8f2;border:1px solid #ffe0c7;border-radius:10px;margin-bottom:20px"><label for="linkedinPostUrl">Import a public LinkedIn post (free)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linkedinPostUrl" name="linkedinUrl" type="url" placeholder="Paste Atomo LinkedIn post URL" style="flex:1;min-width:220px;border:1px solid #dfe2e7;border-radius:8px;padding:11px" /><button class="action" id="previewLinkedIn" type="button">Fetch post</button></div><p style="font-size:11px;color:#777d87;margin:8px 0 0">Public post text and publicly exposed photos are imported into Atomo. Photo access depends on LinkedIn visibility.</p><div id="linkedinPreview" style="display:none;margin-top:14px;max-width:560px"></div></div><div class="form-grid">
+</div><label class="checkline"><input name="featured" type="checkbox"> Feature this blog</label><div class="form-actions"><button class="action" type="submit">Publish blog</button></div></form></details>
+<details class="list-accordion"><summary>Published blogs <span>View, review or delete existing stories</span></summary><div id="blogRows" class="rows"></div></details></section>
+<section id="news-panel" class="panel"><h2 class="panel-title">News</h2><p class="panel-desc">Share company announcements and updates. You can also import a public LinkedIn post and review it before publishing.</p><details class="editor-accordion" open><summary>Create a news update</summary><form id="newsForm"><div class="field full" style="padding:16px;background:#fff8f2;border:1px solid #ffe0c7;border-radius:10px;margin-bottom:20px"><label for="linkedinPostUrl">Import a public LinkedIn post (free)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="linkedinPostUrl" name="linkedinUrl" type="url" placeholder="Paste Atomo LinkedIn post URL" style="flex:1;min-width:220px;border:1px solid #dfe2e7;border-radius:8px;padding:11px" /><button class="action" id="previewLinkedIn" type="button">Fetch post</button></div><p style="font-size:11px;color:#777d87;margin:8px 0 0">Public post text and publicly exposed photos are imported into Atomo. Photo access depends on LinkedIn visibility.</p><div id="linkedinPreview" style="display:none;margin-top:14px;max-width:560px"></div></div><div class="form-grid">
 <div class="field full"><label>Title</label><input name="title" required maxlength="200" placeholder="News headline"></div>
 <div class="field"><label>Subtitle</label><input name="subtitle" placeholder="Short summary"></div>
 <div class="field"><label>Date</label><input name="date" type="date"></div>
 <div class="field full"><label>Content</label><textarea name="content" required placeholder="Write your news update..."></textarea></div>
 <div class="field full"><label>News image</label><input name="image" type="file" accept="image/*"></div>
-</div><button class="action" type="submit">Publish news ↗</button></form>
-<div class="list-heading"><h3>Existing news</h3><span>Manage published updates</span></div><div id="newsRows" class="rows"></div></section>
-<section id="team-panel" class="panel"><h2 class="panel-title">Team management</h2><p class="panel-desc">Add and edit the public team list.</p>
+</div><div class="form-actions"><button class="action" type="submit">Publish news</button></div></form></details>
+<details class="list-accordion"><summary>Published news <span>View, review or delete existing updates</span></summary><div id="newsRows" class="rows"></div></details></section>
+<section id="team-panel" class="panel"><h2 class="panel-title">Team</h2><p class="panel-desc">Add a person to the public Atomo team page or edit an existing profile.</p><details class="editor-accordion" open><summary>Add or edit a team member</summary>
 <form id="teamForm"><input type="hidden" name="id"><div class="form-grid">
 <div class="field"><label>Name</label><input name="name" required maxlength="100"></div><div class="field"><label>Designation</label><input name="role" required maxlength="100"></div>
 <div class="field full"><label>LinkedIn URL</label><input name="linkedin" type="url"></div><div class="field full"><label>Photo (max 5 MB)</label><input name="photo" type="file" accept="image/*"></div></div>
-<button class="action" type="submit">Save member</button> <button class="logout" id="clearTeam" type="button">Clear</button></form>
-<div class="list-heading"><h3>Current team</h3></div><div id="teamRows" class="rows"></div></section>
-<section id="press-panel" class="panel"><h2 class="panel-title">Press Kit uploads</h2><p class="panel-desc">Choose an existing card from the website and upload its download file.</p>
+<div class="form-actions"><button class="action" type="submit">Save team member</button><button class="logout" id="clearTeam" type="button">Clear form</button></div></form></details>
+<details class="list-accordion"><summary>Current team <span>View, edit or remove team profiles</span></summary><div id="teamRows" class="rows"></div></details></section>
+<section id="press-panel" class="panel"><h2 class="panel-title">Press Kit</h2><p class="panel-desc">Update the files visitors can download from the Press Kit page. Choose the matching resource card before uploading.</p><details class="editor-accordion" open><summary>Upload or replace a resource</summary>
 <form id="pressForm"><div class="form-grid"><div class="field full"><label>Website resource</label><select name="slot" required>
 <option value="">Choose a Press Kit card</option>
 <option value="about-atomo">About Atomo</option><option value="atomo-logo">Atomo Logo</option>
 <option value="founders-profile">Founder Profile</option><option value="founders-pictures">Founder Pictures</option>
 <option value="brand-guidelines">Atomo Brand Guidelines</option>
 <option value="product-photos">Product Photos</option>
-</select></div><div class="field full"><label>Upload one file (PDF, ZIP or image, max 50 MB)</label><input name="file" type="file" accept="image/*,application/pdf,application/zip,.zip"><label style="display:block;margin-top:12px">Or upload a folder (will be downloaded as ZIP, max 50 MB total)</label><input name="folder" type="file" webkitdirectory directory multiple></div></div><button class="action" type="submit">Upload to website</button></form>
-<div class="list-heading"><h3>Current downloads</h3></div><div id="pressRows" class="rows"></div></section>
+</select></div><div class="field full"><label>Upload one file (PDF, ZIP or image, max 50 MB)</label><input name="file" type="file" accept="image/*,application/pdf,application/zip,.zip"><label style="display:block;margin-top:12px">Or upload a folder (will be downloaded as ZIP, max 50 MB total)</label><input name="folder" type="file" webkitdirectory directory multiple></div></div><div class="form-actions"><button class="action" type="submit">Save Press Kit resource</button></div></form></details>
+<details class="list-accordion"><summary>Current downloads <span>View or remove uploaded resources</span></summary><div id="pressRows" class="rows"></div></details></section>
 </section>
 </main></div></div><div class="toast" id="toast" role="status"></div>
 <script>
@@ -232,34 +280,65 @@ function renderBookingCards(){
   });
   $("bookingCount").textContent=filtered.length+" of "+bookings.length+" bookings";
   $("bookingCards").innerHTML=filtered.map(b=>{
-    const reference=esc(b.bookingReference),balance=b.balanceDue==null?"—":(Number(b.balanceDue)/100).toFixed(2)+" "+esc(b.currency);
-    const paymentGood=b.paymentStatus==="captured",awaiting=b.bookingStatus==="payment_received_pending_confirmation";
-    const statusClass=awaiting?"wait":(paymentGood?"good":"");
-    const statusText=awaiting?"Awaiting confirmation":(paymentGood?"Advance paid":"Payment pending");
-    const paymentAction=paymentGood?"":'<button class="action" type="button" data-reconcile-order="'+esc(b.orderId)+'">Check Razorpay</button>';
-    const invoiceAction=paymentGood&&b.productSlug==="electron"&&(!b.finalInvoiceReference||!b.balanceLastEmailSentAt)
-      ?'<button class="action" type="button" data-issue-final-invoice="'+reference+'">'+(b.finalInvoiceReference?"Retry invoice + link email":"Send final invoice + payment link")+'</button>'
-      :(b.finalInvoiceEmailSentAt?'<span class="booking-secondary">Invoice email sent</span>':(b.finalInvoiceReference?'<span class="booking-secondary">Invoice issued</span>':''));
-    const balanceReconcileAction=b.balancePaymentLinkId&&b.balancePaymentStatus!=="paid"?'<button class="action" type="button" data-reconcile-balance="'+reference+'">Reconcile balance</button>':"";
-    const reminderAction=b.balancePaymentStatus==="paid"?'<span class="booking-secondary">Balance paid</span>':(b.reminderReady?'<button class="action" type="button" data-send-balance-reminder="'+reference+'">Send reminder</button>':"");
-    const confirmAction=awaiting&&b.finalInvoiceReference?'<button class="action" type="button" data-confirm-booking="'+reference+'">Confirm booking</button>':"";
+    const reference=esc(b.bookingReference);
+    const currency=esc(b.currency||"USD");
+    const money=minor=>(Number(minor||0)/100).toFixed(2)+" "+currency;
+    const captured=b.paymentStatus==="captured";
+    const awaiting=b.bookingStatus==="payment_received_pending_confirmation";
+    const confirmed=b.bookingStatus==="confirmed";
+    const balancePaid=b.balancePaymentStatus==="paid";
+    const statusText=confirmed?"Confirmed":(awaiting?"Awaiting confirmation":(captured?"Advance paid":"Payment pending"));
+    const statusClass=confirmed||balancePaid?"good":(awaiting?"wait":"");
+    let primaryAction="";
+    if(!captured){
+      primaryAction='<button class="action" type="button" data-reconcile-order="'+esc(b.orderId)+'">Check payment</button>';
+    }else if(b.productSlug==="electron"&&!b.finalInvoiceReference){
+      primaryAction='<button class="action" type="button" data-issue-final-invoice="'+reference+'">Create final invoice</button>';
+    }else if(b.balancePaymentLinkId&&!balancePaid){
+      primaryAction='<button class="action" type="button" data-reconcile-balance="'+reference+'">Check balance payment</button>';
+    }else if(awaiting&&balancePaid&&b.finalInvoiceReference){
+      primaryAction='<button class="action" type="button" data-confirm-booking="'+reference+'">Confirm booking</button>';
+    }
+    const advanceStep=captured?"Captured":"Pending";
+    const invoiceStep=b.finalInvoiceReference?b.finalInvoiceReference:"Not created";
+    const balanceStep=balancePaid?"Paid":(b.balanceDue!=null?money(b.balanceDue):"Not requested");
+    const more=[];
+    if(!captured)more.push('<button class="logout" type="button" data-reconcile-order="'+esc(b.orderId)+'">Check Razorpay payment</button>');
+    if(captured&&b.productSlug==="electron"&&(!b.finalInvoiceReference||!b.balanceLastEmailSentAt)){
+      more.push('<button class="logout" type="button" data-issue-final-invoice="'+reference+'">'+(b.finalInvoiceReference?"Retry invoice email":"Create final invoice and payment link")+'</button>');
+    }
+    if(b.balancePaymentLinkId&&!balancePaid){
+      more.push('<button class="logout" type="button" data-reconcile-balance="'+reference+'">Check balance payment</button>');
+    }
+    if(!balancePaid&&b.reminderReady){
+      more.push('<button class="logout" type="button" data-send-balance-reminder="'+reference+'">Send payment reminder</button>');
+    }
+    const history='<button class="logout" type="button" data-view-transactions="'+reference+'">View payment history</button>';
+    more.push(history);
+    const next=primaryAction||'<span class="booking-secondary">'+(confirmed?"No action needed":(balancePaid?"Payment complete":"No action available"))+'</span>';
     return '<article class="booking-card">'+
-      '<div class="booking-card-top"><div><div class="booking-reference">'+reference+'</div><div class="booking-secondary">'+esc(b.createdAt)+'</div></div>'+
-      '<div><div class="booking-customer">'+esc(b.customerName)+'</div><div class="booking-secondary">'+esc(b.customerEmail)+'</div></div>'+
-      '<div><div class="booking-amount">'+(Number(b.amount)/100).toFixed(2)+' '+esc(b.currency)+'</div><span class="booking-secondary">Advance payment</span></div>'+
-      '<div><span class="booking-status '+statusClass+'">'+statusText+'</span><div style="margin-top:8px"><button class="booking-toggle" type="button" data-toggle-booking="'+reference+'">View details</button></div></div></div>'+
-      '<div class="booking-details"><div class="booking-detail-grid">'+
-      '<div class="booking-detail"><label>Product</label><strong>'+esc(b.productName)+' × '+esc(b.quantity)+'</strong></div>'+
-      '<div class="booking-detail"><label>Payment</label><strong>'+esc(b.paymentStatus)+'</strong></div>'+
-      '<div class="booking-detail"><label>Booking status</label><strong>'+esc(b.bookingStatus)+'</strong></div>'+
-      '<div class="booking-detail"><label>Advance credit</label><strong>'+esc(b.advanceCreditStatus||"unapplied")+' · '+(Number(b.amountCredited||0)/100).toFixed(2)+' '+esc(b.currency)+'</strong></div>'+
-      '<div class="booking-detail"><label>Final invoice</label><strong>'+esc(b.finalInvoiceReference||"Not issued")+'</strong></div>'+
-      '<div class="booking-detail"><label>Balance due</label><strong>'+balance+'</strong></div>'+
-      '<div class="booking-detail"><label>Balance payment</label><strong>'+esc(b.balancePaymentStatus||"Not requested")+'</strong></div>'+
-      '<div class="booking-detail"><label>Reminder</label><strong>'+esc(b.balanceLastEmailSentAt?"Last sent "+b.balanceLastEmailSentAt:(b.reminderReady?"Ready to send":"—"))+'</strong></div>'+
-      '</div><div class="booking-actions">'+paymentAction+invoiceAction+balanceReconcileAction+reminderAction+confirmAction+
-      '<button class="logout" type="button" data-view-transactions="'+reference+'">View payment history</button></div></div></article>';
-  }).join("")||'<div class="booking-empty">No bookings match your search.</div>';
+      '<div class="booking-card-top">'+
+        '<div><div class="booking-reference">'+reference+'</div><div class="booking-secondary">'+esc(b.createdAt||"")+'</div></div>'+
+        '<div><div class="booking-customer">'+esc(b.customerName||"Customer")+'</div><div class="booking-secondary">'+esc(b.customerEmail||"")+'</div></div>'+
+        '<div><div class="booking-amount">'+money(b.amount)+'</div><span class="booking-secondary">Advance payment</span></div>'+
+        '<div><span class="booking-status '+statusClass+'">'+statusText+'</span><div class="booking-next">'+next+'<button class="booking-toggle" type="button" data-toggle-booking="'+reference+'">Details</button></div></div>'+
+      '</div>'+
+      '<div class="booking-details">'+
+        '<p class="booking-help">'+esc(b.productName||"Product")+' × '+esc(b.quantity||1)+' · '+(confirmed?"This booking is confirmed.":(awaiting?"Payment is complete. Confirm the booking when ready.":"Booking payment progress."))+'</p>'+
+        '<div class="booking-progress">'+
+          '<div class="booking-step '+(captured?"done":"waiting")+'"><span>1 · Advance</span><strong>'+advanceStep+' · '+money(b.amount)+'</strong></div>'+
+          '<div class="booking-step '+(b.finalInvoiceReference?"done":"waiting")+'"><span>2 · Final invoice</span><strong>'+esc(invoiceStep)+'</strong></div>'+
+          '<div class="booking-step '+(balancePaid?"done":"waiting")+'"><span>3 · Remaining balance</span><strong>'+balanceStep+'</strong></div>'+
+        '</div>'+
+        '<div class="booking-detail-grid">'+
+          '<div class="booking-detail"><label>Booking status</label><strong>'+esc(statusText)+'</strong></div>'+
+          '<div class="booking-detail"><label>Advance credit</label><strong>'+esc(b.advanceCreditStatus||"Not applied")+' · '+money(b.amountCredited)+'</strong></div>'+
+          '<div class="booking-detail"><label>Reminder</label><strong>'+esc(b.balanceLastEmailSentAt?"Last sent "+b.balanceLastEmailSentAt:(b.reminderReady?"Ready to send":"Not sent"))+'</strong></div>'+
+          '<div class="booking-detail"><label>Invoice email</label><strong>'+((b.finalInvoiceEmailSentAt)?"Sent":"Not sent")+'</strong></div>'+
+        '</div>'+
+        '<details class="booking-more"><summary>More actions and payment history</summary><div class="booking-actions">'+more.join("")+'</div></details>'+
+      '</div></article>';
+  }).join("")||'<div class="booking-empty">No bookings match your search. Try another name, email or filter.</div>';
 }
 $("bookingSearch").addEventListener("input",e=>{bookingSearchText=e.target.value.trim().toLowerCase();renderBookingCards();});
 $("bookingStatusFilter").addEventListener("change",e=>{bookingStatus=e.target.value;renderBookingCards();});
@@ -267,20 +346,7 @@ document.addEventListener("click",e=>{
   const toggle=e.target.closest("[data-toggle-booking]");
   if(!toggle)return;
   const card=toggle.closest(".booking-card"),open=card.classList.toggle("open");
-  toggle.textContent=open?"Hide details":"View details";
-});
-document.addEventListener("click",async e=>{
-  const button=e.target.closest("[data-confirm-booking]");
-  if(!button)return;
-  const reference=button.dataset.confirmBooking;
-  if(!confirm("Confirm this booking? The server will recheck the captured advance, final invoice, credit allocation and verified balance payment. No payment or email will be created or changed."))return;
-  button.disabled=true;button.textContent="Confirming…";
-  try{
-    const result=await api("/admin/api/bookings/"+encodeURIComponent(reference)+"/confirm",{method:"POST"});
-    toast(result.alreadyConfirmed?"Booking was already confirmed.":"Booking confirmed.");
-    await refresh();
-  }catch(error){toast(error.message);}
-  finally{button.disabled=false;button.textContent="Confirm booking";}
+  toggle.textContent=open?"Hide details":"Details";
 });
 async function refresh(){
   const [summary,bookings,blogs,news]=await Promise.all([
