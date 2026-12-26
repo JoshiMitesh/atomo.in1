@@ -4,7 +4,7 @@
   const stage = prebookStage || "cart";
   const isDone = stage === "confirmed";
   const isFailed = stage === "failed";
-  const title = isDone ? "Pre-booking preview" : isFailed ? "Unable to continue" : "Your pre-booking";
+  const title = isDone ? "Pre-order preview" : isFailed ? "Unable to continue" : "Your pre-order";
 %>
 <style>
   .prebook-shell{background:#f7f7f8;color:#202124;min-height:calc(100vh - 70px);padding:48px 20px 72px}
@@ -65,7 +65,7 @@
       <div class="prebook-card prebook-status">
         <div class="prebook-status-icon">✓</div>
         <h2 style="font-size:26px;font-weight:800;margin:0 0 10px">Your preview is ready</h2>
-        <p class="prebook-muted">This is a UI preview only. No pre-booking has been placed and no payment has been collected.</p>
+        <p class="prebook-muted">This is a UI preview only. No pre-order has been placed and no payment has been collected.</p>
         <div class="prebook-actions" style="justify-content:center">
           <a class="prebook-btn prebook-primary" href="/products/<%= product.slug %>">Back to <%= product.name %></a>
           <a class="prebook-btn prebook-outline" href="/products/<%= product.slug %>/prebook">View checkout</a>
@@ -82,7 +82,7 @@
         </div>
       </div>
     <% } else { %>
-      <p class="prebook-sub">Reserve your <%= product.name %> with a USD 99 advance payment per unit. This is not the full product price. The advance will be credited toward your final invoice; the remaining balance is payable later.</p>
+      <p class="prebook-sub">Pre-order your <%= product.name %> with a USD 99 advance payment per unit. This is not the full product price. The advance will be credited toward your final invoice; the remaining balance is payable later.</p>
       <div class="prebook-step"><span>1</span> Product details <span>2</span> Contact details <span>3</span> Secure Razorpay checkout</div>
       <div class="prebook-grid">
         <div class="prebook-card">
@@ -127,7 +127,7 @@
         </div>
         <aside class="prebook-card prebook-summary">
           <h2 style="font-size:20px;font-weight:800">Order summary</h2>
-          <div class="prebook-muted" style="margin-top:14px"><%= product.name %> · Pre-booking</div>
+          <div class="prebook-muted" style="margin-top:14px"><%= product.name %> · Pre-order</div>
           <label class="prebook-label" for="prebook-quantity">Quantity</label>
           <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
             <button class="prebook-btn prebook-outline" id="quantity-minus" type="button" aria-label="Decrease quantity" style="padding:8px 16px">−</button>
@@ -431,7 +431,7 @@
                 amount: order.amount,
                 currency: order.currency,
                 name: 'Atomo',
-                description: order.product_name + ' pre-booking advance',
+                description: order.product_name + ' pre-order advance',
                 order_id: order.order_id,
                 prefill: customer,
                 theme: { color: '#f76b18' },
