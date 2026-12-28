@@ -2071,7 +2071,85 @@
       display: block;
     }
   }
+
+  /* CES 2027 welcome popup — shown on every homepage load. */
+  .ces-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.86);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 180ms ease, visibility 180ms ease;
+  }
+
+  .ces-popup.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .ces-popup__image {
+    display: block;
+    max-width: min(94vw, 1400px);
+    max-height: 92vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  }
+
+  .ces-popup__close {
+    position: absolute;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.58);
+    color: #fff;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .ces-popup__close:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  @media (max-width: 640px) {
+    .ces-popup {
+      padding: 0.5rem;
+    }
+
+    .ces-popup__image {
+      max-width: 96vw;
+      max-height: 88vh;
+      border-radius: 0.35rem;
+    }
+  }
+
 </style>
+
+
+<!-- CES 2027 popup: appears on every homepage visit and refresh. -->
+<div class="ces-popup" id="ces-popup" role="dialog" aria-modal="true" aria-label="CES 2027 announcement">
+  <button class="ces-popup__close" id="ces-popup-close" type="button" aria-label="Close CES 2027 announcement">&times;</button>
+  <img
+    class="ces-popup__image"
+    src="/assets/ces-2027-banner.png"
+    alt="Atomo at CES 2027"
+    fetchpriority="high"
+  />
+</div>
 
   <!-- HERO SECTION - Updated Headline Color -->
 <section class="relative flex items-center overflow-hidden" id="hero-premium">
@@ -3033,5 +3111,33 @@
 
       prefetchVideo(playlist[0]);
       playOnLayer(0, 0);
+    });
+  </script>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const popup = document.getElementById('ces-popup');
+      const closeButton = document.getElementById('ces-popup-close');
+      if (!popup || !closeButton) return;
+
+      const closePopup = () => {
+        popup.classList.remove('is-open');
+        document.body.style.overflow = '';
+      };
+
+      popup.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      closeButton.focus();
+
+      closeButton.addEventListener('click', closePopup);
+      popup.addEventListener('click', (event) => {
+        if (event.target === popup) closePopup();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && popup.classList.contains('is-open')) {
+          closePopup();
+        }
+      });
     });
   </script>
