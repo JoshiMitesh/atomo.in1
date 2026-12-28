@@ -163,7 +163,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh
 <div class="field"><label>Subtitle</label><input name="subtitle" placeholder="Short summary"></div>
 <div class="field"><label>Date</label><input name="date" type="date"></div>
 <div class="field full"><label>Content</label><textarea name="content" required placeholder="Write your news update..."></textarea></div>
-<div class="field full"><label>News image</label><input name="image" type="file" accept="image/*"></div>
+<div class="field full"><label for="newsImageFile">News photo</label><input id="newsImageFile" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp"><div class="form-actions"><button class="action" id="uploadNewsImage" type="button">Upload photo</button><span id="newsImageStatus" style="font-size:12px;color:#777d87" role="status">Choose a photo, then upload it before publishing.</span></div><input type="hidden" name="uploadedImagePath"><div id="newsImagePreview" style="display:none;margin-top:12px;max-width:420px"><img alt="News photo preview" style="display:block;width:100%;max-height:240px;object-fit:contain;border:1px solid #e9eaed;border-radius:9px;background:#fafafa"></div></div>
 </div><div class="form-actions"><button class="action" type="submit">Publish news</button></div></form></details>
 <details class="list-accordion"><summary>Published news <span>View, review or delete existing updates</span></summary><div id="newsRows" class="rows"></div></details></section>
 <section id="team-panel" class="panel"><h2 class="panel-title">Team</h2><p class="panel-desc">Add a person to the public Atomo team page or edit an existing profile.</p><details class="editor-accordion" open><summary>Add or edit a team member</summary>
@@ -201,6 +201,33 @@ function linkedinEmbedFromUrl(value){
   const urn=m[0].startsWith("urn:")?m[0]:"urn:li:"+m[1].toLowerCase()+":"+m[2];
   return "https://www.linkedin.com/embed/feed/update/"+urn;
 }
+const newsImageFile=$("newsImageFile");
+newsImageFile.addEventListener("change",()=>{
+  $("newsForm").elements.uploadedImagePath.value="";
+  $("newsImagePreview").style.display="none";
+  $("newsImageStatus").textContent=newsImageFile.files[0]?"Photo selected. Click Upload photo to upload it.":"Choose a photo, then upload it before publishing.";
+});
+$("uploadNewsImage").addEventListener("click",async()=>{
+  const form=$("newsForm"),file=newsImageFile.files[0],button=$("uploadNewsImage");
+  if(!file){toast("Choose a news photo first.");return;}
+  button.disabled=true;button.textContent="Uploading…";
+  $("newsImageStatus").textContent="Uploading photo…";
+  try{
+    const result=await api("/admin/api/news/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageData:await imageData(file)})});
+    form.elements.uploadedImagePath.value=result.imagePath;
+    const preview=$("newsImagePreview"),img=preview.querySelector("img");
+    img.src=result.imagePath+"?v="+Date.now();
+    preview.style.display="block";
+    $("newsImageStatus").textContent="Photo uploaded successfully. It will be attached when you publish this news.";
+    toast("News photo uploaded.");
+  }catch(error){
+    form.elements.uploadedImagePath.value="";
+    $("newsImageStatus").textContent=error.message;
+    toast(error.message);
+  }finally{
+    button.disabled=false;button.textContent="Upload photo";
+  }
+});
 $("previewLinkedIn").addEventListener("click",async()=>{
   const button=$("previewLinkedIn"), url=$("linkedinPostUrl").value.trim(), preview=$("linkedinPreview");
   if(!url){toast("Paste a LinkedIn post URL first.");return;}
@@ -336,7 +363,7 @@ async function refresh(){
   $("blogRows").innerHTML=blogs.map(b=>'<p>'+esc(b.title)+' <button data-delete-blog="'+esc(b.id)+'">Delete</button></p>').join("")||'<p class="empty">No blogs yet.</p>';
   $("newsRows").innerHTML=news.map(n=>'<p>'+esc(n.title)+' <button data-delete-news="'+esc(n.id)+'">Delete</button></p>').join("")||'<p class="empty">No news yet.</p>';
 }
-async function submitForm(form,kind){try{const f=new FormData(form),data=Object.fromEntries(f.entries());data.imageDataList=JSON.parse(form.dataset.linkedinImageDataList||"[]");data.imageData=data.imageDataList[0]||await imageData(form.elements.image.files[0]);data.featured=form.elements.featured?.checked||false;await api("/admin/api/"+kind,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});form.reset();delete form.dataset.linkedinImageDataList;await refresh();toast("Published successfully.");}catch(e){toast(e.message);}}
+async function submitForm(form,kind){try{const f=new FormData(form),data=Object.fromEntries(f.entries());if(kind==="news"&&data.uploadedImagePath){data.imagePath=data.uploadedImagePath;data.imageDataList=[];data.imageData=null;}else{data.imageDataList=JSON.parse(form.dataset.linkedinImageDataList||"[]");data.imageData=data.imageDataList[0]||await imageData(form.elements.image.files[0]);}data.featured=form.elements.featured?.checked||false;await api("/admin/api/"+kind,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});form.reset();delete form.dataset.linkedinImageDataList;if(kind==="news"){$("newsImagePreview").style.display="none";$("newsImageStatus").textContent="Choose a photo, then upload it before publishing.";}await refresh();toast("Published successfully.");}catch(e){toast(e.message);}}
 $("blogForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"blogs");});
 $("newsForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"news");});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-delete-blog],[data-delete-news]");if(!b)return;const kind=b.dataset.deleteBlog?"blogs":"news",id=b.dataset.deleteBlog||b.dataset.deleteNews;if(!confirm("Delete this item?"))return;try{await api("/admin/api/"+kind+"/"+encodeURIComponent(id),{method:"DELETE"});await refresh();toast("Item deleted.");}catch(err){toast(err.message);}});
