@@ -13,6 +13,15 @@ const apiRouter = require("./routes/api");
 const adminRouter = require("./lib/publishers/router");
 
 const app = express();
+
+// Prevent search indexing on staging only.
+if (process.env.ATOMO_STAGING_NOINDEX === "1") {
+  app.use((req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+    next();
+  });
+}
+
 const HOST = process.env.HOST || (process.env.NODE_ENV === "production" ? "127.0.0.1" : "0.0.0.0");
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === "production";
