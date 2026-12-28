@@ -27,8 +27,13 @@
   .prebook-outline:hover{background:#fff4ed}
   .prebook-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
   .prebook-note{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.55;margin-top:20px}
-  .prebook-step{display:flex;gap:12px;align-items:center;margin:20px 0;color:#667085;font-size:13px}
-  .prebook-step span{background:#f76b18;color:white;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+  .prebook-step{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:20px 0;color:#667085;font-size:13px}
+  .prebook-step-item{display:inline-flex;align-items:center;gap:9px;min-width:0;white-space:nowrap}
+  .prebook-step-item span{flex:0 0 26px;background:#f76b18;color:white;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+  @media(max-width:600px){
+    .prebook-step{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:20px 0}
+    .prebook-step-item{white-space:normal;font-size:14px}
+  }
   .prebook-total{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:16px;margin-top:24px;padding:20px;background:#fff4ed;border:1px solid #fed7aa;border-radius:14px;font-weight:800;line-height:1.4}.prebook-total span:first-child{font-size:17px;color:#7c2d12}.prebook-total span:last-child{font-size:21px;color:#c2410c;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .prebook-price-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:20px;margin-top:16px;font-size:15px;color:#475467;line-height:1.5}
   .prebook-price-row strong{color:#202124;text-align:right;white-space:nowrap;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
@@ -83,11 +88,15 @@
       </div>
     <% } else { %>
       <p class="prebook-sub">Pre-order your <%= product.name %> with a USD 99 advance payment per unit. This is not the full product price. The advance will be credited toward your final invoice; the remaining balance is payable later.</p>
-      <div class="prebook-step"><span>1</span> Product details <span>2</span> Contact details <span>3</span> Secure Razorpay checkout</div>
+      <div class="prebook-step">
+        <div class="prebook-step-item"><span>1</span> Product details</div>
+        <div class="prebook-step-item"><span>2</span> Contact details</div>
+        <div class="prebook-step-item"><span>3</span> Secure Razorpay checkout</div>
+      </div>
       <div class="prebook-grid">
         <div class="prebook-card">
           <div class="prebook-product">
-            <img src="<%= product.heroImage %>" alt="<%= product.name %>" />
+            <img src="<%= product.slug === 'electron' ? '/electron_page/Electron.66-cropped.png?v=1.2' : product.heroImage %>" alt="<%= product.name %>" />
             <div><h2><%= product.name %></h2><p class="prebook-muted"><%= product.positioning %></p></div>
           </div>
           <h2 style="font-size:19px;font-weight:800;margin:30px 0 4px">Contact information</h2>

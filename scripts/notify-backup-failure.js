@@ -35,8 +35,8 @@ if (typeof topicArn !== 'string' || !/^arn:aws:sns:[a-z0-9-]+:\d{12}:[A-Za-z0-9_
 const message = [
   'Atomo production SQLite backup FAILED.',
   'Host: ' + require('node:os').hostname(),
-  'Service: atomo-backup.service',
-  'Check: sudo journalctl -u atomo-backup.service --no-pager',
+  'Service: atomo-production-backup.service',
+  'Check: sudo journalctl -u atomo-production-backup.service --no-pager',
   'No booking data or credentials are included in this notification.'
 ].join('\n');
 

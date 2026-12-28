@@ -482,6 +482,7 @@ router.post("/razorpay/webhook", async (req, res) => {
     ]);
 
     const notes = order.notes || {};
+
     const product = getProduct(String(notes.product_slug || ""));
     const quantity = Number(notes.quantity);
     const expectedAmount = product ? calculateAmount(quantity) : 0;

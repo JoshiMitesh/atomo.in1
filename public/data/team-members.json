@@ -1,0 +1,44 @@
+[
+  {
+    "id": "santosh-ahire",
+    "name": "Santosh Ahire",
+    "role": "CTO",
+    "linkedin": "https://www.linkedin.com/in/ssahire3/",
+    "image": "/uploads/team/team-1798458222954-0480519ae6.png"
+  },
+  {
+    "id": "anjalee-shaniyara",
+    "name": "Anjalee Shaniyara",
+    "role": "Founder Office Associate",
+    "linkedin": "https://www.linkedin.com/in/anjalee-shaniyara/",
+    "image": "/uploads/team/team-1798458154168-8c9ccf02e8.jpg"
+  },
+  {
+    "id": "savan-patel",
+    "name": "Savan Patel",
+    "role": "AI/ML Developer",
+    "linkedin": "",
+    "image": "/uploads/team/team-1798458275845-20151167d1.jpg"
+  },
+  {
+    "id": "neha-pal",
+    "name": "Neha Pal",
+    "role": "Python & AI Developer",
+    "image": "/assets/team/neha-pal.png",
+    "linkedin": "https://www.linkedin.com/in/neha-pal-9a8243289/"
+  },
+  {
+    "id": "mahi-patel",
+    "name": "Mahi Patel",
+    "role": "BDE",
+    "linkedin": "https://www.linkedin.com/in/mahi-patel-4466812b0/",
+    "image": "/uploads/team/team-1798458316166-3e418ed837.jpg"
+  },
+  {
+    "id": "krish-prajapati",
+    "name": "Krish Prajapati",
+    "role": "AI/ML Developer",
+    "image": "/assets/team/krish-prajapati.png",
+    "linkedin": "https://www.linkedin.com/in/krish-prajapati-498851264/"
+  }
+]

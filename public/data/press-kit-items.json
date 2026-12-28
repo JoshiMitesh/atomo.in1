@@ -1,0 +1,50 @@
+[
+  {
+    "id": "about-atomo",
+    "slot": "about-atomo",
+    "title": "About Atomo",
+    "description": "",
+    "fileName": "Atomo_Enterprise_Customer_Presentation_Updated_removed--1-.pdf",
+    "url": "/uploads/press-kit/press-1798458917742-f2f718b3e7.pdf"
+  },
+  {
+    "id": "atomo-logo",
+    "slot": "atomo-logo",
+    "title": "Atomo Logo",
+    "description": "",
+    "fileName": "Logo-Files--1-.zip",
+    "url": "/uploads/press-kit/press-1798458996985-4fa166e54d.zip"
+  },
+  {
+    "id": "founders-profile",
+    "slot": "founders-profile",
+    "title": "Founder's Profile",
+    "description": "",
+    "fileName": "Pratik_Parmar_Founder_Profile.pdf",
+    "url": "/uploads/press-kit/press-1798459012302-424b03287c.pdf"
+  },
+  {
+    "id": "founders-pictures",
+    "slot": "founders-pictures",
+    "title": "Founder's Pictures",
+    "description": "",
+    "fileName": "Founder-Image.zip",
+    "url": "/uploads/press-kit/press-1798459036345-ec63fa0478.zip"
+  },
+  {
+    "id": "brand-guidelines",
+    "slot": "brand-guidelines",
+    "title": "Atomo Brand Guidelines",
+    "description": "",
+    "fileName": "Brand-Guidelines.pdf",
+    "url": "/uploads/press-kit/press-1798459049318-fb572fc75a.pdf"
+  },
+  {
+    "id": "product-photos",
+    "slot": "product-photos",
+    "title": "Product Photos",
+    "description": "",
+    "fileName": "Product-Images.zip",
+    "url": "/uploads/press-kit/press-1798459066993-c2a1c739f5.zip"
+  }
+]
