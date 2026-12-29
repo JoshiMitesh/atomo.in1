@@ -246,7 +246,7 @@ router.post("/create-order", async (req, res) => {
         console.error("[prebooking] Unable to release checkout request:", releaseError.message);
       }
     }
-    console.error("[razorpay] Order creation failed:", error.message);
+    console.error("[razorpay] Order creation failed:", require("../lib/payments/razorpay").describeRazorpayError(error));
     return res.status(502).json({
       error: razorpayOrderCreationAttempted
         ? "We could not safely confirm whether Razorpay created your order. Do not retry with a new checkout. Please contact Atomo support."
