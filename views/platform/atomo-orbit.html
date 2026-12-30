@@ -337,6 +337,20 @@
   .orbit-page h2 { font-size: 4.16rem !important; }
 }
 
+
+/* Keep the complete Orbit hero in the first desktop viewport below the site header. */
+@media (min-width: 761px) {
+  .orbit-page .orbit-hero {
+    min-height: calc(100svh - 80px);
+    display: flex;
+    align-items: center;
+  }
+  .orbit-page .orbit-hero-inner {
+    width: 100%;
+    min-height: 0;
+  }
+}
+
 </style>
 <div class="orbit-page">
 <section class="orbit-hero"><div class="orbit-hero-inner"><div><span class="orbit-kicker">Edge AI evaluation program</span><h1>Atomo Orbit</h1><p>Run your application remotely on an Atomo Processing Unit. Test performance with your own data before you invest in hardware.</p><div class="orbit-actions"><a class="orbit-cta" href="/contact?interest=atomo-orbit">Apply to Orbit ↗</a><a href="#orbit-process">How it works ↓</a></div></div><div class="orbit-art"><div class="orbit-art-glow" aria-hidden="true"></div><img class="orbit-product-image" src="/assets/electron_page/Electron.66.png" alt="Atomo Electron edge computing device" fetchpriority="high"><div class="orbit-product-caption"><span class="orbit-caption-dot"></span><span><strong>ATOMO ELECTRON</strong><small>Atomo Processing Unit</small></span></div></div></div></section>
