@@ -60,6 +60,109 @@
 @media(max-width:760px){.orbit-art{min-height:260px;margin-top:8px}.orbit-product-image{max-height:285px}.orbit-product-caption{right:0;bottom:0;padding:9px 12px}.orbit-product-caption strong{font-size:9px}.orbit-product-caption small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.orbit-page *, .orbit-page *:before,.orbit-page *:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Homepage brand reference — deliberately overrides all legacy Orbit blue styles. */
+.orbit-page{
+  --orbit-home-orange:#f97316;
+  --orbit-home-orange-light:#fdba74;
+  --orbit-home-orange-mid:#fb923c;
+  --orbit-home-orange-deep:#ea580c;
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  color:#3c3c3c!important;
+  background:#fff!important;
+}
+.orbit-page .orbit-hero,
+.orbit-page .orbit-end{
+  background:radial-gradient(ellipse at 80% 15%,rgba(249,115,22,.26),transparent 36%),linear-gradient(145deg,#111318,#202329 72%,#111318)!important;
+}
+.orbit-page .orbit-kicker,
+.orbit-page .orbit-hero .orbit-kicker,
+.orbit-page .orbit-end .orbit-kicker{
+  color:var(--orbit-home-orange)!important;
+  -webkit-text-fill-color:var(--orbit-home-orange)!important;
+}
+.orbit-page .orbit-hero h1,
+.orbit-page .orbit-end h2{color:#fff!important}
+.orbit-page .orbit-hero p{color:rgba(255,255,255,.92)!important}
+.orbit-page .orbit-art-glow{
+  background:radial-gradient(circle,rgba(249,115,22,.25) 0%,rgba(249,115,22,.10) 42%,transparent 72%)!important;
+}
+.orbit-page .orbit-product-caption{
+  background:rgba(32,35,41,.94)!important;
+  border-color:rgba(255,255,255,.18)!important;
+}
+.orbit-page .orbit-caption-dot{
+  background:var(--orbit-home-orange)!important;
+  box-shadow:0 0 15px rgba(249,115,22,.75)!important;
+}
+.orbit-page .orbit-cta{
+  background:var(--orbit-home-orange)!important;
+  color:#fff!important;
+  border:1px solid var(--orbit-home-orange)!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+}
+.orbit-page .orbit-cta:hover{
+  background:var(--orbit-home-orange-deep)!important;
+  border-color:var(--orbit-home-orange-deep)!important;
+  box-shadow:0 12px 28px rgba(249,115,22,.24)!important;
+}
+.orbit-page .orbit-actions>a:not(.orbit-cta):hover{color:var(--orbit-home-orange-light)!important}
+.orbit-page .orbit-page h2,
+.orbit-page h2{color:#3c3c3c!important}
+.orbit-page .orbit-intro{color:#6b7280!important}
+.orbit-page .orbit-section-light{background:#f7f8fa!important}
+.orbit-page .orbit-card{
+  background:#fff!important;
+  border:1px solid #f3f4f6!important;
+  border-radius:1rem!important;
+  box-shadow:0 1px 2px 0 rgb(0 0 0 / .05)!important;
+}
+.orbit-page .orbit-card:hover{
+  border-color:rgba(249,115,22,.38)!important;
+  box-shadow:0 20px 25px -5px rgb(0 0 0 / .1),0 8px 10px -6px rgb(0 0 0 / .1)!important;
+}
+.orbit-page .orbit-card h3{color:#1f2937!important}
+.orbit-page .orbit-card ul{color:#6b7280!important}
+.orbit-page .orbit-card li:before{
+  background:var(--orbit-home-orange)!important;
+  box-shadow:0 0 0 3px rgba(249,115,22,.12)!important;
+}
+.orbit-page .orbit-objective{
+  background:#fff!important;
+  border:1px solid #f3f4f6!important;
+  border-left:3px solid var(--orbit-home-orange)!important;
+}
+.orbit-page .orbit-objective b{color:#1f2937!important}
+.orbit-page .orbit-objective p,
+.orbit-page .orbit-step p{color:#6b7280!important}
+.orbit-page .orbit-step{
+  background:#fff!important;
+  border:1px solid #f3f4f6!important;
+  border-radius:1rem!important;
+}
+.orbit-page .orbit-step>strong{
+  color:var(--orbit-home-orange-deep)!important;
+  background:rgba(249,115,22,.10)!important;
+  border-radius:8px!important;
+}
+.orbit-page .orbit-step:hover,
+.orbit-page .orbit-company:hover{border-color:rgba(249,115,22,.42)!important}
+.orbit-page .orbit-company{
+  background:#fff!important;
+  border:1px solid #f3f4f6!important;
+  border-radius:1rem!important;
+}
+.orbit-page .orbit-faq details{border-color:#e5e7eb!important}
+.orbit-page .orbit-faq summary:hover,
+.orbit-page .orbit-faq summary:after{color:var(--orbit-home-orange)!important}
+.orbit-page .orbit-faq details p{color:#6b7280!important}
+.orbit-page a:focus-visible,
+.orbit-page summary:focus-visible{
+  outline:2px solid var(--orbit-home-orange)!important;
+  outline-offset:4px!important;
+}
+
 </style>
 <div class="orbit-page">
 <section class="orbit-hero"><div class="orbit-hero-inner"><div><span class="orbit-kicker">Edge AI evaluation program</span><h1>Atomo Orbit</h1><p>Run your application remotely on an Atomo Processing Unit. Test performance with your own data before you invest in hardware.</p><div class="orbit-actions"><a class="orbit-cta" href="/contact?interest=atomo-orbit">Apply to Orbit ↗</a><a href="#orbit-process">How it works ↓</a></div></div><div class="orbit-art"><div class="orbit-art-glow" aria-hidden="true"></div><img class="orbit-product-image" src="/assets/electron_page/Electron.66.png" alt="Atomo Electron edge computing device" fetchpriority="high"><div class="orbit-product-caption"><span class="orbit-caption-dot"></span><span><strong>ATOMO ELECTRON</strong><small>Atomo Processing Unit</small></span></div></div></div></section>
