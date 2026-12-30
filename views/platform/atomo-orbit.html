@@ -1,0 +1,63 @@
+<style>
+.orbit-page{--orbit:#55d6c2;color:#e8eef4;background:#050b12;font-family:Inter,Arial,sans-serif}
+.orbit-page *{box-sizing:border-box}.orbit-page section{padding:5.5rem 1.5rem}.orbit-wrap{width:min(1160px,100%);margin:auto}
+.orbit-hero{min-height:760px;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 75% 45%,#123d45 0,transparent 38%),linear-gradient(130deg,#050b12,#0a1722 65%,#071018)}
+.orbit-hero:after{content:"";position:absolute;inset:0;opacity:.16;background-image:linear-gradient(#7ddbd322 1px,transparent 1px),linear-gradient(90deg,#7ddbd322 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(90deg,transparent,#000)}
+.orbit-hero .orbit-wrap{position:relative;z-index:1;padding-top:100px}.orbit-kicker{color:var(--orbit);font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.orbit-hero h1{font-size:clamp(3.3rem,8vw,6.7rem);line-height:.98;letter-spacing:-.065em;max-width:850px;margin:1.2rem 0}.orbit-hero h1 span{color:var(--orbit)}.orbit-lede{font-size:1.2rem;line-height:1.8;color:#b8c7d2;max-width:680px}.orbit-actions{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2.2rem}.orbit-btn{display:inline-flex;padding:1rem 1.4rem;border-radius:5px;text-decoration:none;font-weight:750}.orbit-btn.primary{background:var(--orbit);color:#061319}.orbit-btn.secondary{border:1px solid #647782;color:#fff}.orbit-note{font-size:.82rem;color:#91a4af;margin-top:1.2rem}.orbit-light{background:#f3f7f8;color:#10202b}.orbit-dark{background:#09141e}.orbit-heading{font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.045em;line-height:1.08;margin:.7rem 0 1rem}.orbit-copy{max-width:760px;color:#9fb0bb;line-height:1.8}.orbit-light .orbit-copy{color:#536571}.orbit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:2.5rem}.orbit-card{padding:1.7rem;border:1px solid #253844;background:#101f2b;border-radius:12px;min-height:205px}.orbit-light .orbit-card{background:#fff;border-color:#dce5e9}.orbit-card .num{font-size:.8rem;color:var(--orbit);font-weight:800;letter-spacing:.12em}.orbit-card h3{font-size:1.2rem;margin:1rem 0 .6rem}.orbit-card p{color:#9fb0bb;line-height:1.65;margin:0}.orbit-light .orbit-card p{color:#5c6d77}.orbit-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.7rem;margin-top:2.5rem}.orbit-step{border-top:2px solid var(--orbit);padding:1rem .6rem 0}.orbit-step b{display:block;font-size:1.05rem;margin:.7rem 0}.orbit-step span{color:#9fb0bb;font-size:.9rem;line-height:1.5}.orbit-eligibility{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:start}.orbit-list{padding:0;list-style:none}.orbit-list li{padding:1rem 0;border-bottom:1px solid #263944;color:#b9c7d0}.orbit-list li:before{content:"↗";color:var(--orbit);margin-right:.8rem}.orbit-faq details{border-bottom:1px solid #263944;padding:1.2rem 0}.orbit-faq summary{cursor:pointer;font-weight:700}.orbit-faq p{color:#a9b8c2;line-height:1.7}.orbit-cta{text-align:center;background:radial-gradient(ellipse at 50% 100%,#12424a,#07111a 65%)}.orbit-cta .orbit-copy{margin:0 auto}.orbit-cta .orbit-actions{justify-content:center}
+@media(max-width:800px){.orbit-grid{grid-template-columns:1fr 1fr}.orbit-steps{grid-template-columns:repeat(3,1fr)}.orbit-eligibility{grid-template-columns:1fr}.orbit-hero{min-height:680px}}
+@media(max-width:520px){.orbit-page section{padding:4rem 1.2rem}.orbit-grid{grid-template-columns:1fr}.orbit-steps{grid-template-columns:1fr 1fr}.orbit-hero h1{font-size:3.25rem}}
+@media(prefers-reduced-motion:reduce){.orbit-page *{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<div class="orbit-page">
+<main>
+<section class="orbit-hero"><div class="orbit-wrap">
+<p class="orbit-kicker">Atomo Innovation · Ecosystem Program</p>
+<h1>Build what’s next.<br><span>Bring it to the edge.</span></h1>
+<p class="orbit-lede">Atomo Orbit is an ecosystem program for startups, developers, system integrators and technology partners building intelligent products for the physical world.</p>
+<div class="orbit-actions"><a class="orbit-btn primary" href="/contact?interest=atomo-orbit">Apply to Atomo Orbit ↗</a><a class="orbit-btn secondary" href="#program">Explore the program</a></div>
+<p class="orbit-note">A program for builders working across Edge AI, computer vision, IoT and connected systems.</p>
+</div></section>
+<section class="orbit-light" id="program"><div class="orbit-wrap">
+<p class="orbit-kicker">The program</p><h2 class="orbit-heading">A place for ambitious ideas to become real-world solutions.</h2>
+<p class="orbit-copy">From an early prototype to a field-ready deployment, building for the edge takes more than a model. It takes the right hardware, software, engineering feedback and a path to validation. Atomo Orbit is designed to bring those pieces closer together.</p>
+<div class="orbit-grid">
+<article class="orbit-card"><span class="num">01 / BUILD</span><h3>Build with the platform</h3><p>Explore Atomo’s edge hardware, AtomicOS and ASNN SDK as foundations for your applications.</p></article>
+<article class="orbit-card"><span class="num">02 / LEARN</span><h3>Technical guidance</h3><p>Get oriented with platform capabilities, integration patterns and practical edge deployment considerations.</p></article>
+<article class="orbit-card"><span class="num">03 / VALIDATE</span><h3>Evaluate real workloads</h3><p>Discuss workload fit, performance requirements and possible hardware evaluation or pilot pathways.</p></article>
+<article class="orbit-card"><span class="num">04 / CONNECT</span><h3>Join the ecosystem</h3><p>Connect with builders, solution teams and technology partners working on complementary challenges.</p></article>
+<article class="orbit-card"><span class="num">05 / DEVELOP</span><h3>Move toward deployment</h3><p>Shape prototypes into maintainable solutions for factories, infrastructure, cities and other environments.</p></article>
+<article class="orbit-card"><span class="num">06 / GROW</span><h3>Explore opportunities</h3><p>Where there is a strong fit, explore collaboration, co-development and customer pilot opportunities.</p></article>
+</div>
+</div></section>
+<section class="orbit-dark"><div class="orbit-wrap">
+<p class="orbit-kicker">The Atomo technology stack</p><h2 class="orbit-heading">Build across the layers of edge intelligence.</h2><p class="orbit-copy">Orbit connects participants with the Atomo platform ecosystem. The right components depend on the workload and its deployment environment.</p>
+<div class="orbit-grid">
+<article class="orbit-card"><span class="num">HARDWARE</span><h3>Atomo Processing Units</h3><p>Edge compute platforms designed to bring processing closer to cameras, machines and sensors.</p></article>
+<article class="orbit-card"><span class="num">OPERATING ENVIRONMENT</span><h3>AtomicOS</h3><p>An edge-native operating environment for connected devices and deployed workloads.</p></article>
+<article class="orbit-card"><span class="num">DEVELOPMENT</span><h3>ASNN SDK</h3><p>Developer tooling for deploying and optimizing AI workloads on edge hardware.</p></article>
+<article class="orbit-card"><span class="num">MANAGEMENT</span><h3>Atomic Center</h3><p>A platform layer for device onboarding, fleet visibility and remote management.</p></article>
+</div>
+</div></section>
+<section class="orbit-light"><div class="orbit-wrap">
+<p class="orbit-kicker">How Orbit works</p><h2 class="orbit-heading">A clear path from interest to impact.</h2><p class="orbit-copy">Every application is reviewed for alignment and readiness. The exact engagement is shaped around the participant and the proposed use case.</p>
+<div class="orbit-steps">
+<div class="orbit-step"><span>STEP 01</span><b>Apply</b><span>Tell us about your team and idea.</span></div>
+<div class="orbit-step"><span>STEP 02</span><b>Review</b><span>We assess fit, goals and requirements.</span></div>
+<div class="orbit-step"><span>STEP 03</span><b>Onboard</b><span>Agree on a suitable engagement path.</span></div>
+<div class="orbit-step"><span>STEP 04</span><b>Build</b><span>Develop with relevant platform resources.</span></div>
+<div class="orbit-step"><span>STEP 05</span><b>Validate</b><span>Evaluate the solution against its use case.</span></div>
+<div class="orbit-step"><span>STEP 06</span><b>Grow</b><span>Explore next steps and collaboration.</span></div>
+</div>
+</div></section>
+<section class="orbit-dark"><div class="orbit-wrap orbit-eligibility">
+<div><p class="orbit-kicker">Who should apply</p><h2 class="orbit-heading">For the people building the next wave of intelligent systems.</h2><p class="orbit-copy">We welcome applications from teams with a clear problem to solve and an interest in building with edge-first technologies.</p></div>
+<ul class="orbit-list"><li>Startups and early-stage companies</li><li>Independent developers and engineering teams</li><li>Researchers and academic innovators</li><li>System integrators and solution providers</li><li>Hardware, software and technology partners</li></ul>
+</div></section>
+<section class="orbit-dark orbit-faq"><div class="orbit-wrap"><p class="orbit-kicker">Frequently asked questions</p><h2 class="orbit-heading">A few things to know.</h2>
+<details><summary>Is Atomo Orbit only for startups?</summary><p>No. Startups, developers, researchers, system integrators and technology partners can apply, provided their work aligns with the program.</p></details>
+<details><summary>Does applying guarantee hardware access or funding?</summary><p>No. Applications are reviewed individually. Any hardware evaluation, technical support, commercial benefit or collaboration is subject to eligibility, availability and a separate agreement.</p></details>
+<details><summary>What kinds of projects are a good fit?</summary><p>Projects involving Edge AI, computer vision, industrial IoT, robotics, smart infrastructure and real-time intelligence close to where data is generated.</p></details>
+<details><summary>How do I apply?</summary><p>Use the application link and share your organization, project, goals and the support you are looking for. The Atomo team will review your submission.</p></details>
+</div></section>
+<section class="orbit-cta"><div class="orbit-wrap"><p class="orbit-kicker">Your next build starts here</p><h2 class="orbit-heading">Bring your idea into Orbit.</h2><p class="orbit-copy">Tell us what you’re building and where Atomo’s edge platform could help.</p><div class="orbit-actions"><a class="orbit-btn primary" href="/contact?interest=atomo-orbit">Apply to Atomo Orbit ↗</a></div></div></section>
+</main></div>

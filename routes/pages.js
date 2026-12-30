@@ -777,6 +777,38 @@ router.get("/platform/asnn-sdk", (req, res) => {
   });
 });
 
+router.get("/platform/atomo-orbit", (req, res) => {
+  const breadcrumbs = [
+    { label: "Home", href: "/" },
+    { label: "Platform", href: "/platform" },
+    { label: "Atomo Orbit Program" },
+  ];
+  const meta = createMetadata({
+    title: "Atomo Orbit Program | Build with Atomo Innovation",
+    description:
+      "Atomo Orbit is an ecosystem program for startups, developers, researchers, system integrators and technology partners building Edge AI, computer vision and IoT solutions.",
+    path: "/platform/atomo-orbit",
+    keywords: [
+      "Atomo Orbit",
+      "Edge AI startup program",
+      "computer vision ecosystem",
+      "industrial IoT",
+      "Atomo Innovation",
+    ],
+  });
+  renderPage(res, "platform/atomo-orbit.html", {
+    path: "/platform/atomo-orbit",
+    meta,
+    jsonLd: buildPageJsonLd({
+      title: meta.title,
+      description: meta.description,
+      url: meta.url,
+      path: "/platform/atomo-orbit",
+      breadcrumbs,
+    }),
+  });
+});
+
 router.get("/platform/airowl", (req, res) => {
   res.redirect(301, "/platform");
 });
