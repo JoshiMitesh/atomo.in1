@@ -352,32 +352,40 @@
 }
 
 
-/* Three static orbital paths around the Electron device; no logo or animation. */
+/* Three intersecting ellipses inspired by the Atomo atom-mark geometry. */
 .orbit-page .orbit-art{position:relative;isolation:isolate}
-.orbit-page .orbit-path{
+.orbit-page .orbit-logo-orbits{
   position:absolute;
-  z-index:0;
+  z-index:1;
   left:50%;
   top:50%;
-  border:1px solid rgba(155,216,231,.32);
-  border-radius:50%;
-  transform:translate(-50%,-50%) rotate(-17deg);
+  width:96%;
+  height:78%;
+  transform:translate(-50%,-50%);
   pointer-events:none;
-  box-shadow:0 0 18px rgba(71,160,233,.06);
 }
-.orbit-page .orbit-path-one{width:78%;height:48%}
-.orbit-page .orbit-path-two{width:94%;height:66%;transform:translate(-50%,-50%) rotate(24deg);border-color:rgba(155,216,231,.24)}
-.orbit-page .orbit-path-three{width:108%;height:84%;transform:translate(-50%,-50%) rotate(-39deg);border-color:rgba(155,216,231,.17)}
+.orbit-page .orbit-logo-orbits span{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:88%;
+  height:48%;
+  border:1.5px solid rgba(155,216,231,.34);
+  border-radius:50%;
+  transform:translate(-50%,-50%) rotate(0deg);
+  box-shadow:0 0 18px rgba(71,160,233,.05),inset 0 0 14px rgba(71,160,233,.025);
+}
+.orbit-page .orbit-logo-orbits span:nth-child(2){transform:translate(-50%,-50%) rotate(60deg)}
+.orbit-page .orbit-logo-orbits span:nth-child(3){transform:translate(-50%,-50%) rotate(120deg)}
 .orbit-page .orbit-product-image{position:relative;z-index:2}
 @media(max-width:760px){
-  .orbit-page .orbit-path-one{width:78%;height:45%}
-  .orbit-page .orbit-path-two{width:94%;height:61%}
-  .orbit-page .orbit-path-three{width:108%;height:77%}
+  .orbit-page .orbit-logo-orbits{width:98%;height:78%}
+  .orbit-page .orbit-logo-orbits span{width:88%;height:48%;border-width:1px}
 }
 
 </style>
 <div class="orbit-page">
-<section class="orbit-hero"><div class="orbit-hero-inner"><div><span class="orbit-kicker">Edge AI evaluation program</span><h1>Atomo Orbit</h1><p>Run your application remotely on an Atomo Processing Unit. Test performance with your own data before you invest in hardware.</p><div class="orbit-actions"><a class="orbit-cta" href="/contact?interest=atomo-orbit">Apply to Orbit ↗</a><a href="#orbit-process">How it works ↓</a></div></div><div class="orbit-art"><div class="orbit-art-glow" aria-hidden="true"></div><div class="orbit-path orbit-path-one" aria-hidden="true"></div><div class="orbit-path orbit-path-two" aria-hidden="true"></div><div class="orbit-path orbit-path-three" aria-hidden="true"></div><img class="orbit-product-image" src="/electron_page/Electron.66-cropped.png?v=1.2" alt="Atomo Electron edge computing device" fetchpriority="high"><div class="orbit-product-caption"><span class="orbit-caption-dot"></span><span><strong>ATOMO ELECTRON</strong><small>Atomo Processing Unit</small></span></div></div></div></section>
+<section class="orbit-hero"><div class="orbit-hero-inner"><div><span class="orbit-kicker">Edge AI evaluation program</span><h1>Atomo Orbit</h1><p>Run your application remotely on an Atomo Processing Unit. Test performance with your own data before you invest in hardware.</p><div class="orbit-actions"><a class="orbit-cta" href="/contact?interest=atomo-orbit">Apply to Orbit ↗</a><a href="#orbit-process">How it works ↓</a></div></div><div class="orbit-art"><div class="orbit-art-glow" aria-hidden="true"></div><div class="orbit-logo-orbits" aria-hidden="true"><span></span><span></span><span></span></div><img class="orbit-product-image" src="/electron_page/Electron.66-cropped.png?v=1.2" alt="Atomo Electron edge computing device" fetchpriority="high"><div class="orbit-product-caption"><span class="orbit-caption-dot"></span><span><strong>ATOMO ELECTRON</strong><small>Atomo Processing Unit</small></span></div></div></div></section>
 <section class="orbit-members"><div class="orbit-wrap"><h2>Companies in Orbit</h2><p class="orbit-intro">A growing ecosystem of teams exploring, evaluating and building with Atomo technology.</p><div class="orbit-member-grid"><% (orbitCompanies || []).forEach(function(company){ %><article class="orbit-company"><% if(company.logo){ %><img src="<%= company.logo %>" alt="<%= company.name %> logo" loading="lazy"><% } %><strong><%= company.name %></strong></article><% }) %></div></div></section>
 <section class="orbit-section-light orbit-facilities-section"><div class="orbit-wrap"><div class="orbit-section-heading"><div><span class="orbit-kicker">Program facilities</span><h2>Everything You Need to Evaluate, Build &amp; Validate</h2></div><p class="orbit-intro">A practical evaluation environment, expert guidance and a clear path to explore how Atomo technology can support your business.</p></div><div class="orbit-facility-grid">
 <article class="orbit-facility"><div class="orbit-facility-top"><span class="orbit-facility-index">01</span><span class="orbit-facility-mark">ACCESS</span></div><h3>Remote APU Access</h3><p>Get a hands-on starting point with Atomo hardware through a dedicated virtual evaluation environment.</p><ul><li>Trial-based remote access</li><li>Explore platform capabilities</li><li>Environment aligned to your requirements</li></ul></article>
