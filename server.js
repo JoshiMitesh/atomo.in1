@@ -67,6 +67,7 @@ app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use("/admin", adminRouter);
 app.use("/uploads/blogs", express.static(path.join(__dirname, "public", "uploads", "blogs"), staticCache));
 app.use("/uploads/news", express.static(path.join(__dirname, "public", "uploads", "news"), staticCache));
+app.use("/uploads/orbit", express.static(require("./lib/publishers/orbit-store").orbitUploadDirectory, staticCache));
 app.use("/assets/team", express.static(path.join(__dirname, "assets", "team"), staticCache));
 
 app.get("/health", (req, res) => {

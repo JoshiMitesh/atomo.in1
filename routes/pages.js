@@ -34,6 +34,7 @@ const { getBookingByReference, getOrCreateInvoiceReference } = require("../lib/p
 const { isValidBookingAccessToken } = require("../lib/payments/booking-access");
 const { createAdvanceReceiptPdf } = require("../lib/payments/advance-receipt");
 const { readTeamMembers, readPressKitItems, getPressKitDownload } = require("../lib/publishers/content-store");
+const { readOrbitCompanies } = require("../lib/publishers/orbit-store");
 
 
 const router = express.Router();
@@ -799,6 +800,7 @@ router.get("/platform/atomo-orbit", (req, res) => {
   renderPage(res, "platform/atomo-orbit.html", {
     path: "/platform/atomo-orbit",
     meta,
+    orbitCompanies: readOrbitCompanies(),
     jsonLd: buildPageJsonLd({
       title: meta.title,
       description: meta.description,
