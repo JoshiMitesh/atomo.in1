@@ -222,6 +222,121 @@
 @media(max-width:600px){.orbit-page .orbit-process-track{grid-template-columns:1fr}.orbit-page .orbit-process-card{min-height:0;padding:22px}.orbit-page .orbit-process-icon{margin:17px 0 14px}.orbit-page .orbit-process-note{align-items:flex-start;flex-wrap:wrap}.orbit-page .orbit-process-note>a{margin-left:51px}}
 @media(prefers-reduced-motion:reduce){.orbit-page .orbit-process-card,.orbit-page .orbit-process-card:after{transition:none!important}}
 
+
+/* Typography alignment: match the Atomo homepage Inter stack and responsive scale. */
+.orbit-page,
+.orbit-page * {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+.orbit-page {
+  font-size: 1rem !important;
+  line-height: 1.7;
+}
+.orbit-page .orbit-hero h1 {
+  font-size: 1.3125rem !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -.032em !important;
+}
+.orbit-page h2 {
+  font-size: 1.3125rem !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -.032em !important;
+}
+.orbit-page .orbit-kicker {
+  font-size: .875rem !important;
+  font-weight: 900 !important;
+  letter-spacing: .11em !important;
+}
+.orbit-page .orbit-hero p,
+.orbit-page .orbit-intro {
+  font-size: 1rem !important;
+  font-weight: 400 !important;
+  line-height: 1.7 !important;
+}
+.orbit-page .orbit-actions,
+.orbit-page .orbit-cta {
+  font-size: 1rem !important;
+}
+.orbit-page .orbit-company strong,
+.orbit-page .orbit-facility h3,
+.orbit-page .orbit-objective-card h3,
+.orbit-page .orbit-process-card h3,
+.orbit-page .orbit-card h3,
+.orbit-page .orbit-step h3 {
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -.02em !important;
+}
+.orbit-page .orbit-facility > p,
+.orbit-page .orbit-facility ul,
+.orbit-page .orbit-objective-card p,
+.orbit-page .orbit-process-card p,
+.orbit-page .orbit-process-note p,
+.orbit-page .orbit-faq details p,
+.orbit-page .orbit-card ul,
+.orbit-page .orbit-objective p,
+.orbit-page .orbit-step p {
+  font-size: 1rem !important;
+  font-weight: 400 !important;
+  line-height: 1.7 !important;
+}
+.orbit-page .orbit-facility-index,
+.orbit-page .orbit-facility-mark,
+.orbit-page .orbit-objective-number,
+.orbit-page .orbit-process-number,
+.orbit-page .orbit-process-tag,
+.orbit-page .orbit-process-foot,
+.orbit-page .orbit-process-note > a,
+.orbit-page .orbit-product-caption strong,
+.orbit-page .orbit-product-caption small {
+  font-size: .8125rem !important;
+  line-height: 1.5 !important;
+}
+.orbit-page .orbit-faq summary {
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+}
+.orbit-page .orbit-end h2 {
+  font-size: 1.3125rem !important;
+}
+@media (min-width: 360px) {
+  .orbit-page .orbit-hero h1,
+  .orbit-page h2 { font-size: 1.5rem !important; }
+}
+@media (min-width: 380px) {
+  .orbit-page .orbit-hero h1,
+  .orbit-page h2 { font-size: 1.75rem !important; }
+}
+@media (min-width: 480px) {
+  .orbit-page .orbit-hero h1,
+  .orbit-page h2 { font-size: 2.125rem !important; }
+}
+@media (min-width: 640px) {
+  .orbit-page .orbit-hero h1,
+  .orbit-page h2 { font-size: 2.5rem !important; }
+  .orbit-page .orbit-kicker { font-size: .9375rem !important; letter-spacing: .12em !important; }
+  .orbit-page .orbit-hero p,
+  .orbit-page .orbit-intro { font-size: 1.125rem !important; }
+}
+@media (min-width: 768px) {
+  .orbit-page .orbit-hero h1,
+  .orbit-page h2 { font-size: 3.25rem !important; }
+}
+@media (min-width: 1024px) {
+  .orbit-page .orbit-hero h1,
+  .orbit-page h2 { font-size: 3.65rem !important; }
+  .orbit-page .orbit-kicker { font-size: 1rem !important; }
+  .orbit-page .orbit-hero p,
+  .orbit-page .orbit-intro { font-size: 1.375rem !important; }
+}
+@media (min-width: 1280px) {
+  .orbit-page .orbit-hero h1,
+  .orbit-page h2 { font-size: 4.16rem !important; }
+}
+
 </style>
 <div class="orbit-page">
 <section class="orbit-hero"><div class="orbit-hero-inner"><div><span class="orbit-kicker">Edge AI evaluation program</span><h1>Atomo Orbit</h1><p>Run your application remotely on an Atomo Processing Unit. Test performance with your own data before you invest in hardware.</p><div class="orbit-actions"><a class="orbit-cta" href="/contact?interest=atomo-orbit">Apply to Orbit ↗</a><a href="#orbit-process">How it works ↓</a></div></div><div class="orbit-art"><div class="orbit-art-glow" aria-hidden="true"></div><img class="orbit-product-image" src="/assets/electron_page/Electron.66.png" alt="Atomo Electron edge computing device" fetchpriority="high"><div class="orbit-product-caption"><span class="orbit-caption-dot"></span><span><strong>ATOMO ELECTRON</strong><small>Atomo Processing Unit</small></span></div></div></div></section>
